@@ -59,7 +59,8 @@ const TEXT = {
     notInDocumentNone: "Bu soruyla ilgili bir bölüm bulunamadı.",
     unverified: "Doğrulanmış bir cevap yok.",
     unverifiedMore: "Model bir şey yazdı ama yazdığı, sayfadaki cümlelerle doğrulanamadı. Şu sayfalara kendiniz bakabilirsiniz:",
-    quotesFound: (n) => (n === 1 ? "Alıntı sayfada bulundu." : `${n} alıntının hepsi sayfada bulundu.`),
+    quotesFound: (n) =>
+      n === 1 ? "Alıntı sayfada bulundu." : n === 2 ? "İki alıntı da sayfada bulundu." : `${n} alıntının hepsi sayfada bulundu.`,
     dropped: (n) => `${n} cümle çıkarıldı`,
     droppedWhy: {
       quote_not_found: "Alıntısı sayfada yok.",
@@ -70,7 +71,12 @@ const TEXT = {
     earlier: "Önceki sorular",
     removeAnswer: "Bu soruyu sil",
     outline: "Belgedeki başlıklar",
-    keywordOnly: "Anlam araması kapalı, yalnızca kelime araması yapılıyor.",
+    keywordOnly: "Şu an yalnızca sorunuzdaki kelimeler aranıyor. Belgede geçen kelimeleri kullanın.",
+    notReady: "Model hazır değil. Ne yapacağınız yukarıda yazıyor.",
+    delete: "Sil",
+    confirmRemoveExam: "Sınav ve sonuçları silinsin mi?",
+    confirmRemoveAnswer: "Bu soru ve cevabı silinsin mi?",
+    backToResult: "Sınav sonucuna dön",
 
     examTitle: "Deneme sınavı hazırlayın",
     howMany: "Soru sayısı",
@@ -98,7 +104,7 @@ const TEXT = {
     makingMore: (ready, total) => `${ready} soru hazır, ${total} soruya tamamlanıyor`,
     stopMaking: "Bu kadar soru yeter",
     madeFewer: (made, asked) => `${asked} soru istendi, kontrolden ${made} soru geçti.`,
-    rejected: (n) => `${n} soru elendi`,
+    rejected: (n) => `${n} soru kontrolü geçemediği için sınava alınmadı.`,
     finish: "Sınavı bitir",
     blanks: (n) => (n === 1 ? "1 soru boş." : `${n} soru boş.`),
     finishAnyway: "Boşlarla bitir",
@@ -116,7 +122,7 @@ const TEXT = {
     seePage: (n) => `Sayfa ${n}`,
     correct: "Doğru",
     wrong: "Yanlış",
-    byModel: "Bu cevabı model değerlendirdi.",
+    byModel: "Bu cevap otomatik değerlendirildi. Yanlışsa değiştirebilirsiniz.",
     bySelf: "Bu değerlendirmeyi siz değiştirdiniz.",
     needsReview: "Bu cevap kendiliğinden değerlendirilemedi.",
     countRight: "Doğru say",
@@ -198,7 +204,7 @@ const TEXT = {
     ask: "Ask",
     stop: "Stop",
     searching: "Searching the document",
-    reading: (list) => `Reading page ${list}`,
+    reading: (list) => `Reading ${/[ ,–]/.test(list) ? "pages" : "page"} ${list}`,
     checking: "Checking the quotes on their pages",
     stopped: "Stopped.",
     notInDocument: "Not in the document.",
@@ -206,7 +212,8 @@ const TEXT = {
     notInDocumentNone: "No passage related to this question was found.",
     unverified: "No checked answer.",
     unverifiedMore: "The model wrote something, but the sentences on the page do not confirm it. You can look at these pages yourself:",
-    quotesFound: (n) => (n === 1 ? "The quote was found on its page." : `All ${n} quotes were found on their pages.`),
+    quotesFound: (n) =>
+      n === 1 ? "The quote was found on its page." : n === 2 ? "Both quotes were found on their pages." : `All ${n} quotes were found on their pages.`,
     dropped: (n) => (n === 1 ? "1 sentence removed" : `${n} sentences removed`),
     droppedWhy: {
       quote_not_found: "Its quote is not on the page.",
@@ -217,7 +224,12 @@ const TEXT = {
     earlier: "Earlier questions",
     removeAnswer: "Delete this question",
     outline: "Headings in the document",
-    keywordOnly: "Meaning search is off; only keyword search is used.",
+    keywordOnly: "Only the words in your question are searched right now. Use words the document uses.",
+    notReady: "The model is not ready. What to do is written above.",
+    delete: "Delete",
+    confirmRemoveExam: "Delete this exam and its results?",
+    confirmRemoveAnswer: "Delete this question and its answer?",
+    backToResult: "Back to the exam result",
 
     examTitle: "Prepare a mock exam",
     howMany: "Number of questions",
@@ -245,7 +257,8 @@ const TEXT = {
     makingMore: (ready, total) => `${ready} ready, working towards ${total}`,
     stopMaking: "That is enough questions",
     madeFewer: (made, asked) => `${asked} were asked for, ${made} passed the checks.`,
-    rejected: (n) => (n === 1 ? "1 question rejected" : `${n} questions rejected`),
+    rejected: (n) =>
+      n === 1 ? "1 question failed its check and was left out." : `${n} questions failed their checks and were left out.`,
     finish: "Finish the exam",
     blanks: (n) => (n === 1 ? "1 question is blank." : `${n} questions are blank.`),
     finishAnyway: "Finish with blanks",
@@ -263,7 +276,7 @@ const TEXT = {
     seePage: (n) => `Page ${n}`,
     correct: "Right",
     wrong: "Wrong",
-    byModel: "The model judged this answer.",
+    byModel: "This answer was graded automatically. You can change it if that is wrong.",
     bySelf: "You changed this result.",
     needsReview: "This answer could not be judged automatically.",
     countRight: "Count as right",
@@ -314,8 +327,17 @@ export function t(key, ...values) {
 export const errorText = (code) => TEXT[current].errors[code] ?? TEXT[current].errors.unexpected;
 export const droppedText = (code) => TEXT[current].droppedWhy[code] ?? TEXT[current].droppedWhy.other;
 
-export const listPages = (pages) =>
-  new Intl.ListFormat(current, { type: "conjunction" }).format(pages.map(String));
+/** "2, 5 ve 12–48": three or more pages in a row are written as a range. */
+export function listPages(pages) {
+  const runs = [];
+  for (const page of pages) {
+    const run = runs.at(-1);
+    if (run && page === run[1] + 1) run[1] = page;
+    else runs.push([page, page]);
+  }
+  const parts = runs.flatMap(([from, to]) => (to - from > 1 ? [`${from}–${to}`] : from === to ? [String(from)] : [String(from), String(to)]));
+  return new Intl.ListFormat(current, { type: "conjunction" }).format(parts);
+}
 
 export const formatDate = (iso) =>
   new Intl.DateTimeFormat(current, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(

@@ -1,15 +1,16 @@
 import * as api from "./api.js";
-import { announce, h, icon, redraw } from "./dom.js";
+import { announce, confirmRow, h, icon, redraw } from "./dom.js";
 import { droppedText, errorText, listPages, t } from "./i18n.js";
 import { play } from "./motion.js";
 import { drawRail, Reader } from "./reader.js";
 
 const HUES = ["yellow", "green", "blue", "pink"];
+const needsSetup = (code) => code === "not_running" || code === "model_missing";
 const hueOf = (answer) => answer.hue ?? HUES[answer.n % HUES.length];
 
 export class StudyView {
-  constructor({ address, go, report, setDocName, status }) {
-    Object.assign(this, { address, go, report, setDocName, status });
+  constructor({ address, go, report, clear, setDocName, status }) {
+    Object.assign(this, { address, go, report, clear, setDocName, status });
     this.shown = null; // the answer whose notes are in the margin
     this.chosen = -1; // the note whose flag is out
     this.reading = [];
@@ -36,7 +37,7 @@ export class StudyView {
     this.main = main;
     this.margin.append(this.askForm(), this.answerBox, this.index);
     main.replaceChildren(
-      h("div", { class: "study" }, this.rail, this.reader.stage, this.margin, this.reader.ribbon),
+      h("div", { class: "study" }, h("h1", { class: "unseen" }, doc.title), this.rail, this.reader.stage, this.margin, this.reader.ribbon),
     );
     this.keys = (event) => this.pageKeys(event);
     addEventListener("keydown", this.keys);
@@ -159,6 +160,7 @@ export class StudyView {
     if (!question || this.running) return;
     const running = new AbortController();
     this.running = running;
+    this.clear();
     this.askButton.textContent = t("stop");
     this.question.value = "";
     this.choose(-1);
@@ -182,12 +184,14 @@ export class StudyView {
     } catch (error) {
       answer.phase = error.name === "AbortError" ? "stopped" : "failed";
       answer.error = error.code;
-      if (error.name !== "AbortError") this.report(error);
+      if (needsSetup(error.code) || (error.name !== "AbortError" && !error.code)) this.report(error);
     }
     if (this.running === running) this.running = null;
     if (this.closed) return;
     this.reading = [];
     this.askButton.textContent = t("ask");
+    // A question that got no full answer goes back in the field, ready to change or resend.
+    if (answer.phase !== "done" && !this.question.value) this.question.value = question;
     this.drawAnswer();
     this.drawRail();
     this.drawIndex();
@@ -217,6 +221,7 @@ export class StudyView {
       if (event.status !== "answered") announce(t(event.status === "unverified" ? "unverified" : "notInDocument"));
     } else if (event.type === "error") {
       Object.assign(answer, { phase: "failed", error: event.code });
+      if (needsSetup(event.code)) this.report({ code: event.code });
     }
     this.drawAnswer();
     this.drawRail();
@@ -237,15 +242,17 @@ export class StudyView {
     if (!answer) return;
     this.answerBox.dataset.hue = hueOf(answer);
     const lines = { searching: () => t("searching"), reading: () => t("reading", listPages(answer.pages)) };
-    const line = lines[answer.phase]?.();
+    const line = answer.claims.length && answer.live && lines[answer.phase] ? t("checking") : lines[answer.phase]?.();
     redraw(
       this.answerBox,
       h("h2", {}, answer.question),
+      ...(answer.missed ? [this.missedFacts(answer)] : []),
       ...(line && answer.claims.length === 0 ? [h("p", { class: "stage-line" }, line)] : []),
       ...this.outcome(answer),
       ...(answer.claims.length
         ? [h("ol", { class: "notes" }, answer.claims.map((claim, index) => this.note(claim, index)))]
         : []),
+      ...(line && answer.claims.length ? [h("p", { class: "stage-line" }, line)] : []),
       ...this.checks(answer),
     );
     if (this.chosen >= 0 && this.reader.mark) {
@@ -254,9 +261,12 @@ export class StudyView {
     }
   }
 
-  outcome({ phase, status, error, pages, claims }) {
-    if (phase === "failed") return [h("p", { class: "outcome error" }, errorText(error)), ...this.places(pages)];
-    if (phase === "stopped" && !claims.length) return [h("p", { class: "outcome" }, t("stopped"))];
+  outcome({ phase, status, error, pages }) {
+    if (phase === "failed") {
+      const words = needsSetup(error) ? t("notReady") : errorText(error);
+      return [h("p", { class: "outcome error" }, words), ...this.places(pages)];
+    }
+    if (phase === "stopped") return [h("p", { class: "outcome" }, t("stopped"))];
     if (phase !== "done" || status === "answered") return [];
     const unverified = status === "unverified";
     const more = unverified ? "unverifiedMore" : pages.length ? "notInDocumentMore" : "notInDocumentNone";
@@ -280,7 +290,7 @@ export class StudyView {
       h(
         "button",
         { type: "button", "aria-pressed": String(index === this.chosen), on: { click: () => this.choose(index) } },
-        h("span", { class: "claim" }, claim.text),
+        h("span", { class: "claim" }, this.shown.missed ? `${t("right")}: ${claim.text}` : claim.text),
         h("q", { class: "quote" }, claim.evidence.quote),
         h("span", { class: "where" }, t("pageN", claim.evidence.page)),
       ),
@@ -315,11 +325,22 @@ export class StudyView {
     }
   }
 
-  /** A wrong exam answer, opened on the page that settles it, with a red flag. */
+  missedFacts({ given }) {
+    const back = `#/d/${this.doc.id}/exam/${this.address.examId}`;
+    return h(
+      "div",
+      { class: "missed-facts" },
+      h("p", {}, `${t("given")}: ${given || t("blank")}`),
+      h("a", { href: back }, t("backToResult")),
+    );
+  }
+
+  /** An exam question opened on the page that settles it. Red only if it was answered wrongly. */
   async openMissed(question) {
     this.show({
-      hue: "red",
+      hue: question.grade?.correct ? "green" : "red",
       missed: true,
+      given: question.given,
       phase: "done",
       status: "answered",
       question: question.prompt,
@@ -361,10 +382,15 @@ export class StudyView {
             type: "button",
             title: t("removeAnswer"),
             "aria-label": `${t("removeAnswer")}: ${answer.question}`,
-            on: { click: () => this.removeAnswer(answer) },
+            on: { click: () => ((this.removing = answer), this.drawIndex()) },
           },
           icon("close"),
         ),
+        this.removing === answer &&
+          confirmRow(t("confirmRemoveAnswer"), t("delete"), t("keep"), () => this.removeAnswer(answer), () => {
+            this.removing = null;
+            this.drawIndex();
+          }),
       );
     return h("section", { class: "index" }, h("h2", {}, t("earlier")), h("ul", {}, answers.map(row)));
   }

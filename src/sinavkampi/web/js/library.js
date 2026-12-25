@@ -1,5 +1,5 @@
 import * as api from "./api.js";
-import { announce, h, icon } from "./dom.js";
+import { announce, confirmRow, h, icon, redraw } from "./dom.js";
 import { t } from "./i18n.js";
 
 const POLL_MS = 700;
@@ -11,6 +11,17 @@ export class LibraryView {
 
   async open(main) {
     this.main = main;
+    // A file dropped anywhere would otherwise make the browser leave the app.
+    this.drag = new AbortController();
+    const listen = (type, handler) => addEventListener(type, handler, { signal: this.drag.signal });
+    listen("dragover", (event) => (event.preventDefault(), this.sheet?.classList.add("over")));
+    listen("dragleave", (event) => event.relatedTarget || this.sheet?.classList.remove("over"));
+    listen("drop", (event) => {
+      event.preventDefault();
+      this.sheet?.classList.remove("over");
+      const [file] = event.dataTransfer.files;
+      if (file) this.upload(file);
+    });
     this.docs = await api.get("/docs");
     if (this.closed) return;
     this.draw();
@@ -20,6 +31,7 @@ export class LibraryView {
   close() {
     this.closed = true;
     clearTimeout(this.timer);
+    this.drag?.abort();
   }
 
   relabel() {
@@ -29,6 +41,7 @@ export class LibraryView {
   draw() {
     this.shelf = h("section", { class: "shelf", "aria-labelledby": "shelf-title" });
     this.main.replaceChildren(h("div", { class: "library" }, this.openSheet(), this.shelf));
+    this.shownOnce = true;
     this.placeHeadlineFlag();
     this.drawShelf();
   }
@@ -45,19 +58,8 @@ export class LibraryView {
     });
     this.sheet = h(
       "section",
-      {
-        class: "sheet open-sheet",
-        on: {
-          dragover: (event) => (event.preventDefault(), this.sheet.classList.add("over")),
-          dragleave: () => this.sheet.classList.remove("over"),
-          drop: (event) => {
-            event.preventDefault();
-            this.sheet.classList.remove("over");
-            const [file] = event.dataTransfer.files;
-            if (file) this.upload(file);
-          },
-        },
-      },
+      // The headline's flag is pulled once, not again on a language switch.
+      { class: this.shownOnce ? "sheet open-sheet seen" : "sheet open-sheet" },
       h("h1", {}, before, h("span", { class: "filmed" }, filmed)),
       h("p", {}, t("openText")),
       h(
@@ -93,7 +95,8 @@ export class LibraryView {
   }
 
   drawShelf() {
-    this.shelf.replaceChildren(
+    redraw(
+      this.shelf,
       h("h2", { id: "shelf-title" }, t("shelf")),
       this.docs.length
         ? h("ul", {}, this.docs.map((doc) => this.row(doc)))
@@ -136,18 +139,11 @@ export class LibraryView {
         ),
       ),
       bar,
-      this.confirming === doc.id && this.confirmRow(doc),
-    );
-  }
-
-  confirmRow(doc) {
-    const done = () => ((this.confirming = null), this.drawShelf());
-    return h(
-      "div",
-      { class: "confirm", role: "group" },
-      h("span", {}, t("confirmRemove")),
-      h("button", { class: "act small", type: "button", on: { click: () => this.removeDoc(doc) } }, t("remove")),
-      h("button", { class: "act small", type: "button", on: { click: done } }, t("keep")),
+      this.confirming === doc.id &&
+        confirmRow(t("confirmRemove"), t("remove"), t("keep"), () => this.removeDoc(doc), () => {
+          this.confirming = null;
+          this.drawShelf();
+        }),
     );
   }
 

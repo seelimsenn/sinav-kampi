@@ -1,5 +1,5 @@
 import * as api from "./api.js";
-import { announce, h, icon, redraw } from "./dom.js";
+import { announce, confirmRow, h, icon, redraw } from "./dom.js";
 import { formatDate, listPages, t } from "./i18n.js";
 import { play } from "./motion.js";
 
@@ -7,8 +7,8 @@ const LETTERS = ["A", "B", "C", "D"];
 const POLL_MS = 1000;
 
 export class ExamView {
-  constructor({ address, go, report, setDocName, status }) {
-    Object.assign(this, { address, go, report, setDocName, status });
+  constructor({ address, go, report, clear, setDocName, status }) {
+    Object.assign(this, { address, go, report, clear, setDocName, status });
     this.at = 0;
     this.confirming = false;
     this.closed = false;
@@ -67,6 +67,7 @@ export class ExamView {
         const fresh = await api.get(`/exams/${before.id}`);
         if (this.closed) return;
         this.exam = fresh;
+        if (!before.questions.length && fresh.questions.length) announce(t("questionOf", 1, fresh.count));
         const sameSheet = before.questions.length > 0 && fresh.status !== "finished" && fresh.status !== "grading";
         if (sameSheet) {
           this.drawStrip();
@@ -124,7 +125,8 @@ export class ExamView {
         h("p", { class: "quiet" }, t("makeHint")),
       ),
     );
-    this.side.replaceChildren(
+    redraw(
+      this.side,
       h("h2", {}, t("exams")),
       this.exams.length
         ? h("ul", {}, this.exams.map((exam) => this.examRow(exam)))
@@ -148,10 +150,15 @@ export class ExamView {
           type: "button",
           title: t("removeExam"),
           "aria-label": `${t("removeExam")}: ${title}, ${formatDate(exam.created_at)}`,
-          on: { click: () => this.removeExam(exam) },
+          on: { click: () => ((this.removing = exam.id), this.drawSetup()) },
         },
         icon("close"),
       ),
+      this.removing === exam.id &&
+        confirmRow(t("confirmRemoveExam"), t("delete"), t("keep"), () => this.removeExam(exam), () => {
+          this.removing = null;
+          this.drawSetup();
+        }),
     );
   }
 
@@ -166,6 +173,7 @@ export class ExamView {
   }
 
   async make() {
+    this.clear();
     const kinds = this.settings.kind === "both" ? ["choice", "short"] : [this.settings.kind];
     try {
       const { id } = await api.post(`/docs/${this.doc.id}/exams`, { count: this.settings.count, kinds });
@@ -177,8 +185,20 @@ export class ExamView {
 
   drawWaiting(title, text) {
     this.sheet.className = "sheet exam-sheet";
-    this.sheet.replaceChildren(h("h1", {}, title), text ? h("p", { class: "lead" }, text) : "");
+    const cancel = this.exam.status === "making" &&
+      h("button", { class: "act", type: "button", on: { click: () => this.cancelMaking() } }, t("keep"));
+    this.sheet.replaceChildren(h("h1", {}, title), ...[text && h("p", { class: "lead" }, text), cancel].filter(Boolean));
+    announce(title);
     this.drawStrip();
+  }
+
+  async cancelMaking() {
+    try {
+      await api.remove(`/exams/${this.exam.id}`);
+      this.go(`/d/${this.doc.id}/exam`);
+    } catch (error) {
+      this.report(error);
+    }
   }
 
   drawNoQuestions() {
@@ -203,7 +223,7 @@ export class ExamView {
     this.body = h(
       "div",
       { class: "question" },
-      h("div", {}, h("p", { class: "count" }, t("questionOf", this.at + 1, Math.max(exam.count, exam.questions.length))), h("h1", { tabindex: "-1" }, question.prompt)),
+      h("div", {}, h("p", { class: "count" }, t("questionOf", this.at + 1, Math.max(exam.count, exam.questions.length))), h("h1", { tabindex: "-1", id: "question-title" }, question.prompt)),
       question.kind === "choice" ? this.options(question) : this.shortField(question),
       h("div", { class: "steps" }),
     );
@@ -227,7 +247,7 @@ export class ExamView {
   options(question) {
     const option = (text, index) =>
       h(
-        "li",
+        "div",
         {},
         h(
           "label",
@@ -243,7 +263,7 @@ export class ExamView {
           h("span", {}, text),
         ),
       );
-    return h("ul", { class: "options", role: "radiogroup", "aria-label": t("yourAnswer") }, question.options.map(option));
+    return h("div", { class: "options", role: "radiogroup", "aria-labelledby": "question-title" }, question.options.map(option));
   }
 
   shortField(question) {
@@ -282,8 +302,10 @@ export class ExamView {
     if ((question.given ?? "") === text) return;
     question.given = text;
     this.confirming = false;
-    if (text === "") this.drawQuestion();
-    else {
+    if (text === "") {
+      this.drawQuestion();
+      this.body.querySelector("input")?.focus();
+    } else {
       this.drawSteps();
       this.drawStrip();
     }
@@ -338,7 +360,7 @@ export class ExamView {
     const blanks = exam.questions.filter((question) => !question.given).length;
     const parts = [h("h2", {}, t("answers"))];
     if (exam.questions.length) parts.push(h("ol", { class: "go-list" }, exam.questions.map(row)));
-    if (exam.status === "making")
+    if (exam.status === "making" && exam.questions.length)
       parts.push(h("p", { class: "quiet making" }, t("makingMore", exam.questions.length, exam.count)));
     else if (answering && exam.questions.length < exam.count)
       parts.push(h("p", { class: "quiet making" }, t("madeFewer", exam.questions.length, exam.count)));
@@ -400,7 +422,8 @@ export class ExamView {
     const pages = [...new Set(wrong.map((question) => question.evidence.page))].sort((a, b) => a - b);
     const title = t("resultTitle", questions.length - wrong.length, questions.length);
     this.sheet.className = "sheet exam-sheet result";
-    this.sheet.replaceChildren(
+    redraw(
+      this.sheet,
       h("h1", {}, title),
       h("p", { class: "lead" }, wrong.length ? t("resultPages", listPages(pages)) : t("resultAll")),
       h("ol", {}, questions.map((question, index) => this.resultRow(question, index))),
@@ -410,6 +433,8 @@ export class ExamView {
       ...(this.exam.rejected > 0 ? [h("p", { class: "quiet making" }, t("rejected", this.exam.rejected))] : []),
     );
     announce(title);
+    if (this.unrolled) return; // the flags come out once, not after every correction
+    this.unrolled = true;
     this.sheet.querySelectorAll(".turn-back").forEach((flag, index) =>
       play(flag, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 320, delay: 120 + index * 70 }),
     );

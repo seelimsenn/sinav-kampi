@@ -106,13 +106,6 @@
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
-.shelf .confirm {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0 0 1rem;
-}
 .shelf .empty {
   padding: 1rem 0;
   color: var(--ink-soft);
@@ -129,6 +122,10 @@
   background: var(--ink);
   transform-origin: left;
   transition: transform 0.4s linear;
+}
+
+.open-sheet.seen :is(.filmed::before, .edge-flag, .edge-strap) {
+  animation: none;
 }
 
 @keyframes lay-film {

@@ -13,6 +13,9 @@
   padding: clamp(1.5rem, 4vw, 3.4rem) clamp(1.25rem, 4.5vw, 3.8rem);
   min-height: min(33rem, 70dvh);
 }
+.exam-sheet .lead ~ .act {
+  margin-top: 1.6rem;
+}
 .exam-sheet h1 {
   font-size: clamp(1.7rem, 3vw, 2.35rem);
   line-height: 1.14;
@@ -62,7 +65,7 @@
 .question .steps .main {
   margin-left: auto;
 }
-.options li + li {
+.options > * + * {
   border-top: 1px solid var(--rule);
 }
 .options label {
@@ -199,7 +202,7 @@
 .result > :not(ol) {
   padding-right: clamp(1.25rem, 4.5vw, 3.8rem);
 }
-.result .lead {
+.exam-sheet .lead {
   margin-top: 0.8rem;
   font-size: 1.12rem;
   max-width: 52ch;
@@ -303,6 +306,9 @@
   }
   .result li {
     grid-template-columns: 1.5rem minmax(0, 1fr);
+  }
+  .result li > div {
+    padding-right: 1.25rem;
   }
   .result .turn-back,
   .result .see {

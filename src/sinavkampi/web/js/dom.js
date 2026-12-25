@@ -51,6 +51,17 @@ export function redraw(parent, ...children) {
   if (at >= 0) controls()[at]?.focus({ preventScroll: true });
 }
 
+/** "Are you sure" in place, under the thing that would be deleted. */
+export function confirmRow(question, yes, no, onYes, onNo) {
+  return h(
+    "div",
+    { class: "confirm", role: "group", "aria-label": question },
+    h("span", {}, question),
+    h("button", { class: "act small", type: "button", on: { click: onYes } }, yes),
+    h("button", { class: "act small", type: "button", on: { click: onNo } }, no),
+  );
+}
+
 export function announce(text) {
   document.getElementById("live").textContent = text;
 }

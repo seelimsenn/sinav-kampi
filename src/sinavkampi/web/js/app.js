@@ -33,7 +33,7 @@ async function route() {
   app.problem = null;
   drawBar(address);
   const Views = { library: LibraryView, study: StudyView, exam: ExamView };
-  const view = new Views[address.name]({ address, status: () => app.status, go, report, setDocName });
+  const view = new Views[address.name]({ address, status: () => app.status, go, report, clear, setDocName });
   app.view = view;
   try {
     await view.open(main);
@@ -136,8 +136,8 @@ function drawSettings() {
   document.body.append(
     h(
       "div",
-      { class: "settings", id: "settings", popover: "auto" },
-      h("h2", {}, t("modelTitle")),
+      { class: "settings", id: "settings", popover: "auto", role: "dialog", "aria-labelledby": "settings-title" },
+      h("h2", { id: "settings-title" }, t("modelTitle")),
       h("p", { class: "quiet" }, t("modelText")),
       h("div", { class: "models", role: "radiogroup", "aria-label": t("modelTitle") }, names.map(row)),
       h(
@@ -158,12 +158,20 @@ async function chooseModel(name) {
   }
 }
 
+// A new attempt takes the last complaint down.
+function clear() {
+  app.problem = null;
+  drawNotices();
+}
+
 // Problems are shown as a line under the bar, with the command that fixes them.
 function report(error) {
   if (error.name === "AbortError") return;
-  if (!(error instanceof api.ApiError)) console.error(error);
+  if (!error.code) console.error(error);
   app.problem = error.code ?? "unexpected";
-  drawNotices();
+  // These two come with a command, which the fresh status knows.
+  if (["not_running", "model_missing"].includes(app.problem)) refreshStatus();
+  else drawNotices();
 }
 
 function drawNotices() {
@@ -175,7 +183,10 @@ function drawNotices() {
   if (status && !status.running) add("not_running", "ollama serve");
   else if (status && !status.chat_ready) add("model_missing", `ollama pull ${status.chat_model}`);
   else if (status && !status.embed_ready) add("embed_missing", `ollama pull ${status.embed_model}`);
-  notices.replaceChildren(...lines);
+  // Unchanged lines are left alone, so a screen reader does not read them again.
+  const text = lines.map((line) => line.textContent).join("\n");
+  if (text !== app.noticeText) notices.replaceChildren(...lines);
+  app.noticeText = text;
   document.documentElement.style.setProperty("--notice-height", `${notices.offsetHeight}px`);
 }
 

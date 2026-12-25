@@ -294,9 +294,8 @@ button {
   color: var(--desk);
 }
 .choices label:has(:focus-visible) {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-  z-index: 1;
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
 }
 
 .quiet {
@@ -420,8 +419,19 @@ button {
   font: 0.88em/1.4 ui-monospace, "JetBrains Mono", Menlo, monospace;
 }
 .error {
-  color: var(--red-ink);
   font-weight: 500;
+}
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  grid-column: 1 / -1;
+  padding: 0 0 1rem;
+}
+/* The question takes its own line, so the two buttons stay together. */
+.confirm > span {
+  flex-basis: 100%;
 }
 
 /* The one composition every screen shares: a sheet on the desk, notes in its margin. */

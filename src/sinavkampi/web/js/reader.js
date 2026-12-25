@@ -14,7 +14,7 @@ export class Reader {
     this.doc = doc;
     this.onPage = onPage;
     this.page = page;
-    this.zoom = NARROW.matches ? 4 : 2;
+    this.zoom = NARROW.matches ? 3 : 2; // on a phone the text just fits, margins cropped
     this.asText = false;
     this.mark = null; // { evidence, hue, anchor }
     this.build();
@@ -98,6 +98,7 @@ export class Reader {
     const base = NARROW.matches ? room : Math.min(room - 8, WIDEST);
     this.sheet.style.setProperty("--sheet-width", `${Math.round(base * ZOOMS[this.zoom])}px`);
     if (!this.asText) this.loadImage();
+    if (!this.mark) this.restLeft();
     this.redrawRibbon();
   }
 
@@ -144,6 +145,12 @@ export class Reader {
     this.image.alt = t("pageN", number);
     this.image.style.aspectRatio = String(this.doc.sheets[number - 1].ratio);
     await this.loadImage();
+    this.restLeft();
+  }
+
+  /** On a narrow screen the page starts at its text, not at its empty margin. */
+  restLeft() {
+    if (NARROW.matches) this.desk.scrollLeft = this.asText ? 0 : this.sheet.offsetWidth * 0.08;
   }
 
   textPage(text) {
