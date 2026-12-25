@@ -79,10 +79,14 @@ def _by_number(question: Question, given: str) -> bool | None:
     pairs = [(x, y) for x in expected.values for y in got.values]
     match = any(_equal(x, y) for x, y in pairs)
     asks_percent = bool(_ASKS_PERCENT.search(fold(question.prompt)))
-    if match:
-        return True  # also "0,5" for "%50": the same quantity, written the other way
     if expected.percent != got.percent:
-        return None  # "50" for "%50": the question may already have said "yüzde kaç"
+        if match and asks_percent:
+            return True  # "50" for "%50": the question already said "yüzde kaç"
+        same = any(_equal(_plain(x, expected), _plain(y, got)) for x, y in pairs)
+        # The same quantity written the other way, unless "0,5" might mean half a percent.
+        return True if same and (got.percent or not asks_percent) else None
+    if match:
+        return True
     if asks_percent and any(_is_hundredth(x, y) or _is_hundredth(y, x) for x, y in pairs):
         return None  # "0,5" for "50": a fraction, or half a percent?
     return False
