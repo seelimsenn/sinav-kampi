@@ -1,6 +1,6 @@
 import pytest
 
-from sinavkampi.quotes import find_quote, locate, nearly_same, numbers, same_words
+from sinavkampi.quotes import find_quote, locate, nearly_same, numbers, same_text
 from sinavkampi.types import Page
 
 SENTENCE = "Bir deneyin olası tüm sonuçlarının kümesine örnek uzay denir ve S ile gösterilir"
@@ -123,7 +123,7 @@ def pages() -> list[Page]:
 def test_locate_tries_pages_in_the_preferred_order():
     evidence = locate(pages(), "Ortak cümle burada", [2, 1])
     assert evidence.page == 2
-    assert evidence.quote == "Ortak cümle burada"
+    assert evidence.quote == "Ortak cümle burada."
     assert pages()[1].text[evidence.start : evidence.end] == evidence.quote
 
 
@@ -149,11 +149,35 @@ def test_numbers_compare_by_value():
     assert numbers("sayı yok") == set()
 
 
-def test_same_words_ignores_spelling_marks_but_not_operators():
-    assert same_words("Zorunlu ıska.", "ZORUNLU ISKA")
-    assert same_words("np(1 − p)", "np(1-p)")
-    assert not same_words("n-1", "n+1")
-    assert not same_words("n!", "n")
+@pytest.mark.parametrize(
+    ("text", "other"),
+    [
+        ("Zorunlu ıska.", "ZORUNLU ISKA"),
+        ("np(1 − p)", "np(1-p)"),
+        ("“Zorunlu ıska”", "zorunlu iska"),
+    ],
+)
+def test_same_text_ignores_case_marks_and_the_outer_punctuation(text, other):
+    assert same_text(text, other)
+
+
+@pytest.mark.parametrize(
+    ("text", "other"),
+    [
+        ("n-1", "n+1"),
+        ("n!", "n"),
+        ("altmış", "altı"),
+        ("Blok yazılmamıştır.", "Blok yazılmıştır."),
+        ("(a+b)*c", "a+(b*c)"),
+        ("P(A')", "P(A)"),
+        ("A'", "A"),
+        ("[0,1]", "(0,1)"),
+        ("-np", "np"),
+        ("", "."),
+    ],
+)
+def test_same_text_sees_every_inner_mark(text, other):
+    assert not same_text(text, other)
 
 
 def test_nearly_same_needs_the_same_meaning():
@@ -162,9 +186,64 @@ def test_nearly_same_needs_the_same_meaning():
     assert not nearly_same("bağımlı olaylar", "bağımsız olaylar")
     assert not nearly_same("4 çevrim", "14 çevrim")
     assert not nearly_same("possible", "impossible")
+    assert not nearly_same("altmış satır", "altı satır")
+    assert not nearly_same("P(A')", "P(A)")
+    assert not nearly_same("yazılmamıştır", "yazılmıştır")
 
 
 def test_a_power_mark_is_part_of_the_quote():
     page = "Elemanı n olan bir kümenin alt küme sayısı 2^n olur."
     assert found("alt küme sayısı 2^n olur", page) == "alt küme sayısı 2^n olur"
     assert found("bir kümenin alt küme sayısı 2n olur", page) is None
+
+
+@pytest.mark.parametrize(
+    ("page", "quote", "sentence"),
+    [
+        # the word that turns the sentence around comes last
+        (
+            "Giriş cümlesi. Ayrık olaylar bağımsız değildir. Sonra gelen cümle.",
+            "Ayrık olaylar bağımsız",
+            "Ayrık olaylar bağımsız değildir.",
+        ),
+        ("Başlık\n\nİki olay ayrık olur\n\nBaşka", "olay ayrık olur", "İki olay ayrık olur"),
+        # a stop inside a number or before a small letter does not end a sentence
+        (
+            "Önce. Oran 0.5 olur, vb. durumlar aynı kalır! Sonra.",
+            "durumlar aynı kalır",
+            "Oran 0.5 olur, vb. durumlar aynı kalır!",
+        ),
+        # a quote over two sentences brings both in full
+        (
+            "Bir küme boştur. İki küme ayrıktır… Üç küme kesişir? Dört.",
+            "küme ayrıktır… Üç küme",
+            "İki küme ayrıktır… Üç küme kesişir?",
+        ),
+        ("Tek cümle burada durur. ", "cümle burada durur.", "Tek cümle burada durur."),
+    ],
+)
+def test_locate_returns_whole_sentences(page, quote, sentence):
+    evidence = locate([Page(1, page, "text")], quote, [1])
+    assert evidence.quote == sentence == page[evidence.start : evidence.end]
+
+
+@pytest.mark.parametrize(
+    ("page_word", "quoted"),
+    [
+        ("yazılmadı", "yazıldı"),
+        ("kullanılmayan", "kullanılan"),
+        ("yazılmamıştır", "yazılmıştır"),
+        ("bağımsız", "bağımlı"),
+        ("altmış", "altı"),
+    ],
+)
+def test_a_repair_never_swaps_a_word_for_its_opposite(page_word, quoted):
+    line = "Bu örnekte önbellekten atılan blok ana belleğe geri {} biçimde kabul edilir sonra"
+    assert found(line.format(quoted), line.format(page_word)) is None
+
+
+@pytest.mark.parametrize("skipped", ["değil", "hiç", "yazılmadı", "olmayan"])
+def test_a_repair_never_skips_a_negation(skipped):
+    line = "Bu örnekte önbellekten atılan blok ana belleğe geri {}biçimde kabul edilir sonra"
+    assert found(line.format(""), line.format("güzel ")) is not None  # other words may be skipped
+    assert found(line.format(""), line.format(f"{skipped} ")) is None

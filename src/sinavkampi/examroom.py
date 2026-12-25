@@ -111,7 +111,6 @@ class ExamRoom:
             if exam.status == "finished" and response and response.grade:
                 row |= {
                     "answer": question.answer,
-                    "explanation": question.explanation,
                     "evidence": question.evidence,
                     "grade": asdict(response.grade),
                 }

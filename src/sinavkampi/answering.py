@@ -6,7 +6,7 @@ from collections.abc import Iterable, Iterator, Sequence
 from contextlib import closing
 
 from sinavkampi.ollama import ModelUnavailable, Ollama, as_data
-from sinavkampi.quotes import NUMBER_WORDS, locate, nearly_same, numbers
+from sinavkampi.quotes import NUMBER_WORDS, locate, numbers, same_text
 from sinavkampi.textnorm import words
 from sinavkampi.types import Claim, Evidence, Hit, Page
 
@@ -85,7 +85,8 @@ def answer(
 
     A claim that only repeats its quote is yielded while the model is still writing. The others
     need a second, short model call, which the server runs after the first one.
-    ModelUnavailable is raised to the caller.
+    ModelUnavailable is raised to the caller. If the reply was cut off, the claims that arrived
+    whole are still checked and yielded before that.
     """
     hits = _that_fit(hits)
     if not hits:
@@ -94,29 +95,37 @@ def answer(
     shown: list[Claim] = []
     unchecked: list[Claim] = []
     refused = False
-    with closing(
-        llm.stream_json(_SYSTEM, _prompt(question, hits), _SCHEMA, max_tokens=700)
-    ) as pieces:
-        for item in _parse(pieces):
-            if item is None:
-                refused = True
-                break
-            claim, reason = _check(item, hits, pages)
-            if claim is None:
-                yield _dropped(item["text"], item["quote"], reason)
-            elif claim in shown or claim in unchecked:
-                continue
-            elif nearly_same(claim.text, claim.evidence.quote):
-                shown.append(claim)
-                yield _shown(claim)
-            else:
-                unchecked.append(claim)
+    cut_off: ModelUnavailable | None = None
+    try:
+        with closing(
+            llm.stream_json(_SYSTEM, _prompt(question, hits), _SCHEMA, max_tokens=700)
+        ) as pieces:
+            for item in _parse(pieces):
+                if item is None:
+                    refused = True
+                    break
+                claim, reason = _check(item, hits, pages)
+                if claim is None:
+                    yield _dropped(item["text"], item["quote"], reason)
+                elif claim in shown or claim in unchecked:
+                    continue
+                elif same_text(claim.text, claim.evidence.quote):
+                    shown.append(claim)
+                    yield _shown(claim)
+                else:
+                    unchecked.append(claim)
+    except ModelUnavailable as error:
+        if error.reason != "bad_output":
+            raise
+        cut_off = error
     for claim in unchecked:
         if supported(claim.text, claim.evidence, pages, llm):
             shown.append(claim)
             yield _shown(claim)
         else:
             yield _dropped(claim.text, claim.evidence.quote, "not_supported")
+    if cut_off:
+        raise cut_off
     if refused:
         yield _done("not_in_document")
     else:
@@ -136,7 +145,8 @@ def supported(sentence: str, evidence: Evidence, pages: Sequence[Page], llm: Oll
         if error.reason != "bad_output":
             raise
         return False
-    return reply.get("supported") is True
+    # The prompt asks for "" when nothing was added, so any other text contradicts "supported".
+    return reply.get("supported") is True and reply.get("added") == ""
 
 
 def _shown(claim: Claim) -> dict:

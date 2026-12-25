@@ -67,8 +67,6 @@ class Question:
     prompt: str
     options: tuple[str, ...]  # four options for "choice", empty for "short"
     answer: str  # the correct option's text, or the model answer
-    accepted: tuple[str, ...]  # other accepted spellings of a short answer
-    explanation: str
     evidence: Evidence
 
 

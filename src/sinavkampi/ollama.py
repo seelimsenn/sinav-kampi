@@ -93,7 +93,10 @@ class Ollama:
         temperature: float = 0.0,
         seed: int = 0,
     ) -> Iterator[str]:
-        """Yield the answer in pieces. Closing the iterator stops the model."""
+        """Yield the answer in pieces. Closing the iterator stops the model.
+
+        Raises "bad_output" at the end if the model was cut off, for example by max_tokens.
+        """
         body = {
             "model": self.chat_model,
             "messages": [
@@ -124,6 +127,9 @@ class Ollama:
                     raise ModelUnavailable("bad_output", str(row["error"]))
                 if text := row["message"].get("content"):
                     yield text
+                if row.get("done_reason") == "stop":
+                    return
+            raise ModelUnavailable("bad_output", "the model was cut off")
 
     def embed_documents(self, texts: list[str]) -> np.ndarray:
         """One L2-normalised float32 row per text."""

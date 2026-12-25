@@ -4,7 +4,7 @@ import json
 import secrets
 import sqlite3
 import threading
-from dataclasses import asdict, dataclass, is_dataclass
+from dataclasses import asdict, dataclass, fields, is_dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -116,9 +116,9 @@ def _dump(value) -> str:
 def _question(text: str) -> Question:
     data = json.loads(text)
     data["options"] = tuple(data["options"])
-    data["accepted"] = tuple(data["accepted"])
     data["evidence"] = Evidence(**data["evidence"])
-    return Question(**data)
+    # Older databases also hold fields that Question no longer has.
+    return Question(**{field.name: data[field.name] for field in fields(Question)})
 
 
 class Store:

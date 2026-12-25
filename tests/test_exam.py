@@ -8,7 +8,6 @@ from sinavkampi.types import Chunk, Page
 
 QUOTE = "LRU yöntemi en uzun süredir kullanılmayan bloğu çıkarır."
 ANSWER = "En uzun süredir kullanılmayan blok"
-WHY = "LRU, en uzun süredir kullanılmayan bloğu seçer."
 YES = {"added": "", "supported": True}
 NO = {"added": "x", "supported": False}
 
@@ -19,7 +18,6 @@ def choice(**changes) -> dict:
         "question": "LRU yöntemi hangi bloğu seçer?",
         "answer": ANSWER,
         "wrong": ["En son yazılan blok", "En büyük etiketli blok", "Rastgele bir blok"],
-        "explanation": WHY,
     } | changes
 
 
@@ -28,8 +26,6 @@ def short(**changes) -> dict:
         "quote": "bloğun değişip değişmediğini gösteren bir kirli bit gerektirir",
         "question": "Bloğun değiştiğini hangi bit gösterir?",
         "answer": "Kirli bit",
-        "accepted": ["dirty bit"],
-        "explanation": "Bloğun değişip değişmediğini kirli bit gösterir.",
     } | changes
 
 
@@ -86,7 +82,6 @@ def test_a_good_short_question_is_accepted():
     question = events[0]["question"]
     assert (question.kind, question.options) == ("short", ())
     assert question.answer == "Kirli bit"
-    assert question.accepted == ("dirty bit",)
 
 
 @pytest.mark.parametrize(
@@ -159,25 +154,183 @@ def test_an_answer_its_own_quote_does_not_back_is_rejected():
     assert rejected(choice(), solves(ANSWER), ModelUnavailable("bad_output")) == "not_supported"
 
 
-def test_the_explanation_is_kept_only_when_it_states_the_checked_answer():
-    events, model = run(choice(), solves(ANSWER), YES)
-    assert events[0]["question"].explanation == WHY
-    assert WHY in model.prompts[2][1]
-    for loose in ("LRU yaygın bir yöntemdir.", "", None):
-        events, model = run(choice(explanation=loose), solves(ANSWER), YES)
-        assert events[0]["question"].explanation == ""
-        assert f"{choice()['question']} {ANSWER}" in model.prompts[2][1]
+def test_the_support_check_gets_the_question_and_the_marked_answer():
+    _, model = run(choice(), solves(ANSWER), YES)
+    assert f"⟦SENTENCE⟧\n{choice()['question']} {ANSWER}\n" in model.prompts[2][1]
 
 
-def test_an_explanation_with_a_foreign_number_is_not_shown():
-    events, _ = run(choice(explanation=f"{ANSWER} 1965'ten beri seçilir."), solves(ANSWER), YES)
-    assert events[0]["question"].explanation == ""
+def test_a_number_in_the_answer_must_be_in_the_quote():
+    changes = {"question": "Blok kaç bayttır?", "wrong": ["8 bayt", "16 bayt", "32 bayt"]}
+    quote = "İşlemci bir veriyi önce önbellekte arar."
+    options = {"chunks": sample_chunks()[:1]}
+    assert rejected(choice(quote=quote, answer="64 bayt", **changes), **options) == "not_supported"
+    quote = "Örnek sistemimizde blok boyutu 64 bayttır."
+    replies = (choice(quote=quote, answer="64 bayt", **changes), solves("64 bayt"), YES)
+    events, _ = run(*replies, **options)
+    assert events[0]["type"] == "question"
 
 
-def test_only_accepted_spellings_that_mean_the_answer_are_kept():
-    replies = (short(accepted=["Kirli bit.", "", 5, "dirty bit"]), {"answer": "kirli bit"}, YES)
-    events, _ = run(*replies, kinds=["short"])
-    assert events[0]["question"].accepted == ("dirty bit",)
+def test_unverified_texts_are_neither_asked_for_nor_kept():
+    for kind, draft in (("choice", choice), ("short", short)):
+        extra = draft(accepted=["başka"], explanation="Uydurma.")
+        solved = solves(ANSWER) if kind == "choice" else {"answer": "kirli bit"}
+        events, model = run(extra, solved, YES, kinds=[kind])
+        assert "Uydurma" not in str(events)
+        assert "başka" not in str(events)
+        assert not {"accepted", "explanation"} & set(exam._SCHEMAS[kind]["properties"])
+        assert "explanation" not in model.prompts[0][0]
+
+
+def test_options_are_shuffled_for_the_student_and_again_for_the_solver():
+    places, moved = set(), False
+    for seed in range(12):
+        events, model = run(choice(), solves(ANSWER), YES, seed=seed)
+        options = events[0]["question"].options
+        places.add(options.index(ANSWER))
+        listed = [line[3:] for line in model.prompts[1][1].splitlines() if line[1:3] == ") "]
+        moved |= listed != list(options)
+    assert len(places) > 1
+    assert moved
+
+
+@pytest.mark.parametrize(
+    "option",
+    [
+        "A ve B",
+        "Hem A hem B",
+        "Hem A hem de C",
+        "A, B ve C",
+        "Both A and B",
+        "None of the options",
+        "A) None of the above.",
+    ],
+)
+def test_options_about_other_options_are_rejected(option):
+    wrong = [option, "En yeni blok", "Rastgele"]
+    assert rejected(choice(wrong=wrong)) == "all_or_none_option"
+
+
+def test_an_option_about_events_is_kept():
+    wrong = ["A ve B bağımsızdır", "En yeni blok", "Rastgele"]
+    assert run(choice(wrong=wrong), solves(ANSWER), YES)[0][0]["type"] == "question"
+
+
+@pytest.mark.parametrize("pair", [("1/2", "0,5"), ("%50", "0,5"), ("%50", "1/2"), ("4", "dört")])
+def test_options_with_the_same_value_are_rejected(pair):
+    assert rejected(choice(wrong=[*pair, "Rastgele"])) == "bad_options"
+
+
+@pytest.mark.parametrize("option", ["A)", "B) .", " . "])
+def test_an_option_that_is_empty_after_cleaning_is_rejected(option):
+    assert rejected(choice(wrong=[option, "En yeni blok", "Rastgele"])) == "bad_options"
+
+
+def test_options_are_stripped_after_cleaning():
+    wrong = ["B)  En yeni blok .", "En eski etiket", "Rastgele"]
+    events, _ = run(choice(wrong=wrong), solves(ANSWER), YES)
+    assert "En yeni blok" in events[0]["question"].options
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Ders notunda LRU nasıl tanımlanır?",
+        "Bu bölümde anlatılan yöntem hangisidir?",
+        "Örnek 3'te hangi blok atılır?",
+        "Örnek 3’te hangi blok atılır?",
+        "Verilen tabloda hangi blok atılır?",
+        "Paragrafta anlatılan yöntem hangisidir?",
+        "Sayfa 5'e göre LRU ne yapar?",
+        "5. sayfaya göre LRU ne yapar?",
+        "In the example, what does LRU do?",
+        "What does LRU do in this section?",
+    ],
+)
+def test_more_ways_to_point_at_the_source(prompt):
+    assert rejected(choice(question=prompt)) == "refers_to_source"
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Sayfa tablosunda hangi bilgi tutulur?",
+        "Sayfa 4 KB ise tablo nasıl değişir?",
+        "Örneklem uzayı nedir?",
+        "Bölümleme nedir?",
+    ],
+)
+def test_subject_words_are_not_references(prompt):
+    events, _ = run(choice(question=prompt), solves(ANSWER), YES)
+    assert events[0]["type"] == "question"
+
+
+ENGLISH = (
+    "A page table maps each virtual page number to a physical frame number. When the page is "
+    "not in memory, the operating system loads it from the disk and updates the table."
+)
+
+
+def english(**changes) -> tuple[dict, dict]:
+    draft = {
+        "quote": "A page table maps each virtual page number to a physical frame number.",
+        "question": "What does the page table store?",
+        "answer": "Physical frame numbers",
+        "wrong": ["Disk sectors", "Cache tags", "Process names"],
+    } | changes
+    chunk = Chunk(0, 1, 0, len(ENGLISH), ENGLISH)
+    return draft, {"chunks": [chunk], "pages": [Page(1, ENGLISH, "text")]}
+
+
+def test_an_english_passage_gives_an_english_question():
+    draft, options = english()
+    events, model = run(draft, solves(draft["answer"]), YES, **options)
+    assert events[0]["type"] == "question"
+    assert "in English" in model.prompts[0][0]
+
+
+def test_the_writer_is_told_the_language_of_a_turkish_passage():
+    _, model = run(choice(), solves(ANSWER), YES)
+    assert "in Turkish" in model.prompts[0][0]
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"question": "Which block does LRU choose?"},
+        {"question": "What is the LRU method?"},
+        {"wrong": ["The last block that was written", "The block with a tag", "Any of the blocks"]},
+    ],
+)
+def test_an_english_question_about_a_turkish_passage_is_rejected(changes):
+    changes = {"answer": "Eski blok"} | changes
+    assert rejected(choice(**changes)) == "wrong_language"
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"question": "Sanal adresi hangi yapı çevirir?"},
+        {"question": "LRU nedir?"},
+        {"wrong": ["Her sürecin adı", "Diskin bir bölümü", "Önbellek için etiket"]},
+    ],
+)
+def test_a_turkish_question_about_an_english_passage_is_rejected(changes):
+    draft, options = english(**changes)
+    assert rejected(draft, **options) == "wrong_language"
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"question": "Least recently used (LRU) neyi atar?"},
+        {"question": "P(A|B) = 0,5 ise P(A∩B) kaçtır?"},
+        {"wrong": ["Write back", "Translation lookaside buffer", "Dirty bit"]},
+        {"wrong": ["np(1-p)", "1/8", "P(A) + P(B)"]},
+    ],
+)
+def test_formulas_and_english_terms_do_not_count_as_english(changes):
+    events, _ = run(choice(**changes), solves(ANSWER), YES)
+    assert events[0]["type"] == "question"
 
 
 def test_near_duplicates_are_rejected():
@@ -210,6 +363,7 @@ def test_every_reason_is_listed_in_one_place():
         "solver_disagrees",
         "several_correct",
         "not_supported",
+        "wrong_language",
         "bad_output",
     } == set(exam.REASONS)
 

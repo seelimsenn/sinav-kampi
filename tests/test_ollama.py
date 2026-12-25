@@ -106,6 +106,18 @@ def test_stream_yields_pieces_in_order():
     assert list(llm.stream_json("s", "u", SCHEMA, max_tokens=5)) == ["a", "b"]
 
 
+@pytest.mark.parametrize(
+    "last", [{**DONE, "done_reason": "length"}, {**piece(""), "done": True}, None]
+)
+def test_a_stream_that_did_not_stop_by_itself_is_bad_output(last):
+    rows = [piece('{"ok": true}'), *([last] if last else [])]
+    pieces = client(lambda request: ndjson(*rows)).stream_json("s", "u", SCHEMA, max_tokens=5)
+    assert next(pieces) == '{"ok": true}'
+    with pytest.raises(ModelUnavailable) as error:
+        next(pieces)
+    assert error.value.reason == "bad_output"
+
+
 def test_failures_map_to_fixed_reasons():
     def missing(request):
         return httpx.Response(404, json={"error": "model 'x' not found"})

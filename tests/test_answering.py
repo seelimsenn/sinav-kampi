@@ -1,5 +1,7 @@
+import json
+
 import pytest
-from fakes import FakeModel, sample_chunks, sample_hits, sample_pages
+from fakes import CutOff, FakeModel, sample_chunks, sample_hits, sample_pages
 
 from sinavkampi.answering import DROP_REASONS, MAX_PASSAGE_CHARS, answer
 from sinavkampi.ollama import ModelUnavailable
@@ -79,7 +81,16 @@ def test_a_claim_that_adds_a_fact_is_dropped():
     ]
 
 
-@pytest.mark.parametrize("verdict", [{}, {"supported": "true"}, ModelUnavailable("bad_output")])
+@pytest.mark.parametrize(
+    "verdict",
+    [
+        {},
+        {"supported": "true"},
+        {"supported": True},
+        {"added": "en hızlı", "supported": True},  # contradicts itself
+        ModelUnavailable("bad_output"),
+    ],
+)
 def test_an_unusable_support_check_never_lets_a_claim_through(verdict):
     events, _ = run(reply(claim(LRU, "LRU eski bloğu atar.")), verdict)
     assert events[0]["reason"] == "not_supported"
@@ -95,7 +106,7 @@ def test_an_invented_quote_is_dropped():
 def test_a_slightly_altered_quote_is_shown_in_the_page_words():
     altered = "LRU yöntemi en uzun süredir kullanılmayan bloğunu çıkarır"
     events, _ = run(reply(claim(altered, "LRU eski bloğu atar.")), YES)
-    assert events[0]["evidence"].quote == LRU.rstrip(".")
+    assert events[0]["evidence"].quote == LRU
 
 
 @pytest.mark.parametrize("passage", [2, 0, 9, -1, "1"])
@@ -182,12 +193,40 @@ def test_broken_output_never_becomes_a_claim(text):
     assert events[-1] == done("unverified")
 
 
-def test_a_cut_off_answer_keeps_the_claims_that_were_complete():
-    events, _ = run(
-        '{"answered": true, "claims": [{"passage": 1, "quote": "' + LRU + '", "text": "' + LRU
-        + '"}, {"passage": 1, "quote": "Bu yön'
-    )  # fmt: skip
-    assert [event["type"] for event in events] == ["claim", "done"]
+def test_a_cut_off_answer_checks_the_complete_claims_and_then_raises():
+    whole = json.dumps(reply(claim(LRU, LRU), claim(LRU, "LRU eski bloğu atar.")))
+    model = FakeModel(CutOff(whole.removesuffix("]}") + ', {"passage": 1, "quote": "Bu y'), YES)
+    events = answer("LRU?", sample_hits(2), sample_pages(), model)
+    assert next(events)["text"] == LRU
+    assert next(events)["text"] == "LRU eski bloğu atar."
+    with pytest.raises(ModelUnavailable) as error:
+        next(events)
+    assert error.value.reason == "bad_output"
+
+
+@pytest.mark.parametrize(
+    ("page", "text"),
+    [
+        ("Sonuçta değişen blok altmış satırdır.", "Sonuçta değişen blok altı satırdır."),
+        ("Bu blok ana belleğe yazılmamıştır.", "Bu blok ana belleğe yazılmıştır."),
+        ("Toplamın sonucu (a+b)*c olarak bulunur.", "Toplamın sonucu a+(b*c) olarak bulunur."),
+        ("Burada aranan olasılık P(A') olur.", "Burada aranan olasılık P(A) olur."),
+    ],
+)
+def test_a_claim_that_only_resembles_its_quote_is_checked(page, text):
+    hits = [Hit(Chunk(0, 1, 0, len(page), page), 1.0)]
+    events, model = run(reply(claim(page, text)), NO, hits=hits, pages=[Page(1, page, "text")])
+    assert len(model.prompts) == 2
+    assert events[0]["reason"] == "not_supported"
+
+
+def test_a_quote_cut_before_the_negation_is_checked_in_full():
+    page = "Ayrık olaylar bağımsız değildir."
+    hits = [Hit(Chunk(0, 1, 0, len(page), page), 1.0)]
+    cut = "Ayrık olaylar bağımsız"
+    events, model = run(reply(claim(cut, cut)), NO, hits=hits, pages=[Page(1, page, "text")])
+    assert page in model.prompts[1][1]
+    assert events[0] == {"type": "dropped", "text": cut, "quote": page, "reason": "not_supported"}
 
 
 def test_a_missing_model_is_reported_to_the_caller():

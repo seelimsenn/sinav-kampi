@@ -192,8 +192,6 @@ def make_question(pages, kind="choice"):
         "Aranan veri önbellekteyse buna ne denir?",
         ("ıska", "isabet", "blok", "küme") if kind == "choice" else (),
         "isabet",
-        (),
-        "Tanım gereği.",
         evidence_for(pages, "Veri oradaysa buna isabet denir."),
     )
 

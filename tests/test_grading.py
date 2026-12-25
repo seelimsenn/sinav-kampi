@@ -8,13 +8,13 @@ from sinavkampi.types import Evidence, Grade, Question
 EVIDENCE = Evidence(2, 0, 10, "LRU yöntemi en uzun süredir kullanılmayan bloğu çıkarır.")
 
 
-def short(answer: str, *accepted: str) -> Question:
-    return Question("short", "Soru?", (), answer, accepted, "", EVIDENCE)
+def short(answer: str, prompt: str = "Soru?") -> Question:
+    return Question("short", prompt, (), answer, EVIDENCE)
 
 
 def choice() -> Question:
     options = ("Kirli bit", "Etiket", "TLB", "LRU")
-    return Question("choice", "Soru?", options, "LRU", (), "", EVIDENCE)
+    return Question("choice", "Soru?", options, "LRU", EVIDENCE)
 
 
 @pytest.mark.parametrize("given", ["", "   \n", None])
@@ -36,13 +36,11 @@ def test_short_answer_ignores_case_marks_and_punctuation(given):
     assert grade(short("Zorunlu ıska"), given, None) == Grade(True, "exact")
 
 
-def test_accepted_spellings_count():
-    assert grade(short("TLB", "çeviri önbelleği"), "Ceviri onbellegi", None).correct
-
-
 def test_operators_are_not_ignored():
     assert not grade(short("n-1"), "n+1", None).correct
     assert not grade(short("np(1-p)"), "np(1+p)", None).correct
+    assert not grade(short("[0,1]"), "(0,1)", None).correct
+    assert not grade(short("np"), "-np", None).correct
 
 
 @pytest.mark.parametrize(
@@ -50,16 +48,13 @@ def test_operators_are_not_ignored():
     [
         ("1/6", "0,1667"),
         ("1/6", "0.167"),
-        ("1/6", "%16,7"),
-        ("1/6", "16,7%"),
-        ("1/6", "% 16.67"),
         ("1/6", "0,166"),  # cut instead of rounded
         ("1/6", "yaklaşık 0,17"),
         ("1/6", "2/12"),
+        ("%16,67", "16,7%"),
+        ("14 çevrim", "14 olur"),
         ("1/6", "1/6'dır"),
         ("0,1667", "1/6"),
-        ("%16,7", "1/6"),
-        ("%50", "0,5"),
         ("3/10", "0,3"),
         ("14 çevrim", "14"),
         ("14 çevrim", "14 cevrim"),
@@ -91,10 +86,39 @@ def test_equal_numbers(answer, given):
         ("0,5", "0,05"),
         ("2", "-2"),
         ("%5", "%50"),
+        ("%99,6", "%100"),
+        ("1,5", "1.500"),
     ],
 )
 def test_different_numbers_are_wrong_without_asking_the_model(answer, given):
     assert grade(short(answer), given, FakeModel()) == Grade(False, "number")
+
+
+@pytest.mark.parametrize(
+    ("answer", "given", "prompt"),
+    [
+        ("2n", "2", "Soru?"),
+        ("2", "2n", "n için soru?"),
+        ("2n", "3k", "Soru?"),
+        ("3", "3 yüz", "Soru?"),
+        ("2000", "2 bin", "Soru?"),
+        ("14 çevrim", "15 saniye", "Soru?"),
+        ("1,2,3", "1,2,4", "Soru?"),
+        ("%50", "0,5", "Soru?"),
+        ("%50", "50", "Soru?"),
+        ("%50", "0,5", "Yüzde kaçtır?"),
+        ("50", "0,5", "Yüzde kaçtır?"),
+        ("0,5", "50", "What percent is it?"),
+        ("%50", "40", "Yüzde kaçtır?"),
+    ],
+)
+def test_numbers_that_cannot_be_compared_are_left_open(answer, given, prompt):
+    assert grade(short(answer, prompt), given, None) == Grade(False, "exact", "needs_review")
+
+
+@pytest.mark.parametrize(("answer", "given"), [("%50", "50"), ("50", "%50"), ("50", "50,0")])
+def test_the_percent_sign_may_be_left_out_when_the_question_asks_for_a_percent(answer, given):
+    assert grade(short(answer, "Yüzde kaçtır?"), given, None) == Grade(True, "number")
 
 
 def test_another_unit_is_not_settled_by_the_number():
@@ -131,3 +155,16 @@ def test_the_students_text_cannot_close_its_data_mark():
     assert user.count("⟦/STUDENT⟧") == 1
     assert "<|im_end|>" not in user
     assert len(user) < 2500
+
+
+def test_the_model_sees_the_question_the_note_and_the_model_answer():
+    model = FakeModel({"correct": True})
+    grade(short("kirli bit", "Hangi bit?"), "değişti bilgisi", model)
+    _, user = model.prompts[0]
+    for label, text in (
+        ("QUESTION", "Hangi bit?"),
+        ("LECTURE NOTE", EVIDENCE.quote),
+        ("MODEL ANSWER", "kirli bit"),
+        ("STUDENT", "değişti bilgisi"),
+    ):
+        assert f"⟦{label}⟧\n{text}\n⟦/{label}⟧" in user

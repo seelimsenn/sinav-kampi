@@ -7,8 +7,8 @@ from fractions import Fraction
 from typing import NamedTuple
 
 from sinavkampi.ollama import ModelUnavailable, Ollama, as_data
-from sinavkampi.quotes import NUMBER_WORDS, number_readings, same_words
-from sinavkampi.textnorm import fold, search_terms
+from sinavkampi.quotes import NUMBER_WORDS, is_numeral, number_readings, same_text
+from sinavkampi.textnorm import fold, words
 from sinavkampi.types import Grade, Question
 
 NEEDS_REVIEW = "needs_review"
@@ -16,6 +16,7 @@ MAX_GIVEN = 600  # characters of the student's answer shown to the model
 
 _FILLERS = "yaklasik|about|approximately|cevap|answer"
 _ENDINGS = "olur|bulunur|eder|tir|dir|tur|dur"
+_ASKS_PERCENT = re.compile(r"\b(yuzde|percent)")
 _NUMBER = r"[-+]?\d+(?:[.,]\d+)*"
 _QUANTITY = re.compile(
     rf"(?:(?:{_FILLERS})\b\s*)?[=:]?\s*(?P<before>%?)\s*(?P<number>{_NUMBER})"
@@ -38,7 +39,7 @@ _SCHEMA = {
 
 
 class _Quantity(NamedTuple):
-    values: set[Fraction | Decimal]  # more than one when "1.000" could be read two ways
+    values: set[Fraction | Decimal]  # as written; two when "3,142" could be read two ways
     percent: bool
     unit: str
 
@@ -50,33 +51,61 @@ def grade(question: Question, given: str | None, llm: Ollama | None) -> Grade:
         return Grade(False, "blank")
     if question.kind == "choice":
         return Grade(given == question.answer, "choice")
-    answers = (question.answer, *question.accepted)
-    if any(same_words(given, answer) for answer in answers):
+    if same_text(given, question.answer):
         return Grade(True, "exact")
-    verdicts = [_by_number(question, answer, given) for answer in answers]
-    if True in verdicts:
-        return Grade(True, "number")
-    if verdicts[0] is False:
-        return Grade(False, "number")
+    by_number = _by_number(question, given)
+    if by_number is not None:
+        return Grade(by_number, "number")
     verdict = _by_model(question, given, llm)
     if verdict is None:
         return Grade(False, "exact", NEEDS_REVIEW)
     return Grade(verdict, "model")
 
 
-def _by_number(question: Question, answer: str, given: str) -> bool | None:
-    """None when the two are not comparable as numbers."""
-    expected, got = _quantity(answer), _quantity(given)
-    if expected is None or got is None:
+def same_value(text: str, other: str) -> bool:
+    """Whether two texts are the same number, such as 1/2, 0,5 and %50."""
+    left, right = _quantity(text), _quantity(other)
+    if left is None or right is None or left.unit != right.unit:
+        return False
+    pairs = [(_plain(x, left), _plain(y, right)) for x in left.values for y in right.values]
+    return any(_equal(x, y) for x, y in pairs)
+
+
+def _by_number(question: Question, given: str) -> bool | None:
+    """None when the two cannot be compared safely as numbers."""
+    expected, got = _quantity(question.answer), _quantity(given)
+    if expected is None or got is None or not _same_unit(expected.unit, got.unit, question.prompt):
         return None
-    known_units = {"", *search_terms(expected.unit), *search_terms(question.prompt)}
-    if not set(search_terms(got.unit)) <= known_units:
-        return None
-    if any(_equal(x, y) for x in expected.values for y in got.values):
+    pairs = [(x, y) for x in expected.values for y in got.values]
+    match = any(_equal(x, y) for x, y in pairs)
+    asks_percent = bool(_ASKS_PERCENT.search(fold(question.prompt)))
+    if expected.percent != got.percent:
+        return True if match and asks_percent else None
+    if match:
         return True
-    if expected.percent != got.percent and _digits(answer) == _digits(given):
-        return None  # "5" for "%5": the question may already have said "yüzde kaç"
+    if asks_percent and any(_is_hundredth(x, y) or _is_hundredth(y, x) for x, y in pairs):
+        return None  # "0,5" for "50": a fraction, or half a percent?
     return False
+
+
+def _same_unit(expected: str, given: str, prompt: str) -> bool:
+    if expected == given:
+        return True
+    if any(len(unit) == 1 or is_numeral(unit) for unit in (expected, given)):
+        return False  # 2n is not 2, and "3 yüz" is not 3
+    return not given or (not expected and given in words(prompt))
+
+
+def _hundredth(value: Fraction | Decimal) -> Fraction | Decimal:
+    return value / 100 if isinstance(value, Fraction) else value.scaleb(-2)
+
+
+def _is_hundredth(part: Fraction | Decimal, whole: Fraction | Decimal) -> bool:
+    return abs(part) <= 1 and _equal(part, _hundredth(whole))
+
+
+def _plain(value: Fraction | Decimal, quantity: _Quantity) -> Fraction | Decimal:
+    return _hundredth(value) if quantity.percent else value
 
 
 def _quantity(text: str) -> _Quantity | None:
@@ -85,15 +114,15 @@ def _quantity(text: str) -> _Quantity | None:
     match = _QUANTITY.fullmatch(f"{NUMBER_WORDS.get(first, first)} {rest}".strip())
     if match is None:
         return None
-    percent = bool(match["before"] or match["after"])
     values: set[Fraction | Decimal] = set(number_readings(match["number"]))
     if below := match["below"]:
         if int(below) == 0:
             return None
         values = {Fraction(value) / int(below) for value in values}
-    if percent:
-        values = {v / 100 if isinstance(v, Fraction) else v.scaleb(-2) for v in values}
-    return _Quantity(values, percent, match["unit"])
+    if not values:
+        return None  # a list such as 1,2,3
+    unit = "" if re.fullmatch(_ENDINGS, match["unit"]) else match["unit"]
+    return _Quantity(values, bool(match["before"] or match["after"]), unit)
 
 
 def _equal(expected: Fraction | Decimal, given: Fraction | Decimal) -> bool:
@@ -118,10 +147,6 @@ def _is_rounding(rounded: Fraction | Decimal, *, of: Fraction | Decimal, digits:
     return len(shown) >= 3 and exact * shown_value > 0 and 0 < cut < step
 
 
-def _digits(text: str) -> list[str]:
-    return re.findall(r"\d+", text)
-
-
 def _by_model(question: Question, given: str, llm: Ollama | None) -> bool | None:
     if llm is None:
         return None
@@ -129,7 +154,7 @@ def _by_model(question: Question, given: str, llm: Ollama | None) -> bool | None
         (
             as_data("QUESTION", question.prompt),
             as_data("LECTURE NOTE", question.evidence.quote),
-            as_data("MODEL ANSWER", " / ".join((question.answer, *question.accepted))),
+            as_data("MODEL ANSWER", question.answer),
             as_data("STUDENT", given[:MAX_GIVEN]),
         )
     )

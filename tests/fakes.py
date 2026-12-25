@@ -3,9 +3,14 @@
 import json
 from collections.abc import Callable, Iterator
 
+from sinavkampi.ollama import ModelUnavailable
 from sinavkampi.types import Chunk, Hit, Page
 
 Reply = dict | str | Exception | Callable[[str, str], dict | str]
+
+
+class CutOff(str):
+    """A reply that hit the length limit: the pieces arrive, then the client raises."""
 
 
 class FakeModel:
@@ -25,6 +30,8 @@ class FakeModel:
         text = reply if isinstance(reply, str) else json.dumps(reply, ensure_ascii=False)
         for i in range(0, len(text), 7):
             yield text[i : i + 7]
+        if isinstance(reply, CutOff):
+            raise ModelUnavailable("bad_output", "cut off")
 
     def chat_json(self, system: str, user: str, schema: dict, **options: object) -> dict:
         return json.loads("".join(self.stream_json(system, user, schema, **options)))

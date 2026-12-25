@@ -8,7 +8,7 @@ from sinavkampi.store import Store
 from sinavkampi.types import Chunk, Claim, Evidence, Grade, Page, Question
 
 EVIDENCE = Evidence(1, 0, 3, "Zar")
-QUESTION = Question("choice", "Kaç yüz?", ("4", "6", "8", "10"), "6", (), "Küp.", EVIDENCE)
+QUESTION = Question("choice", "Kaç yüz?", ("4", "6", "8", "10"), "6", EVIDENCE)
 
 
 @pytest.fixture

@@ -27,7 +27,7 @@ _PUNCTUATION = set(".,;:?…()[]{}'•_")
 # Folded words that turn a sentence around: değil, yok, hiç, -maz, -mayan, -madı, -sız ...
 _NEGATION = re.compile(
     r"degil\w*|yok|yoktur|yoksa|hic\w*|asla|ne|not?|nor|never|none|cannot|without|\w+less"
-    r"|\w+(?:m[ae]z|s[iu]z|m[ae]y[ae][nc]|m[ae]d[aeiu]|m[iu]yor|m[ae]m[ae])\w*"
+    r"|\w+(?:m[ae]z|s[iu]z|m[ae]y[aeiu]|m[ae]d[aeiu]|m[iu]yor|m[ae]m[aeiu])\w*"
 )
 
 # Folded number words, Turkish and English.
@@ -39,6 +39,12 @@ NUMBER_WORDS = {
     )
     for value, word in enumerate(names.split())
 }
+_TENS = "yirmi otuz kirk elli altmis yetmis seksen doksan yuz bin milyon hundred thousand million"
+# "bir" and "one" are left out: they are mostly articles.
+_NUMERALS = {*NUMBER_WORDS, *_TENS.split()} - {"bir", "one"}
+
+_PARAGRAPH = re.compile(r"\n\n+")
+_SENTENCE_GAP = re.compile(r"(?<=[.!?…])\s+(?=\S)")
 
 
 class _Token(NamedTuple):
@@ -53,25 +59,48 @@ def find_quote(page_text: str, quote: str) -> tuple[int, int] | None:
 
 
 def locate(pages: Sequence[Page], quote: str, prefer: list[int]) -> Evidence | None:
-    """Look for the quote on the preferred pages only, in that order."""
+    """Look for the quote on the preferred pages only, in that order.
+
+    The evidence is the whole sentence or sentences around it: Turkish puts "değildir" last, so
+    part of a sentence can say the opposite of all of it.
+    """
     texts = {page.number: page.text for page in pages}
     for search in (_exact, _repaired):
         for number in prefer:
             text = texts.get(number, "")
             if span := search(text, quote):
-                return Evidence(number, *span, text[slice(*span)])
+                start, end = _whole_sentences(text, *span)
+                return Evidence(number, start, end, text[start:end])
     return None
 
 
-def same_words(text: str, other: str) -> bool:
-    """Equal apart from case, Turkish marks, spacing and punctuation; operators must agree."""
-    return _words(text) == _words(other)
+def _whole_sentences(text: str, start: int, end: int) -> tuple[int, int]:
+    gaps = [match.span() for match in _PARAGRAPH.finditer(text)]
+    gaps += [m.span() for m in _SENTENCE_GAP.finditer(text) if not text[m.end()].islower()]
+    first = max((after for _, after in gaps if after <= start), default=0)
+    last = min((before for before, _ in gaps if before >= end), default=len(text.rstrip()))
+    return first, last
+
+
+def same_text(text: str, other: str) -> bool:
+    """The same tokens in the same order; only case, Turkish marks and spacing may differ.
+
+    Punctuation counts, because "P(A')" is not "P(A)". Only a full stop or the like at the ends
+    and quote marks around the whole are ignored.
+    """
+    left, right = _core(text), _core(other)
+    return bool(left) and left == right
 
 
 def nearly_same(text: str, other: str) -> bool:
     """Same words up to spelling or a suffix, so a reader would not see two different things."""
-    left, right = _words(text), _words(other)
+    left, right = _core(text), _core(other)
     return len(left) == len(right) and all(map(_likeness, left, right))
+
+
+def is_numeral(word: str) -> bool:
+    """Whether a folded word is a number word."""
+    return word in _NUMERALS or word in NUMBER_WORDS
 
 
 def numbers(text: str) -> set[Decimal]:
@@ -80,12 +109,12 @@ def numbers(text: str) -> set[Decimal]:
 
 
 def number_readings(number: str) -> set[Decimal]:
-    """All values one written number can have: 3,142 is 3142 or 3.142."""
+    """All values one written number can have: 3,142 is 3142 or 3.142, but 1.500 is only 1500."""
     values = _values(number.lstrip("+"))
     if len(values) > 1:
         return set()
-    decimal = number.replace(",", ".")
-    return {*values, Decimal(decimal)} if decimal.count(".") == 1 else set(values)
+    one_comma = re.fullmatch(r"[-+]?\d+,\d+", number)
+    return {*values, Decimal(number.replace(",", "."))} if one_comma else set(values)
 
 
 def _values(number: str) -> list[Decimal]:
@@ -101,8 +130,16 @@ def _values(number: str) -> list[Decimal]:
     return [Decimal(part) for part in parts]  # a list such as 1,2,3 or a section number
 
 
-def _words(text: str) -> list[str]:
-    return [token.text for token in _content(unicodedata.normalize("NFKC", text))]
+def _core(text: str) -> list[str]:
+    tokens = [token.text for token in _tokens(unicodedata.normalize("NFKC", text))]
+    changed = True
+    while changed:
+        changed = False
+        if tokens and tokens[-1] in {".", ",", ";", ":", "…"}:
+            tokens, changed = tokens[:-1], True
+        if len(tokens) > 2 and tokens[0] == tokens[-1] == "'":
+            tokens, changed = tokens[1:-1], True
+    return tokens
 
 
 def _exact(page_text: str, quote: str) -> tuple[int, int] | None:
@@ -167,7 +204,7 @@ def _likeness(word: str, other: str) -> float:
 
 
 def _changes_meaning(token: str) -> bool:
-    return not token.isalpha() or bool(_NEGATION.fullmatch(token))
+    return not token.isalpha() or token in _NUMERALS or bool(_NEGATION.fullmatch(token))
 
 
 def _content(text: str) -> list[_Token]:
