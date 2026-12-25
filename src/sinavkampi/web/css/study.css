@@ -1,0 +1,491 @@
+/* Study view: page rail, the page itself, notes in its margin. */
+
+.study {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4.6rem minmax(0, 1fr) minmax(21rem, 27.5rem);
+  height: calc(100dvh - 3.6rem - var(--notice-height, 0px));
+}
+
+/* The document's fore edge: one sliver per page, flags stick out where evidence is. */
+.rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1rem 0 1rem 1.25rem;
+  min-height: 0;
+}
+.rail a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 1 2.4rem;
+  min-height: 2px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: translate 0.25s var(--out);
+}
+.rail .sliver {
+  display: flex;
+  align-items: center;
+  width: 1.75rem;
+  height: calc(100% - 3px);
+  min-height: 1px;
+  padding-left: 0.3rem;
+  background: var(--paper);
+  box-shadow: 0 1px 0 color-mix(in oklab, var(--edge) 60%, transparent);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  overflow: hidden;
+  transition: background-color 0.15s, color 0.15s;
+}
+.rail.many .sliver {
+  font-size: 0;
+}
+/* A page in use is pulled out of the stack, and its flags come along. */
+.rail a:hover,
+.rail a.read-now {
+  translate: 0.3rem 0;
+}
+.rail a[aria-current] {
+  translate: 0.5rem 0;
+}
+.rail a:hover .sliver {
+  color: var(--ink);
+}
+.rail a[aria-current] .sliver {
+  background: var(--ink);
+  color: var(--paper);
+}
+:root[data-theme="dark"] .rail a[aria-current] .sliver {
+  color: var(--desk);
+}
+.rail a.read-now .sliver {
+  color: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+.rail a.scanned .sliver {
+  background: repeating-linear-gradient(135deg, var(--paper) 0 3px, var(--rule) 3px 5px);
+}
+.rail .flags {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  height: calc(100% - 5px);
+  max-height: 1.3rem;
+  width: 0.75rem;
+}
+.rail .flags i {
+  flex: 1 1 0;
+  min-height: 2px;
+  border-radius: 0 3px 3px 0;
+  background: var(--hue);
+  transform-origin: left;
+}
+
+/* Page */
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.1rem;
+  padding: 0.4rem 0;
+}
+.pager form {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.pager form span {
+  white-space: nowrap;
+}
+.pager input {
+  width: 3.2rem;
+  height: 2.1rem;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  background: var(--paper);
+  text-align: center;
+}
+.pager .gap {
+  width: 1px;
+  height: 1.3rem;
+  margin: 0 0.6rem;
+  background: var(--rule);
+}
+.desk {
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  outline-offset: -3px;
+}
+.desk .sheet {
+  width: var(--sheet-width, 100%);
+  margin: 0.4rem 0 3rem auto;
+  overflow: clip;
+}
+.sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: white;
+  transition: filter 0.2s;
+}
+:root[data-theme="dark"] .sheet img {
+  filter: invert(0.835) hue-rotate(180deg);
+}
+.films {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.film,
+.strap {
+  position: absolute;
+  background: color-mix(in oklab, var(--hue) var(--film), transparent);
+  mix-blend-mode: multiply;
+}
+.strap {
+  background: color-mix(in oklab, var(--hue) var(--strap), transparent);
+}
+:root[data-theme="dark"] :is(.film, .strap) {
+  mix-blend-mode: normal;
+}
+.sheet .page-text {
+  padding: 2.5rem 2.75rem 4rem;
+  font: 400 1.06rem/1.65 var(--page);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.page-text mark {
+  background: color-mix(in oklab, var(--hue) 60%, transparent);
+  color: inherit;
+}
+.page-note {
+  padding: 2.5rem 2.75rem;
+  max-width: 48ch;
+}
+
+/* The flag between the page's edge and the note */
+.ribbon {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.ribbon path {
+  fill: var(--hue);
+}
+
+/* Margin */
+.margin {
+  position: relative;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem 1.5rem 3rem 0;
+  margin-left: 3.4rem;
+}
+.ask label {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-weight: 600;
+}
+.ask .line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 2px 0.6rem 0.6rem 2px;
+}
+.ask .line:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.ask textarea {
+  display: block;
+  width: 100%;
+  min-height: 2.9rem;
+  max-height: 9rem;
+  padding: 0.68rem 0.85rem;
+  border: 0;
+  outline: 0;
+  background: none;
+  resize: none;
+  field-sizing: content;
+}
+.ask textarea::placeholder {
+  color: var(--ink-soft);
+}
+.ask .act {
+  margin: 0.2rem;
+}
+.ask p {
+  margin-top: 0.6rem;
+}
+
+.answer {
+  margin-top: 1.9rem;
+}
+.answer h2 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.018em;
+  overflow-wrap: anywhere;
+}
+.answer .stage-line {
+  margin-top: 0.65rem;
+  min-height: 1.5rem;
+  color: var(--ink-soft);
+}
+.answer .outcome {
+  margin-top: 0.65rem;
+  font-size: 1.06rem;
+  text-wrap: pretty;
+}
+.answer .outcome strong {
+  display: block;
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+.notes {
+  margin-top: 1rem;
+}
+.note {
+  border-top: 1px solid var(--rule);
+}
+.note:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.note button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0.95rem 0.5rem 1rem 1.4rem;
+  border: 0;
+  background: none;
+  text-align: left;
+  transition: background-color 0.2s;
+}
+.note button:hover {
+  background: color-mix(in oklab, var(--paper) 55%, transparent);
+}
+/* The stuck end of the flag on the note */
+.note button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.05rem;
+  width: 0.8rem;
+  height: 1.3rem;
+  background: var(--hue);
+  transform: scaleX(0.65);
+  transform-origin: left;
+  transition: transform 0.25s var(--out);
+}
+.note button[aria-pressed="true"] {
+  background: var(--paper);
+}
+.note button:hover::before,
+.note button[aria-pressed="true"]::before {
+  transform: none;
+}
+.note .claim {
+  display: block;
+  font-size: 1.06rem;
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+.note .quote {
+  display: block;
+  margin-top: 0.55rem;
+  font: 400 0.98rem/1.5 var(--page);
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.note button[aria-pressed="true"] .quote {
+  color: var(--ink);
+}
+.note .where {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.checked {
+  margin-top: 0.8rem;
+}
+.checked summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.checked li {
+  margin-top: 0.6rem;
+}
+.checked s {
+  text-decoration-color: var(--red-ink);
+}
+.page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+}
+
+.index {
+  margin-top: 2.6rem;
+}
+.index h2 {
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--ink);
+  font-size: 1.06rem;
+}
+.index li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+.index li > button:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.9rem;
+  align-items: baseline;
+  width: 100%;
+  padding: 0.55rem 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: 0.97rem;
+}
+.index li > button:first-child:hover .what {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.index .what {
+  overflow-wrap: anywhere;
+}
+.index .page-no {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+.index .marks {
+  display: inline-flex;
+  gap: 2px;
+}
+.index .marks i {
+  width: 0.55rem;
+  height: 0.9rem;
+  border-radius: 0 3px 3px 0;
+  background: var(--hue);
+}
+
+@media (min-width: 1500px) {
+  .study {
+    grid-template-columns: 5.5rem minmax(0, 1fr) minmax(24rem, 36rem);
+    max-width: 104rem;
+    margin: 0 auto;
+  }
+  .margin {
+    margin-left: 4.5rem;
+  }
+}
+
+@media (max-width: 899px) {
+  .study {
+    display: block;
+    height: auto;
+  }
+  .rail {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: flex-start;
+    height: 2.5rem;
+    padding: 0.4rem 1rem 0;
+  }
+  .rail a {
+    flex: 0 1 2rem;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 2px;
+    min-height: 0;
+  }
+  .rail .sliver {
+    justify-content: center;
+    width: calc(100% - 3px);
+    height: 1.15rem;
+    padding: 0;
+  }
+  .rail a:hover,
+  .rail a.read-now {
+    translate: 0 0.1rem;
+  }
+  .rail a[aria-current] {
+    translate: 0 0.2rem;
+  }
+  .rail .flags {
+    flex-direction: row;
+    width: calc(100% - 5px);
+    max-width: 1.2rem;
+    height: 0.5rem;
+  }
+  .rail .flags i {
+    min-width: 2px;
+    border-radius: 0 0 3px 3px;
+  }
+  .stage {
+    position: sticky;
+    z-index: 3;
+    top: 0;
+    height: 46svh;
+    background: var(--desk);
+    border-bottom: 1px solid var(--edge);
+  }
+  .pager {
+    justify-content: center;
+    padding: 0.1rem 0.5rem;
+  }
+  .desk .sheet {
+    margin: 0 0 1rem;
+  }
+  .margin {
+    margin: 0;
+    padding: 1rem 1rem 4rem;
+    overflow: visible;
+  }
+  .ribbon {
+    display: none;
+  }
+  .pager .gap {
+    margin: 0 0.3rem;
+  }
+  .sheet .page-text,
+  .page-note {
+    padding: 1.25rem 1rem 2rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .pager .icon {
+    width: 2rem;
+  }
+  .pager input {
+    width: 2.6rem;
+  }
+}

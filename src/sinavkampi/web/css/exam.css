@@ -1,0 +1,336 @@
+/* Exam view: the same sheet and margin. The source stays closed until the exam is over. */
+
+.exam {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem);
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 4vw, 3rem) 4rem;
+  align-items: start;
+}
+.exam-sheet {
+  padding: clamp(1.5rem, 4vw, 3.4rem) clamp(1.25rem, 4.5vw, 3.8rem);
+  min-height: min(33rem, 70dvh);
+}
+.exam-sheet h1 {
+  font-size: clamp(1.7rem, 3vw, 2.35rem);
+  line-height: 1.14;
+  letter-spacing: -0.024em;
+}
+
+.setup fieldset {
+  margin-top: 1.9rem;
+}
+.setup legend {
+  padding: 0;
+  margin-bottom: 0.55rem;
+  font-weight: 600;
+}
+.setup .act.main {
+  margin-top: 2.2rem;
+}
+.setup .quiet {
+  margin-top: 0.9rem;
+  max-width: 52ch;
+}
+
+.question {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: min(26rem, 60dvh);
+}
+.question .count {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.question h1 {
+  max-width: 34ch;
+  margin: 0.4rem 0 1.6rem;
+  font-size: clamp(1.35rem, 2.3vw, 1.75rem);
+  line-height: 1.3;
+  letter-spacing: -0.014em;
+  text-wrap: pretty;
+}
+.question .steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 2rem;
+}
+.question .steps .main {
+  margin-left: auto;
+}
+.options li + li {
+  border-top: 1px solid var(--rule);
+}
+.options label {
+  display: grid;
+  grid-template-columns: 2.1rem minmax(0, 1fr);
+  gap: 0.95rem;
+  align-items: start;
+  padding: 0.8rem 0.25rem;
+  font-size: 1.06rem;
+  cursor: pointer;
+}
+.options label:hover .bubble {
+  border-color: var(--ink);
+}
+.options input {
+  position: absolute;
+  opacity: 0;
+}
+.bubble {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 1.55rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 50%;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: border-color 0.15s, color 0.12s;
+}
+/* The pencil mark inside the oval */
+.bubble::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  clip-path: ellipse(0% 50% at 0% 50%);
+  transition: clip-path 0.26s var(--out);
+}
+.bubble > span {
+  position: relative;
+  z-index: 1;
+}
+.options input:checked + .bubble,
+.strip [data-filled] .bubble {
+  border-color: var(--ink);
+  color: var(--paper);
+}
+:root[data-theme="dark"] :is(.options input:checked + .bubble, .strip [data-filled] .bubble) {
+  color: var(--desk);
+}
+.options input:checked + .bubble::before,
+.strip [data-filled] .bubble::before {
+  clip-path: ellipse(110% 110% at 0% 50%);
+}
+.options label:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.short label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+.short input {
+  width: min(100%, 30rem);
+  min-height: 2.9rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  background: transparent;
+  font-size: 1.12rem;
+}
+
+/* Answer strip */
+.strip h2 {
+  padding-bottom: 0.55rem;
+  border-bottom: 2px solid var(--ink);
+  font-size: 1.06rem;
+}
+.strip button.go {
+  display: grid;
+  grid-template-columns: 1.6rem 2.1rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.45rem;
+  padding: 0.25rem 0.4rem;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.strip button.go:hover {
+  background: color-mix(in oklab, var(--paper) 55%, transparent);
+}
+.strip button.go[aria-current] {
+  background: var(--paper);
+  font-weight: 600;
+}
+.strip .given {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+.strip .making {
+  padding: 0.7rem 0.4rem;
+}
+.strip .finish {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.3rem;
+}
+.strip details {
+  margin-top: 1rem;
+}
+.strip summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Results: wrong answers stick out of the sheet as red flags. */
+.result {
+  padding-right: 0;
+}
+.result > :not(ol) {
+  padding-right: clamp(1.25rem, 4.5vw, 3.8rem);
+}
+.result .lead {
+  margin-top: 0.8rem;
+  font-size: 1.12rem;
+  max-width: 52ch;
+  text-wrap: pretty;
+}
+.result ol {
+  margin-top: 2rem;
+  border-top: 2px solid var(--ink);
+}
+.result li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  gap: 0.75rem 1rem;
+  align-items: start;
+  padding: 1.15rem 0 1.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+.result li > div {
+  max-width: 60ch;
+}
+.result .no {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.result h2 {
+  font-size: 1.12rem;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+}
+.result dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.2rem 0.9rem;
+  margin-top: 0.6rem;
+}
+.result dt {
+  color: var(--ink-soft);
+}
+.result dd {
+  overflow-wrap: anywhere;
+}
+.result dd.wrong {
+  text-decoration: line-through;
+  text-decoration-color: var(--red-ink);
+  text-decoration-thickness: 2px;
+}
+.result .from-page {
+  display: block;
+  margin-top: 0.7rem;
+  font: 400 0.98rem/1.5 var(--page);
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.result .by-model {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.7rem;
+}
+.result .turn-back {
+  position: relative;
+  margin-right: -1.9rem;
+  padding: 0.45rem 1.05rem 0.45rem 0.9rem;
+  border: 0;
+  border-radius: 0 0.6rem 0.6rem 0;
+  background: var(--red);
+  color: oklch(0.2 0.04 27);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: translate 0.2s var(--out);
+}
+.result .turn-back:hover {
+  translate: 0.4rem 0;
+}
+.result .see {
+  margin-right: 1rem;
+  color: inherit;
+  font-size: 0.94rem;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+
+@media (max-width: 899px) {
+  .exam {
+    grid-template-columns: minmax(0, 1fr);
+    padding-right: 1.9rem;
+  }
+  .exam-sheet {
+    min-height: 0;
+  }
+  .question {
+    min-height: 0;
+  }
+  .strip ol.go-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1rem;
+  }
+  .result li {
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+  }
+  .result .turn-back,
+  .result .see {
+    grid-column: 2;
+    justify-self: end;
+  }
+  .result .see {
+    justify-self: start;
+  }
+}
+
+.exam-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+.exam-row a {
+  display: grid;
+  padding: 0.75rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+.exam-row a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.exam-row strong {
+  font-weight: 600;
+}

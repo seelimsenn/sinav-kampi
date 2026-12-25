@@ -1,0 +1,162 @@
+.library {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(20rem, 1fr);
+  gap: clamp(2.5rem, 5vw, 5rem);
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 4vw, 3.5rem) 4rem;
+  align-items: start;
+}
+
+.open-sheet {
+  display: grid;
+  align-content: center;
+  min-height: min(36rem, 72dvh);
+  padding: clamp(2rem, 5vw, 4.5rem) clamp(1.5rem, 5vw, 4.5rem);
+  transition: box-shadow 0.2s;
+}
+.open-sheet h1 {
+  max-width: 11ch;
+  font-size: clamp(2.6rem, 5.2vw, 4.4rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+.open-sheet h1 .filmed {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+.open-sheet h1 .filmed::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.12em -0.08em 0.02em;
+  background: color-mix(in oklab, var(--yellow) var(--headline-film), transparent);
+  transform-origin: right;
+  animation: lay-film 0.6s 0.25s var(--out) backwards;
+}
+/* The free end of the headline's flag, past the sheet's edge */
+.open-sheet .edge-flag {
+  position: absolute;
+  left: 100%;
+  width: 2.4rem;
+  height: 1.5rem;
+  border-radius: var(--free-end);
+  background: var(--yellow);
+  transform-origin: left;
+  animation: pull-flag 0.35s var(--out) backwards;
+}
+.open-sheet .edge-strap {
+  position: absolute;
+  height: 1.5rem;
+  background: color-mix(in oklab, var(--yellow) var(--strap), transparent);
+  transform-origin: right;
+  animation: pull-flag 0.35s 0.1s var(--out) backwards;
+}
+.open-sheet p {
+  max-width: 44ch;
+  margin-top: 1.5rem;
+  font-size: 1.12rem;
+  text-wrap: pretty;
+}
+.open-sheet .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+.open-sheet .quiet {
+  margin-top: 1.1rem;
+  font-size: 0.94rem;
+}
+.open-sheet.over {
+  outline: 3px solid var(--ink);
+  outline-offset: -12px;
+}
+
+.shelf h2 {
+  font-size: 1.35rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 2px solid var(--ink);
+}
+.shelf li {
+  border-bottom: 1px solid var(--rule);
+}
+.shelf .entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+.shelf .entry > a {
+  display: block;
+  padding: 0.95rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+.shelf .entry > a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+}
+.shelf strong {
+  display: block;
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.shelf .confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0 1rem;
+}
+.shelf .empty {
+  padding: 1rem 0;
+  color: var(--ink-soft);
+  max-width: 40ch;
+}
+.shelf .progress {
+  height: 4px;
+  margin: 0 0 1rem;
+  background: var(--desk-low);
+}
+.shelf .progress > span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: left;
+  transition: transform 0.4s linear;
+}
+
+@keyframes lay-film {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes pull-flag {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (hover: none) {
+  .open-sheet .drop-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .library {
+    grid-template-columns: minmax(0, 1fr);
+    padding-right: 2.6rem;
+  }
+  .open-sheet {
+    min-height: 0;
+  }
+  .open-sheet .edge-flag {
+    width: 1.3rem;
+  }
+}
