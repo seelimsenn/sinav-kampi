@@ -2,8 +2,11 @@
 
 import asyncio
 import json
+import re
+import sqlite3
 import threading
 import time
+from dataclasses import replace
 
 import httpx
 import numpy as np
@@ -145,6 +148,14 @@ def test_a_file_over_the_limit_is_refused(client, monkeypatch):
     assert client.get("/api/docs").json() == []
 
 
+@pytest.mark.parametrize(
+    "code", ["not_pdf", "encrypted", "too_many_pages", "too_much_text", "no_text", "unexpected"]
+)
+def test_every_reason_a_document_can_fail_has_a_text_in_both_languages(code):
+    words = (server.WEB / "js" / "i18n.js").read_text(encoding="utf-8")
+    assert len(re.findall(rf"^ +{code}:", words, re.MULTILINE)) == 2
+
+
 def test_a_damaged_page_has_no_image_but_the_document_opens(client, tmp_path):
     doc_id = add(client, plain_pdf(tmp_path, declared_pages=2))
     sheets = client.get(f"/api/docs/{doc_id}").json()["sheets"]
@@ -219,6 +230,13 @@ def test_without_the_embedding_model_keyword_search_still_works(client, llm, tmp
     passages, _ = ask(client, doc_id, "geri yazma")
     assert [hit.chunk.page for hit in seen] == [2]
     assert passages["keyword_only"] is True
+
+
+def test_opening_a_document_embeds_it_for_a_new_model(client, llm, settings, doc_id):
+    llm.embed_model = "newer"
+    again = start(replace(settings, embed_model="newer"), llm)
+    assert again.get(f"/api/docs/{doc_id}").json()["embedded"] is False
+    wait_for(lambda: again.get("/api/docs").json()[0], lambda doc: doc["embedded"])
 
 
 def test_the_reply_says_whether_only_keyword_search_ran(client, llm, doc_id, monkeypatch):
@@ -413,6 +431,23 @@ def test_a_grading_bug_does_not_leave_the_exam_unfinished(client, exam_id, monke
     assert second["grade"]["correct"] is True
 
 
+def test_an_exam_whose_grades_cannot_be_saved_can_be_handed_in_again(client, exam_id, monkeypatch):
+    real = Store.save_response
+    client.put(f"/api/exams/{exam_id}/responses/0", json={"given": "isabet"})
+
+    def full_disk(self, question_id, given, grade):
+        raise sqlite3.OperationalError("database or disk is full")
+
+    monkeypatch.setattr(Store, "save_response", full_disk)
+    client.post(f"/api/exams/{exam_id}/finish")
+    exam = wait_for(
+        lambda: client.get(f"/api/exams/{exam_id}").json(), lambda e: e["status"] != "grading", 5
+    )
+    assert (exam["status"], exam["questions"][0]["given"]) == ("open", "isabet")
+    monkeypatch.setattr(Store, "save_response", real)
+    assert finish(client, exam_id)["questions"][0]["grade"]["correct"] is True
+
+
 def test_unfinished_work_is_picked_up_after_a_restart(client, llm, settings, exam_id, tmp_path):
     client.put(f"/api/exams/{exam_id}/responses/0", json={"given": "isabet"})
     store = Store(settings.data_dir / "sinav-kampi.db")
@@ -444,6 +479,7 @@ def test_the_language_model_can_be_changed_and_is_remembered(client, llm, settin
     client.put("/api/settings", json={"chat_model": "large"})
     assert client.get("/api/status").json()["chat_model"] == "large"
     assert Store(settings.data_dir / "sinav-kampi.db").get_setting("chat_model") == "large"
+    assert start(settings, None).get("/api/status").json()["chat_model"] == "large"
     assert client.put("/api/settings", json={"chat_model": "missing"}).status_code == 409
 
 

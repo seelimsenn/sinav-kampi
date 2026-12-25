@@ -472,6 +472,12 @@ def test_titles_that_differ_only_in_numbers_are_kept(tmp_path):
     assert all(title in text for title, text in zip(titles, texts, strict=True))
 
 
+def test_a_number_followed_by_a_colon_is_not_a_page_number(tmp_path):
+    titles = [f"Örnek {n}: P(A) = 0,3" for n in range(1, 6)]  # in the body's size
+    texts = _slides(tmp_path, titles)
+    assert all(title in text for title, text in zip(titles, texts, strict=True))
+
+
 def test_numbered_titles_in_step_with_the_pages_are_kept(tmp_path):
     texts = _slides(tmp_path, [f"Örnek {n}" for n in range(1, 6)], size="16pt")
     assert [f"Örnek {n}" in text for n, text in enumerate(texts, start=1)] == [True] * 5

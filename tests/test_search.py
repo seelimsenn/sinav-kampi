@@ -99,6 +99,13 @@ def test_a_short_word_finds_its_suffixed_forms_and_the_other_way_round():
     assert sorted(ids(index.keyword("olaylar", 5))) == [1, 2]
 
 
+def test_the_plural_of_a_short_word_finds_its_other_forms():
+    texts = ["Boş kümesi verilir.", "Bu olayın sonucu.", "Kümülatif toplam."]
+    index = SearchIndex([chunk(n, text) for n, text in enumerate(texts)], None)
+    assert ids(index.keyword("kümeler", 5)) == [0]
+    assert ids(index.keyword("olaylarda", 5)) == [1]
+
+
 def test_three_letters_and_numbers_only_match_whole():
     index = SearchIndex([chunk(0, "Zarf 12345"), chunk(1, "Kart 1234")], None)
     assert index.keyword("zar", 5) == []

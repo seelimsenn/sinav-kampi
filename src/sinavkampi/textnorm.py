@@ -45,6 +45,13 @@ def words(text: str) -> list[str]:
     return _WORD.findall(fold(unicodedata.normalize("NFC", text)))
 
 
+def _stem(word: str) -> str:
+    if word.isdigit():
+        return word
+    # "kümeler" is "küme": cut to five letters it would not find "kümesi".
+    return word[:4] if word[4:7] in ("ler", "lar") else word[:STEM_LENGTH]
+
+
 def search_terms(text: str) -> list[str]:
     """Words used for keyword search: folded, without stopwords, cut to STEM_LENGTH letters."""
-    return [w if w.isdigit() else w[:STEM_LENGTH] for w in words(text) if w not in STOPWORDS]
+    return [_stem(w) for w in words(text) if w not in STOPWORDS]

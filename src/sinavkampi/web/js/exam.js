@@ -67,8 +67,11 @@ export class ExamView {
         const fresh = await api.get(`/exams/${before.id}`);
         if (this.closed) return;
         this.exam = fresh;
+        // Grading gave up and reopened the exam: say so instead of silently going back.
+        if (before.status === "grading" && fresh.status === "open") this.report({ code: "unexpected" });
         if (!before.questions.length && fresh.questions.length) announce(t("questionOf", 1, fresh.count));
-        const sameSheet = before.questions.length > 0 && fresh.status !== "finished" && fresh.status !== "grading";
+        const moved = ["finished", "grading"].includes(fresh.status) || before.status === "grading";
+        const sameSheet = before.questions.length > 0 && !moved;
         if (sameSheet) {
           this.drawStrip();
           this.drawSteps();
@@ -418,6 +421,7 @@ export class ExamView {
   async finish() {
     if (this.busy) return;
     this.busy = true;
+    this.clear();
     try {
       await this.saving;
       this.exam = await api.post(`/exams/${this.exam.id}/finish`);

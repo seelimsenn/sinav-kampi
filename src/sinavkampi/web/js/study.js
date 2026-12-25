@@ -201,6 +201,7 @@ export class StudyView {
     if (event.type === "passages") {
       answer.phase = "reading";
       answer.pages = event.pages;
+      answer.keywordOnly = event.keyword_only;
       this.reading = event.pages;
     } else if (event.type === "claim") {
       answer.claims.push({ text: event.text, evidence: event.evidence });
@@ -246,6 +247,8 @@ export class StudyView {
     redraw(
       this.answerBox,
       h("h2", {}, answer.question),
+      // A document without vectors already says this under the question field.
+      ...(answer.keywordOnly && this.doc.embedded ? [h("p", { class: "quiet" }, t("keywordOnly"))] : []),
       ...(answer.missed ? [this.missedFacts(answer)] : []),
       ...(line && answer.claims.length === 0 ? [h("p", { class: "stage-line" }, line)] : []),
       ...this.outcome(answer),

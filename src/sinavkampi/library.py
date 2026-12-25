@@ -128,6 +128,8 @@ class Library:
             if self._require(doc_id).status != "ready":
                 return False
             if self.store.get_embeddings(doc_id, self.settings.embed_model) is not None:
+                # Another model was in use for a while and these vectors were never replaced.
+                self.store.update_document(doc_id, embedded=True)
                 return True
             embedded = self._embed(doc_id)
             self.store.update_document(doc_id, embedded=embedded)

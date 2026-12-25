@@ -164,3 +164,17 @@ def test_another_embedding_model_makes_old_vectors_unusable(make, pdf_bytes):
     assert second.embed_missing(doc) is True
     assert second.store.get_document(doc).embedded
     assert second.index(doc).meaning(np.ones(4, dtype=np.float32), 3)
+
+
+def test_going_back_to_the_earlier_model_uses_its_vectors_again(make, pdf_bytes):
+    first = make(FakeEmbed())
+    doc = first.add_pdf(pdf_bytes, "a.pdf")
+    first.prepare(doc)
+    mine = first.settings.embed_model
+    Library(replace(first.settings, embed_model="another"), first.store, None)  # never opened
+
+    embed = FakeEmbed()
+    again = Library(replace(first.settings, embed_model=mine), first.store, embed)
+    assert again.embed_missing(doc) is True
+    assert again.store.get_document(doc).embedded
+    assert embed.batches == []

@@ -368,6 +368,8 @@ def _running_keys(line: _Line, page_number: int, body_size: float) -> set[str]:
     keys = {text}
     if line.size <= _SIZE_JUMP * body_size:  # larger text is a title, such as "Örnek 3"
         for match in _NUMBER.finditer(text):
+            if text.startswith(":", match.end()):
+                continue  # "Örnek 3:" names an example, not a page
             offset = int(match.group()) - page_number
             keys.add(f"{text[: match.start()]}#{offset}{text[match.end() :]}")
     return keys

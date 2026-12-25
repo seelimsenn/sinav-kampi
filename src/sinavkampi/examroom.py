@@ -199,6 +199,14 @@ class ExamRoom:
             return Grade(False, "exact", NEEDS_REVIEW)
 
     def _grade_all(self, exam_id: int) -> None:
+        try:
+            self._grade_and_finish(exam_id)
+        except Exception:
+            _log.exception("grading exam %s failed", exam_id)
+            # Open again with its answers, so it can be handed in once more.
+            self._store.update_exam(exam_id, status="open")
+
+    def _grade_and_finish(self, exam_id: int) -> None:
         responses = self._store.get_responses(exam_id)
         for item in self._store.get_exam_questions(exam_id):
             given = responses[item.id].given if item.id in responses else ""
