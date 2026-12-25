@@ -75,5 +75,5 @@ class Question:
 @dataclass(frozen=True)
 class Grade:
     correct: bool
-    method: Literal["choice", "exact", "number", "model", "blank"]
+    method: Literal["choice", "exact", "number", "model", "blank", "self"]  # self: by the student
     note: str = ""
