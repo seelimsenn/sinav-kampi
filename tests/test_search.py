@@ -89,3 +89,17 @@ def test_empty_index_and_wrong_vector_count():
 def test_a_power_is_found_however_it_is_asked(query):
     index = SearchIndex([chunk(0, "Örnek uzayın 2^n olayı vardır."), chunk(1, "Kümeler.")], None)
     assert ids(index.keyword(query, 5)) == [0]
+
+
+def test_a_short_word_finds_its_suffixed_forms_and_the_other_way_round():
+    texts = ["Boş küme verilir.", "Olayların kesişimi.", "Bir olay.", "Olan oldu, ola ki."]
+    index = SearchIndex([chunk(n, text) for n, text in enumerate(texts)], None)
+    assert ids(index.keyword("kümeler", 5)) == [0]
+    assert sorted(ids(index.keyword("olay", 5))) == [1, 2]
+    assert sorted(ids(index.keyword("olaylar", 5))) == [1, 2]
+
+
+def test_three_letters_and_numbers_only_match_whole():
+    index = SearchIndex([chunk(0, "Zarf 12345"), chunk(1, "Kart 1234")], None)
+    assert index.keyword("zar", 5) == []
+    assert ids(index.keyword("1234", 5)) == [1]

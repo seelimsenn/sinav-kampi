@@ -1,13 +1,17 @@
 """Client for a local Ollama server: JSON answers that follow a schema, and embeddings."""
 
+import copy
 import json
 import re
+import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Literal
 
 import httpx
 import numpy as np
+
+from sinavkampi.config import is_cloud_name
 
 CONTEXT_TOKENS = 8192
 EMBED_CONTEXT_TOKENS = 2048
@@ -20,7 +24,7 @@ QUERY_PREFIX = (
     "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:"
 )
 
-Reason = Literal["not_running", "model_missing", "timeout", "bad_output"]
+Reason = Literal["not_running", "model_missing", "timeout", "bad_output", "stopped"]
 
 
 class ModelUnavailable(RuntimeError):
@@ -40,18 +44,42 @@ class Ollama:
     ) -> None:
         self.chat_model = chat_model
         self.embed_model = embed_model
+        self._stopped = threading.Event()
         # trust_env=False: a proxy set in the environment must never see document text.
         self._http = httpx.Client(
             base_url=base_url, timeout=TIMEOUT, trust_env=False, transport=transport
         )
 
+    def stopped_by(self, event: threading.Event) -> "Ollama":
+        """The same client, but once `event` is set its answers end with "stopped"."""
+        client = copy.copy(self)
+        client._stopped = event
+        return client
+
+    def _local_models(self) -> list[str]:
+        """Installed models, without those that Ollama would run on its own servers."""
+        response = self._http.get("/api/tags", timeout=STATUS_TIMEOUT)
+        response.raise_for_status()
+        return [
+            model["name"]
+            for model in response.json()["models"]
+            if not (
+                model.get("remote_host")
+                or model.get("remote_model")
+                or is_cloud_name(model["name"])
+            )
+        ]
+
+    def _require_local(self, model: str) -> None:
+        """Checked before any text is sent: a local-looking name can stand for a cloud model."""
+        if not _installed(model, self._local_models()):
+            raise ModelUnavailable("model_missing", f"{model} is not on this computer")
+
     def status(self) -> dict:
         """{"running", "models", "chat_ready", "embed_ready"}; never raises."""
         try:
-            response = self._http.get("/api/tags", timeout=STATUS_TIMEOUT)
-            response.raise_for_status()
-            names = [model["name"] for model in response.json()["models"]]
-        except (httpx.HTTPError, ValueError, KeyError, TypeError):
+            names = self._local_models()
+        except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):
             return {"running": False, "models": [], "chat_ready": False, "embed_ready": False}
         return {
             "running": True,
@@ -93,7 +121,8 @@ class Ollama:
         temperature: float = 0.0,
         seed: int = 0,
     ) -> Iterator[str]:
-        """Yield the answer in pieces. Closing the iterator stops the model.
+        """Yield the answer in pieces. Closing the iterator stops the model, and so does the
+        event given to stopped_by.
 
         Raises "bad_output" at the end if the model was cut off, for example by max_tokens.
         """
@@ -119,9 +148,13 @@ class Ollama:
                 "presence_penalty": 0,
             },
         }
+        self._raise_if_stopped()
+        with _failures():
+            self._require_local(self.chat_model)
         with _failures(), self._http.stream("POST", "/api/chat", json=body) as response:
             _check(response)
             for line in response.iter_lines():
+                self._raise_if_stopped()
                 row = json.loads(line)
                 if "error" in row:
                     raise ModelUnavailable("bad_output", str(row["error"]))
@@ -130,6 +163,10 @@ class Ollama:
                 if row.get("done_reason") == "stop":
                     return
             raise ModelUnavailable("bad_output", "the model was cut off")
+
+    def _raise_if_stopped(self) -> None:
+        if self._stopped.is_set():
+            raise ModelUnavailable("stopped")
 
     def embed_documents(self, texts: list[str]) -> np.ndarray:
         """One L2-normalised float32 row per text."""
@@ -142,6 +179,7 @@ class Ollama:
             "options": {"num_ctx": EMBED_CONTEXT_TOKENS},
         }
         with _failures():
+            self._require_local(self.embed_model)
             response = self._http.post("/api/embed", json=body)
             _check(response)
             vectors = np.array(response.json()["embeddings"], dtype=np.float32)
@@ -182,6 +220,8 @@ def _failures() -> Iterator[None]:
         raise ModelUnavailable("not_running", str(error)) from error
     except httpx.TimeoutException as error:
         raise ModelUnavailable("timeout", str(error)) from error
+    except httpx.HTTPStatusError as error:
+        raise ModelUnavailable("bad_output", str(error)) from error
     except httpx.TransportError as error:  # the server went away in the middle
         raise ModelUnavailable("not_running", str(error)) from error
     except (ValueError, KeyError, TypeError, AttributeError) as error:

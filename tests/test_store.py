@@ -167,3 +167,10 @@ def test_answers_are_numbered_per_document_and_keep_their_number(store):
     store.delete_answer(ids[1])
     assert store.get_answer(ids[2]).number == 2
     assert store.get_answer(ask(first)).number == 3
+
+
+def test_deleted_text_is_gone_from_the_files(store, tmp_path):
+    doc = add(store).id
+    store.save_pages(doc, [Page(n, "GIZLI-METIN " * 500, "text") for n in range(1, 20)])
+    store.delete_document(doc)
+    assert not any(b"GIZLI-METIN" in path.read_bytes() for path in tmp_path.iterdir())

@@ -2,14 +2,35 @@
 
 import argparse
 import socket
+import sqlite3
 import sys
 import threading
 import webbrowser
+from pathlib import Path
 
 import uvicorn
 
 from sinavkampi.config import load_settings
 from sinavkampi.server import create_app
+
+
+class DataFolderInUse(Exception):
+    pass
+
+
+def hold_data_folder(folder: Path) -> sqlite3.Connection:
+    """Keep other servers away from this data until the connection closes.
+
+    An SQLite lock works on every system and disappears with the process, even after a crash.
+    """
+    folder.mkdir(parents=True, exist_ok=True)
+    lock = sqlite3.connect(folder / "server.lock", timeout=0, isolation_level=None)
+    try:
+        lock.execute("BEGIN EXCLUSIVE")
+    except sqlite3.OperationalError as error:
+        lock.close()
+        raise DataFolderInUse from error
+    return lock
 
 
 def main() -> None:
@@ -21,6 +42,13 @@ def main() -> None:
         settings = load_settings()
     except ValueError as error:
         sys.exit(str(error))
+    try:
+        lock = hold_data_folder(settings.data_dir)
+    except DataFolderInUse:
+        sys.exit(
+            f"Sınav kampı bu veri klasörüyle zaten çalışıyor: {settings.data_dir.resolve()}\n"
+            "Açık olan sekmeyi kullanın ya da önce çalışan uygulamayı Ctrl+C ile kapatın."
+        )
     port = args.port or settings.port
     with socket.socket() as probe:
         if probe.connect_ex(("127.0.0.1", port)) == 0:
@@ -30,6 +58,7 @@ def main() -> None:
     if not args.no_browser:
         threading.Timer(1.0, webbrowser.open, [address]).start()
     uvicorn.run(create_app(settings), host="127.0.0.1", port=port, log_level="warning")
+    lock.close()
 
 
 if __name__ == "__main__":

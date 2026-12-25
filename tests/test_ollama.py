@@ -1,4 +1,5 @@
 import json
+from threading import Event
 
 import httpx
 import numpy as np
@@ -9,12 +10,22 @@ from sinavkampi.ollama import ModelUnavailable, Ollama, as_data
 SCHEMA = {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]}
 
 
-def client(handler) -> Ollama:
+INSTALLED = ({"name": "chat-model:4b"}, {"name": "embed-model:0.6b"})
+
+
+def client(handler, models=INSTALLED) -> Ollama:
+    """`handler` gets every request except the question which models are installed."""
+
+    def serve(request):
+        if models is not None and request.url.path == "/api/tags":
+            return httpx.Response(200, json={"models": list(models)})
+        return handler(request)
+
     return Ollama(
         "http://127.0.0.1:11434",
         "chat-model:4b",
         "embed-model:0.6b",
-        transport=httpx.MockTransport(handler),
+        transport=httpx.MockTransport(serve),
     )
 
 
@@ -48,11 +59,7 @@ def ask(llm: Ollama) -> dict:
 
 
 def test_status_lists_models_and_readiness():
-    def handler(request):
-        assert request.url.path == "/api/tags"
-        return httpx.Response(200, json={"models": [{"name": "chat-model:4b"}]})
-
-    assert client(handler).status() == {
+    assert client(refuse, INSTALLED[:1]).status() == {
         "running": True,
         "models": ["chat-model:4b"],
         "chat_ready": True,
@@ -70,8 +77,8 @@ def test_status_accepts_a_model_name_without_its_latest_tag():
 
 def test_status_never_raises_when_the_server_is_down():
     off = {"running": False, "models": [], "chat_ready": False, "embed_ready": False}
-    assert client(refuse).status() == off
-    assert client(stall).status() == off
+    assert client(refuse, None).status() == off
+    assert client(stall, None).status() == off
 
 
 def test_chat_request_turns_thinking_off_and_fixes_the_context_size():
@@ -201,3 +208,36 @@ def test_fenced_text_cannot_forge_a_mark_or_a_chat_turn():
 
 def test_the_opening_mark_may_carry_a_note():
     assert as_data("PASSAGE 2", "a", note="page 7") == "⟦PASSAGE 2 · page 7⟧\na\n⟦/PASSAGE 2⟧"
+
+
+CLOUD = [
+    {"name": "chat-model:4b", "remote_host": "https://ollama.com:443"},
+    {"name": "embed-model:0.6b", "remote_model": "embed-model"},
+    {"name": "big:120b-cloud"},
+    {"name": "big:cloud"},
+    {"name": "big-cloud:latest"},
+]
+
+
+def test_cloud_models_are_neither_listed_nor_sent_any_text():
+    sent = []
+    llm = client(lambda request: sent.append(request) or ndjson(piece("{}"), DONE), CLOUD)
+    status = llm.status()
+    assert (status["models"], status["chat_ready"], status["embed_ready"]) == ([], False, False)
+    for act in (ask, lambda llm: llm.embed_documents(["gizli"])):
+        with pytest.raises(ModelUnavailable) as error:
+            act(llm)
+        assert error.value.reason == "model_missing"
+    assert sent == []
+
+
+def test_a_stopped_model_is_asked_for_nothing_more():
+    stopped = Event()
+    llm = client(lambda request: ndjson(piece("a"), piece("b"), DONE))
+    pieces = llm.stopped_by(stopped).stream_json("s", "u", SCHEMA, max_tokens=5)
+    assert next(pieces) == "a"
+    stopped.set()
+    with pytest.raises(ModelUnavailable) as error:
+        next(pieces)
+    assert error.value.reason == "stopped"
+    assert list(llm.stream_json("s", "u", SCHEMA, max_tokens=5)) == ["a", "b"]

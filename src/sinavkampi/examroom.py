@@ -2,15 +2,16 @@
 
 import logging
 import random
+import sqlite3
 import threading
 from dataclasses import asdict
 
 from sinavkampi.exam import make_exam
-from sinavkampi.grading import grade
+from sinavkampi.grading import NEEDS_REVIEW, grade
 from sinavkampi.library import Library
 from sinavkampi.ollama import ModelUnavailable, Ollama
 from sinavkampi.store import Exam, Store
-from sinavkampi.types import Evidence, Grade, QuestionKind
+from sinavkampi.types import Evidence, Grade, Question, QuestionKind
 
 _log = logging.getLogger(__name__)
 
@@ -50,6 +51,12 @@ class ExamRoom:
         with self._changing:
             if self._require(exam_id).status == "making":
                 self._store.update_exam(exam_id, status="open")
+
+    def stop_document(self, doc_id: str) -> None:
+        """Stop writing for a document that is about to be deleted."""
+        for exam in self._store.list_exams(doc_id):
+            if stopping := self._stopping.get(exam.id):
+                stopping.set()
 
     def answer(self, exam_id: int, position: int, given: str) -> None:
         with self._changing:
@@ -152,7 +159,7 @@ class ExamRoom:
             events = make_exam(
                 self._library.index(exam.document_id).chunks,
                 self._library.pages(exam.document_id),
-                self._llm,
+                self._llm.stopped_by(stopping),
                 count=exam.settings["count"],
                 kinds=set(exam.settings["kinds"]),
                 seed=exam.settings["seed"],
@@ -168,11 +175,11 @@ class ExamRoom:
                     reasons[event["reason"]] = reasons.get(event["reason"], 0) + 1
                     self._store.update_exam(exam_id, details=details)
         except ModelUnavailable as error:
-            details["error"] = error.reason
+            if error.reason != "stopped":
+                details["error"] = error.reason
         except Exception:
-            if self._store.get_exam(exam_id) is None:
-                return  # deleted while we were working
-            _log.exception("writing exam %s failed", exam_id)
+            if self._store.get_exam(exam_id):  # else deleted while we were working
+                _log.exception("writing exam %s failed", exam_id)
             details["error"] = "unexpected"
         with self._changing:
             current = self._store.get_exam(exam_id)
@@ -180,13 +187,24 @@ class ExamRoom:
                 self._store.update_exam(exam_id, status="open", details=details)
         self._stopping.pop(exam_id, None)
 
+    def _grade_one(self, question: Question, given: str) -> Grade:
+        try:
+            try:
+                return grade(question, given, self._llm)
+            except ModelUnavailable:
+                return grade(question, given, None)
+        except Exception:
+            # One bad question must not keep the whole exam from being finished.
+            _log.exception("grading a question failed")
+            return Grade(False, "exact", NEEDS_REVIEW)
+
     def _grade_all(self, exam_id: int) -> None:
         responses = self._store.get_responses(exam_id)
         for item in self._store.get_exam_questions(exam_id):
             given = responses[item.id].given if item.id in responses else ""
+            result = self._grade_one(item.question, given)
             try:
-                result = grade(item.question, given, self._llm)
-            except ModelUnavailable:
-                result = grade(item.question, given, None)
-            self._store.save_response(item.id, given, result)
+                self._store.save_response(item.id, given, result)
+            except sqlite3.IntegrityError:
+                return  # deleted while we were working
         self._store.update_exam(exam_id, status="finished", finished=True)

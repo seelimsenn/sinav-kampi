@@ -1,8 +1,9 @@
 """The local web server: a JSON API and the static interface, on 127.0.0.1 only."""
 
+import asyncio
 import json
 import threading
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
 from dataclasses import asdict
 from itertools import groupby
 from pathlib import Path
@@ -13,20 +14,21 @@ from fastapi import APIRouter, FastAPI, HTTPException, Query, Request, UploadFil
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
+from starlette.concurrency import iterate_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from sinavkampi.answering import answer
-from sinavkampi.config import LOOPBACK_HOSTS, Settings
+from sinavkampi.config import LOOPBACK_HOSTS, Settings, is_cloud_name
 from sinavkampi.examroom import ExamRoom, WrongState
 from sinavkampi.library import Library
 from sinavkampi.ollama import ModelUnavailable, Ollama
-from sinavkampi.reading import highlight_rects, page_ratios, render_page
+from sinavkampi.reading import UnreadablePdf, highlight_rects, page_ratios, render_page
 from sinavkampi.store import Document, Store
 from sinavkampi.types import Evidence, Hit
 
 WEB = Path(__file__).parent / "web"
 SAMPLE = Path(__file__).parents[2] / "sample" / "olasiligin-temelleri.pdf"
-SAMPLE_TITLE = "Olasılığın temelleri"
+SAMPLE_TITLE = "Olasılığın Temelleri"
 UPLOAD_LIMIT = 100 * 1024 * 1024
 PASSAGES = 6
 
@@ -88,7 +90,8 @@ class ModelChoice(BaseModel):
 
 def create_app(settings: Settings, llm: Ollama | None = None) -> FastAPI:
     store = Store(settings.data_dir / "sinav-kampi.db")
-    chat_model = store.get_setting("chat_model") or settings.chat_model
+    chosen = store.get_setting("chat_model")
+    chat_model = chosen if chosen and not is_cloud_name(chosen) else settings.chat_model
     llm = llm or Ollama(settings.ollama_url, chat_model, settings.embed_model)
     library = Library(settings, store, llm.embed_documents)
     exams = ExamRoom(store, library, llm)
@@ -217,13 +220,17 @@ def _routes(
 
     @api.delete("/docs/{doc_id}", status_code=204)
     def delete_document(doc_id: str) -> None:
+        exams.stop_document(doc_id)
         library.delete(doc_id)
 
     @api.get("/docs/{doc_id}/pages/{number}/image")
     def page_image(doc_id: str, number: int, w: Annotated[int, Query(ge=200, le=2400)] = 1200):
         if not 1 <= number <= ready_document(doc_id).page_count:
             raise HTTPException(404, "not_found")
-        image = render_page(library.file_path(doc_id), number, w)
+        try:
+            image = render_page(library.file_path(doc_id), number, w)
+        except UnreadablePdf as error:  # this page is damaged
+            raise HTTPException(404, "not_found") from error
         return Response(
             image, media_type="image/png", headers={"Cache-Control": "private, max-age=86400"}
         )
@@ -235,19 +242,25 @@ def _routes(
         return {"text": library.pages(doc_id)[number - 1].text}
 
     @api.post("/docs/{doc_id}/ask")
-    def ask(doc_id: str, body: Ask) -> StreamingResponse:
+    def ask(doc_id: str, body: Ask, request: Request) -> StreamingResponse:
         ready_document(doc_id)
+        stopped = threading.Event()
 
         def events() -> Iterator[dict]:
             hits = _search(library, llm, doc_id, body.question)
             pages = list(dict.fromkeys(hit.chunk.page for hit in hits))
-            yield {"type": "passages", "pages": sorted(pages)}
+            # Search by meaning ranks every passage, so without such a rank it did not run.
+            keyword_only = all(hit.meaning_rank is None for hit in hits)
+            yield {"type": "passages", "pages": sorted(pages), "keyword_only": keyword_only}
             claims, dropped = [], []
             try:
-                for event in answer(body.question, hits, library.pages(doc_id), llm):
+                model = llm.stopped_by(stopped)
+                for event in answer(body.question, hits, library.pages(doc_id), model):
+                    if stopped.is_set():
+                        return
                     if event["type"] == "claim":
                         evidence = with_rects(doc_id, event["evidence"])
-                        claims.append({"text": event["text"], "evidence": event["evidence"]})
+                        claims.append({"text": event["text"], "evidence": evidence})
                         yield {**event, "evidence": evidence}
                     elif event["type"] == "dropped":
                         dropped.append({key: event[key] for key in ("text", "quote", "reason")})
@@ -261,10 +274,16 @@ def _routes(
             except ModelUnavailable as error:
                 yield {"type": "error", "code": error.reason}
 
-        return StreamingResponse(
-            (json.dumps(event, ensure_ascii=False) + "\n" for event in events()),
-            media_type="application/x-ndjson",
-        )
+        async def lines() -> AsyncIterator[str]:
+            # The model is read in a worker thread, which nothing can interrupt from outside.
+            watcher = asyncio.create_task(_set_when_gone(request, stopped))
+            try:
+                async for event in iterate_in_threadpool(events()):
+                    yield json.dumps(event, ensure_ascii=False) + "\n"
+            finally:
+                watcher.cancel()
+
+        return StreamingResponse(lines(), media_type="application/x-ndjson")
 
     @api.get("/docs/{doc_id}/answers")
     def answers(doc_id: str) -> list[dict]:
@@ -274,8 +293,11 @@ def _routes(
         for row in rows:
             row["n"] = row.pop("number")
             row["phase"] = "done"
-            for claim in row["claims"]:
+            missing = [claim for claim in row["claims"] if "rects" not in claim["evidence"]]
+            for claim in missing:  # saved before boxes were kept with the claim
                 claim["evidence"] = with_rects(doc_id, claim["evidence"])
+            if missing:
+                store.update_claims(row["id"], row["claims"])
         return rows
 
     @api.delete("/answers/{answer_id}", status_code=204)
@@ -330,6 +352,13 @@ def _routes(
         exams.delete(exam_id)
 
     return api
+
+
+async def _set_when_gone(request: Request, stopped: threading.Event) -> None:
+    """Set the event when the browser closes the connection, as "stop" does."""
+    while (await request.receive())["type"] != "http.disconnect":
+        pass
+    stopped.set()
 
 
 def _search(library: Library, llm: Ollama, doc_id: str, question: str) -> list[Hit]:

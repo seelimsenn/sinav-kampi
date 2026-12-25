@@ -5,6 +5,7 @@ string is the same offset in the original one.
 """
 
 import re
+import unicodedata
 
 _FOLD = str.maketrans("çğıöşüâîû", "cgiosuaiu")
 _LOWER = str.maketrans({"I": "ı", "İ": "i"})
@@ -40,7 +41,8 @@ STOPWORDS = frozenset(fold(_STOPWORDS_RAW).split())
 
 
 def words(text: str) -> list[str]:
-    return _WORD.findall(fold(text))
+    # NFC first: some systems write "ş" as "s" and a separate mark.
+    return _WORD.findall(fold(unicodedata.normalize("NFC", text)))
 
 
 def search_terms(text: str) -> list[str]:

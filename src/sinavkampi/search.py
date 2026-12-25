@@ -12,6 +12,7 @@ from sinavkampi.types import Chunk, Hit, SearchMode
 K1 = 1.2
 B = 0.75
 RRF_CONSTANT = 60
+MIN_PREFIX = 4  # "küme" also finds "kümeler", but "zar" does not find "zarf"
 
 # (chunk position, score), best first
 _Ranking = list[tuple[int, float]]
@@ -21,6 +22,14 @@ def _normalise(vectors: np.ndarray) -> np.ndarray:
     vectors = np.asarray(vectors, dtype=np.float32)
     norms = np.linalg.norm(vectors, axis=-1, keepdims=True)
     return vectors / np.where(norms == 0, 1, norms)
+
+
+def _same_word(one: str, other: str) -> bool:
+    """Equal, or the shorter term is the beginning of the longer one."""
+    if one == other:
+        return True
+    short, long = sorted((one, other), key=len)
+    return len(short) >= MIN_PREFIX and not short.isdigit() and long.startswith(short)
 
 
 class SearchIndex:
@@ -34,7 +43,7 @@ class SearchIndex:
         self._counts = [Counter(search_terms(f"{c.heading} {c.text}")) for c in self.chunks]
         self._lengths = [sum(counts.values()) for counts in self._counts]
         self._mean_length = sum(self._lengths) / max(len(self._lengths), 1)
-        self._frequency = Counter(term for counts in self._counts for term in counts)
+        self._terms = sorted({term for counts in self._counts for term in counts})
 
     def _sorted(self, scores: dict[int, float]) -> _Ranking:
         return sorted(scores.items(), key=lambda item: (-item[1], self.chunks[item[0]].id))
@@ -43,16 +52,17 @@ class SearchIndex:
         scores: dict[int, float] = {}
         total = len(self.chunks)
         for term in set(search_terms(query)):
-            found = self._frequency.get(term, 0)
-            if not found:
-                continue
-            idf = math.log(1 + (total - found + 0.5) / (found + 0.5))
-            for position, counts in enumerate(self._counts):
-                count = counts.get(term)
-                if count:
-                    length = 1 - B + B * self._lengths[position] / self._mean_length
-                    gain = idf * count * (K1 + 1) / (count + K1 * length)
-                    scores[position] = scores.get(position, 0.0) + gain
+            forms = [known for known in self._terms if _same_word(term, known)]
+            totals = {
+                position: count
+                for position, counts in enumerate(self._counts)
+                if (count := sum(counts[form] for form in forms))
+            }
+            idf = math.log(1 + (total - len(totals) + 0.5) / (len(totals) + 0.5))
+            for position, count in totals.items():
+                length = 1 - B + B * self._lengths[position] / self._mean_length
+                gain = idf * count * (K1 + 1) / (count + K1 * length)
+                scores[position] = scores.get(position, 0.0) + gain
         return self._sorted(scores)
 
     def _meaning_ranking(self, query_vector: np.ndarray | None) -> _Ranking:

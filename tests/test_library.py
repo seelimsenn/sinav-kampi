@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import numpy as np
 import pytest
 from pdf_fixtures import typst_pdf
@@ -115,7 +117,7 @@ def test_unexpected_error_marks_the_document_failed(make, pdf_bytes):
     library = make(broken)
     doc = library.add_pdf(pdf_bytes, "a.pdf")
     library.prepare(doc)
-    assert library.store.get_document(doc).error == "internal"
+    assert library.store.get_document(doc).error == "unexpected"
 
 
 def test_delete_removes_file_rows_and_cache(make, pdf_bytes):
@@ -148,3 +150,17 @@ def test_a_title_can_be_given(make, pdf_bytes):
     library = make(None)
     doc = library.add_pdf(pdf_bytes, "ornek.pdf", title="Olasılığın Temelleri")
     assert library.store.get_document(doc).title == "Olasılığın Temelleri"
+
+
+def test_another_embedding_model_makes_old_vectors_unusable(make, pdf_bytes):
+    first = make(FakeEmbed())
+    doc = first.add_pdf(pdf_bytes, "a.pdf")
+    first.prepare(doc)
+    assert make(FakeEmbed()).store.get_document(doc).embedded
+
+    first.settings = replace(first.settings, embed_model="another")
+    second = Library(first.settings, first.store, FakeEmbed())
+    assert second.store.get_document(doc).embedded is False
+    assert second.embed_missing(doc) is True
+    assert second.store.get_document(doc).embedded
+    assert second.index(doc).meaning(np.ones(4, dtype=np.float32), 3)

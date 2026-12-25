@@ -131,6 +131,7 @@ class Store:
         self._db.row_factory = sqlite3.Row
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.execute("PRAGMA foreign_keys=ON")
+        self._db.execute("PRAGMA secure_delete=ON")  # overwrite deleted text, do not just unlink it
         self._db.executescript(_SCHEMA)
 
     def close(self) -> None:
@@ -179,6 +180,8 @@ class Store:
 
     def delete_document(self, doc_id: str) -> None:
         self._write("DELETE FROM documents WHERE id = ?", (doc_id,))
+        with self._lock:  # the write-ahead log still holds the old text until it is emptied
+            self._db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
 
     # pages, chunks, vectors
 
@@ -236,6 +239,14 @@ class Store:
             return None
         return np.stack([np.frombuffer(row["embedding"], dtype="<f4") for row in rows])
 
+    def drop_other_embeddings(self, model: str) -> None:
+        """Mark documents whose vectors come from another model as not embedded."""
+        self._write(
+            "UPDATE documents SET embedded = 0 WHERE embedded AND id IN "
+            "(SELECT document_id FROM chunks WHERE embed_model IS NOT ?)",
+            (model,),
+        )
+
     # answers
 
     def add_answer(
@@ -275,6 +286,9 @@ class Store:
     def list_answers(self, doc_id: str) -> list[Answer]:
         """Newest first."""
         return self._answers("WHERE document_id = ? ORDER BY id DESC", (doc_id,))
+
+    def update_claims(self, answer_id: int, claims: list) -> None:
+        self._write("UPDATE answers SET claims = ? WHERE id = ?", (_dump(claims), answer_id))
 
     def delete_answer(self, answer_id: int) -> None:
         self._write("DELETE FROM answers WHERE id = ?", (answer_id,))

@@ -47,6 +47,27 @@ def image_pdf(tmp_path: Path) -> Path:
     return target
 
 
+def plain_pdf(
+    tmp_path: Path,
+    content: str = "BT /F1 12 Tf 20 50 Td (Merhaba olasilik dersi) Tj ET",
+    *,
+    media: str = "0 0 200 200",
+    page_extra: str = "",
+    declared_pages: int = 1,
+    name: str = "plain",
+) -> Path:
+    """One hand-written page; pages declared beyond the first do not exist."""
+    objects = [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        f"<< /Type /Pages /Kids [3 0 R] /Count {declared_pages} >>",
+        f"<< /Type /Page /Parent 2 0 R /MediaBox [{media}] {page_extra} /Contents 4 0 R "
+        "/Resources << /Font << /F1 5 0 R >> >> >>",
+        f"<< /Length {len(content)} >>\nstream\n{content}\nendstream",
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    return _write_objects(tmp_path / f"{name}.pdf", [o.encode() for o in objects], b"")
+
+
 def encrypted_pdf(tmp_path: Path) -> Path:
     """A file that declares password protection, so no empty password can open it."""
     objects = [
@@ -55,16 +76,21 @@ def encrypted_pdf(tmp_path: Path) -> Path:
         b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] >>",
         b"<< /Filter /Standard /V 1 /R 2 /P -4 /O <%s> /U <%s> >>" % (b"ab" * 32, b"cd" * 32),
     ]
+    trailer = b"/Encrypt 4 0 R /ID [<00> <00>]"
+    return _write_objects(tmp_path / "locked.pdf", objects, trailer)
+
+
+def _write_objects(target: Path, objects: list[bytes], trailer: bytes) -> Path:
     body = bytearray(b"%PDF-1.4\n")
     offsets = []
     for number, content in enumerate(objects, start=1):
         offsets.append(len(body))
         body += b"%d 0 obj\n%s\nendobj\n" % (number, content)
     xref = len(body)
-    body += b"xref\n0 5\n0000000000 65535 f \n"
+    size = len(objects) + 1
+    body += b"xref\n0 %d\n0000000000 65535 f \n" % size
     body += b"".join(b"%010d 00000 n \n" % offset for offset in offsets)
-    body += b"trailer\n<< /Size 5 /Root 1 0 R /Encrypt 4 0 R /ID [<00> <00>] >>\n"
+    body += b"trailer\n<< /Size %d /Root 1 0 R %s >>\n" % (size, trailer)
     body += b"startxref\n%d\n%%%%EOF\n" % xref
-    target = tmp_path / "locked.pdf"
     target.write_bytes(bytes(body))
     return target

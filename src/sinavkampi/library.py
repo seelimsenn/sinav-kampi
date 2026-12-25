@@ -52,6 +52,7 @@ class Library:
         self.embed = embed
         self.files_dir = Path(settings.data_dir) / "files"
         self.files_dir.mkdir(parents=True, exist_ok=True)
+        store.drop_other_embeddings(settings.embed_model)
         self._indexes: dict[str, SearchIndex] = {}
         self._indexes_lock = threading.Lock()
         self._preparing = threading.Lock()  # one heavy job at a time keeps memory low
@@ -85,8 +86,8 @@ class Library:
             except Exception as error:
                 if self.store.get_document(doc_id) is None:
                     return  # deleted while we were working
-                reason = error.reason if isinstance(error, UnreadablePdf) else "internal"
-                if reason == "internal":
+                reason = error.reason if isinstance(error, UnreadablePdf) else "unexpected"
+                if reason == "unexpected":
                     _log.exception("preparing document %s failed", doc_id)
                 self.store.update_document(doc_id, status="failed", error=reason)
 

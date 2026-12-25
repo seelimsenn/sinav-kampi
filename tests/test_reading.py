@@ -1,11 +1,19 @@
 import io
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
+from time import process_time
 
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
 import pytest
-from pdf_fixtures import cropped_copy, encrypted_pdf, image_pdf, rotated_copy, typst_pdf
+from pdf_fixtures import (
+    cropped_copy,
+    encrypted_pdf,
+    image_pdf,
+    plain_pdf,
+    rotated_copy,
+    typst_pdf,
+)
 from PIL import Image
 
 from sinavkampi import reading
@@ -374,3 +382,110 @@ def test_highlight_of_a_formula_covers_the_raised_characters(tmp_path):
     points = centres(path, raw.index("2"), 1) + centres(path, exponent - 1, 1)
     assert len(rects) == 1 and len(points) == 2
     assert all(inside(p, rects) for p in points)
+
+
+# damaged and oversized files
+
+
+def test_a_page_without_any_area_is_left_out(tmp_path, lesson):
+    path = _with_first_page_cropped_away(tmp_path, lesson)
+    damaged, good = read_pdf(path)
+    assert (damaged.text, damaged.status) == ("", "scanned")
+    assert "Koşullu" in good.text
+    assert all(ratio > 0 for ratio in page_ratios(path))
+    with pytest.raises(UnreadablePdf):
+        render_page(path, 1, 600)
+    assert render_page(path, 2, 600)
+
+
+def _with_first_page_cropped_away(tmp_path, lesson):
+    source = pdfium.PdfDocument(lesson)
+    document = pdfium.PdfDocument.new()
+    document.import_pages(source)
+    document.import_pages(source)
+    document[0].set_cropbox(1000, 1000, 1100, 1100)
+    path = tmp_path / "cropped-away.pdf"
+    document.save(path)
+    document.close()
+    source.close()
+    return path
+
+
+def test_a_page_that_cannot_be_opened_does_not_lose_the_others(tmp_path):
+    pages = read_pdf(plain_pdf(tmp_path, declared_pages=3))
+    assert [page.number for page in pages] == [1, 2, 3]
+    assert [page.status for page in pages] == ["text", "scanned", "scanned"]
+    assert "Merhaba" in pages[0].text
+
+
+def test_a_file_without_one_usable_page_says_so(tmp_path):
+    path = plain_pdf(tmp_path, page_extra="/CropBox [1000 1000 1100 1100]")
+    with pytest.raises(UnreadablePdf) as error:
+        read_pdf(path)
+    assert error.value.reason == "no_text"
+
+
+def test_a_very_long_line_is_read_in_linear_time(tmp_path):
+    def seconds(length):
+        content = f"BT /F1 0.02 Tf 1 100 Td ({'olasi' * (length // 5)}) Tj ET"
+        path = plain_pdf(tmp_path, content, media="0 0 2000 200", name=f"line{length}")
+        start = process_time()
+        [page] = read_pdf(path)
+        assert len(page.text) == length
+        return process_time() - start
+
+    seconds(100)  # warm up
+    assert seconds(16_000) < 9 * seconds(4_000)  # quadratic work would need about 16 times
+
+
+@pytest.mark.parametrize(
+    ("limit", "pages", "fits"),
+    [("MAX_PAGE_CHARS", 1, 60), ("MAX_DOCUMENT_CHARS", 2, 120)],
+)
+def test_too_much_text_is_refused(tmp_path, monkeypatch, limit, pages, fits):
+    body = "#pagebreak()\n".join(["abcdefghij" * 6] * pages)
+    path = typst_pdf(tmp_path, body, width=600)
+    monkeypatch.setattr(reading, limit, fits)
+    assert len(read_pdf(path)) == pages
+    reading._CACHE.clear()
+    monkeypatch.setattr(reading, limit, fits - 1)
+    with pytest.raises(UnreadablePdf) as error:
+        read_pdf(path)
+    assert error.value.reason == "too_much_text"
+
+
+# running headers
+
+
+def _slides(tmp_path, titles, top="", size="10pt"):
+    body = "#pagebreak()\n".join(
+        f"#place(top, dy: -20pt, text(size: {size})[{title}])\n#v(80pt)\n"
+        f"Bu sayfa {word} konusunu birkaç kelimeyle anlatır ve biter.\n"
+        for title, word in zip(titles, ["zar", "para", "kart", "torba", "çark"], strict=False)
+    )
+    return [page.text for page in read_pdf(typst_pdf(tmp_path, top + body))]
+
+
+def test_titles_that_differ_only_in_numbers_are_kept(tmp_path):
+    titles = [f"Örnek {n}: P(A) = 0,{7 - n}" for n in range(1, 6)]
+    texts = _slides(tmp_path, titles)
+    assert all(title in text for title, text in zip(titles, texts, strict=True))
+
+
+def test_numbered_titles_in_step_with_the_pages_are_kept(tmp_path):
+    texts = _slides(tmp_path, [f"Örnek {n}" for n in range(1, 6)], size="16pt")
+    assert [f"Örnek {n}" in text for n, text in enumerate(texts, start=1)] == [True] * 5
+
+
+@pytest.mark.parametrize(
+    "titles",
+    [
+        [f"Olasılık Ders Notları {n + 11}" for n in range(1, 6)],
+        [f"Hafta 3, sayfa {n}" for n in range(1, 6)],
+        ["1 / 9", "1 / 9", "2 / 9", "4 / 9", "4 / 9"],  # overlays repeat a slide number
+        [f"Sayfa {n}" for n in (3, 3, 4, 8, 9)],
+    ],
+)
+def test_page_numbers_in_running_lines_are_removed(tmp_path, titles):
+    texts = _slides(tmp_path, titles)
+    assert all(text.startswith("Bu sayfa") for text in texts)

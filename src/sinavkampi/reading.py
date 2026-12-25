@@ -11,6 +11,7 @@ import re
 import threading
 import unicodedata
 from array import array
+from bisect import insort
 from collections import Counter
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -25,12 +26,21 @@ from sinavkampi.textnorm import lower
 from sinavkampi.types import Page, PageStatus, Rect
 
 MAX_PAGES = 600
+MAX_PAGE_CHARS = 50_000  # a dense printed page holds about a tenth of this
+MAX_DOCUMENT_CHARS = 3_000_000
 MIN_WIDTH, MAX_WIDTH = 200, 2400
 MAX_HEIGHT = 10_000  # a crafted page can be thousands of times taller than it is wide
 
 _MIN_LETTERS = 10
+_A4_RATIO = 0.7071  # stands in for a page whose size is unknown
 _DEVICE_SCALE = 100  # PDFium maps to whole device units, so ask for hundredths of a point
 _MARGIN = 0.12  # share of the page height where running headers and footers live
+_RUNNING_LENGTH = 200  # a longer line is not a running header
+_NUMBER = re.compile(r"(?<!\d)\d{1,4}(?!\d)")
+_PAGE_LABEL = re.compile(
+    r"[\s\-–—|(\[]*(?:(?:sayfa|slayt|page|slide|s|p)\b[\s.:]*)?\d+"
+    r"(?:\s*(?:/|\||of|-|–)\s*\d+)?[\s\-–—|)\].]*"
+)
 _LINE_SHIFT = 0.6  # a baseline move above this share of the font size starts a new line
 _SIZE_JUMP = 1.18
 _GAP_FACTOR = 1.25
@@ -55,11 +65,22 @@ _CACHE_SIZE = 2
 
 
 class UnreadablePdf(ValueError):
-    """The file cannot be used; `reason` is "not_pdf", "encrypted" or "too_many_pages"."""
+    """The file cannot be used.
+
+    `reason` is "not_pdf", "encrypted", "too_many_pages", "too_much_text" or "no_text" (not one
+    page can be opened).
+    """
 
     def __init__(self, reason: str):
         super().__init__(reason)
         self.reason = reason
+
+
+class _DamagedPage(UnreadablePdf):
+    """This page cannot be opened or has no area; the others may be fine."""
+
+    def __init__(self):
+        super().__init__("no_text")
 
 
 @dataclass
@@ -69,7 +90,8 @@ class _Line:
     start: float  # position along the text direction
     end: float
     y: float  # height on the displayed page, 0 at the top
-    sizes: list[float] = field(default_factory=list)
+    sizes: list[float] = field(default_factory=list)  # sorted, so the median is always at hand
+    last_size: float = 0.0
     chars: list[str] = field(default_factory=list)
     sources: list[int] = field(default_factory=list)  # PDFium index, -1 for an added space
     raised: list[int] = field(default_factory=list)  # per character, whether it is a power
@@ -77,7 +99,8 @@ class _Line:
 
     @property
     def size(self) -> float:
-        return median(self.sizes)
+        middle = len(self.sizes) // 2
+        return (self.sizes[middle] + self.sizes[-middle - 1]) / 2
 
     @property
     def text(self) -> str:
@@ -90,6 +113,8 @@ class _RawPage:
     boxes: dict[int, tuple[float, float, float, float]]  # by PDFium index, as page fractions
     has_image: bool
     ratio: float  # width / height as displayed
+    char_count: int = 0
+    damaged: bool = False
 
 
 @dataclass
@@ -127,11 +152,13 @@ def _page(document, page_number: int):
         try:
             page = document[page_number - 1]
             try:
+                if min(page.get_size()) <= 0:  # for example a crop box outside the page
+                    raise _DamagedPage
                 yield page
             finally:
                 page.close()
         except pdfium.PdfiumError as error:
-            raise UnreadablePdf("not_pdf") from error
+            raise _DamagedPage from error
 
 
 # --- characters and lines ------------------------------------------------------------------
@@ -276,6 +303,9 @@ def _read_lines(page) -> _RawPage:
     boxes = {}
     space = False
     try:
+        char_count = textpage.count_chars()
+        if char_count > MAX_PAGE_CHARS:
+            raise UnreadablePdf("too_much_text")
         for index, char in _code_points(textpage):
             cleaned = _clean(char)
             if cleaned == " ":
@@ -296,7 +326,7 @@ def _read_lines(page) -> _RawPage:
                 space = False
             line = lines[-1]
             script, raised = _script(line, baseline, size, ink, direction, cleaned.isalnum())
-            beside_script = script or (line.base is not None and line.sizes[-1] < line.base[1])
+            beside_script = script or (line.base is not None and line.last_size < line.base[1])
             if space and not (beside_script and start - line.end < _SCRIPT_GAP * size):
                 line.chars.append(" ")
                 line.sources.append(-1)
@@ -310,32 +340,57 @@ def _read_lines(page) -> _RawPage:
                 kind = _RAISED if raised and char not in _NOT_POWERS else _NOT_RAISED
             line.raised.extend([kind] * len(cleaned))
             line.end = end
-            line.sizes.append(size)
+            insort(line.sizes, size)
+            line.last_size = size
             line.chars.extend(cleaned)
             line.sources.extend([index] * len(cleaned))
     finally:
         textpage.close()
     images = page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_IMAGE])
-    return _RawPage(lines, boxes, next(images, None) is not None, width / height)
+    has_image = next(images, None) is not None
+    return _RawPage(lines, boxes, has_image, width / height, char_count)
 
 
 # --- document-wide decisions ---------------------------------------------------------------
 
 
-def _margin_key(line: _Line) -> str | None:
-    if _MARGIN <= line.y <= 1 - _MARGIN:
-        return None
-    return re.sub(r"\d+", "#", lower(line.text)).strip()
+def _running_keys(line: _Line, page_number: int, body_size: float) -> set[str]:
+    """What a margin line has in common with its copies on other pages.
+
+    Only a page number may differ: a label such as "3 / 12", or one number that moves in step
+    with the pages. "Örnek 1: P(A) = 0,3" and "Örnek 2: P(A) = 0,5" are two titles.
+    """
+    if _MARGIN <= line.y <= 1 - _MARGIN or len(line.chars) > _RUNNING_LENGTH:
+        return set()
+    text = lower(line.text).strip()
+    if _PAGE_LABEL.fullmatch(text):
+        return {re.sub(r"\d+", "#", text)}
+    keys = {text}
+    if line.size <= _SIZE_JUMP * body_size:  # larger text is a title, such as "Örnek 3"
+        for match in _NUMBER.finditer(text):
+            offset = int(match.group()) - page_number
+            keys.add(f"{text[: match.start()]}#{offset}{text[match.end() :]}")
+    return keys
 
 
 def _drop_running_lines(pages: list[_RawPage]) -> None:
-    """Remove margin lines that repeat, apart from their numbers, on many pages."""
-    seen = Counter(
-        key for page in pages for key in {_margin_key(line) for line in page.lines} if key
-    )
+    """Remove margin lines that repeat, apart from the page number, on many pages."""
+    sizes = [line.size for page in pages for line in page.lines]
+    if not sizes:
+        return
+    body_size = median(sizes)
+    keys = [
+        [_running_keys(line, number, body_size) for line in page.lines]
+        for number, page in enumerate(pages, start=1)
+    ]
+    seen = Counter(key for page_keys in keys for key in set().union(*page_keys))
     needed = max(3, math.ceil(0.3 * len(pages)))
-    for page in pages:
-        page.lines = [line for line in page.lines if seen[_margin_key(line)] < needed]
+    for page, page_keys in zip(pages, keys, strict=True):
+        page.lines = [
+            line
+            for line, own in zip(page.lines, page_keys, strict=True)
+            if all(seen[key] < needed for key in own)
+        ]
 
 
 def _pitch(previous: _Line, line: _Line) -> float:
@@ -385,7 +440,7 @@ def _is_power(before: str, run: str, kind: int) -> bool:
         return False  # primes and the like
     if run.lower() in _ORDINALS and before[-1].isdigit():
         return False
-    return kind == _SUPERSCRIPT_CHAR or not (run.isdigit() and _LONG_WORD.search(before))
+    return kind == _SUPERSCRIPT_CHAR or not (run.isdigit() and _LONG_WORD.search(before[-4:]))
 
 
 def _mark_powers(line: _Line) -> tuple[str, list[int]]:
@@ -445,10 +500,21 @@ def _join_lines(lines: list[_Line], gap: float, mojibake: bool) -> tuple[str, ar
     return "".join(c for c, _ in kept), array("i", (s for _, s in kept))
 
 
-def _status(text: str, has_image: bool) -> PageStatus:
+def _status(text: str, page: _RawPage) -> PageStatus:
     if sum(c.isalpha() for c in text) >= _MIN_LETTERS:
         return "text"
-    return "scanned" if has_image else "empty"
+    # A damaged page is reported like a scanned one: it exists, but its text cannot be read.
+    return "scanned" if page.has_image or page.damaged else "empty"
+
+
+def _read_page(document, number: int) -> _RawPage:
+    try:
+        with _page(document, number) as page:
+            raw = _read_lines(page)
+    except _DamagedPage:
+        return _RawPage([], {}, has_image=False, ratio=_A4_RATIO, damaged=True)
+    raw.boxes.clear()  # only highlighting needs them, and they are large
+    return raw
 
 
 def _build_layout(path: Path) -> _Layout:
@@ -460,15 +526,18 @@ def _build_layout(path: Path) -> _Layout:
             raise UnreadablePdf("too_many_pages")
         # One page at a time, so rendering another document does not wait for all of this one.
         for number in range(1, count + 1):
-            with _page(document, number) as page:
-                raw.append(_read_lines(page))
+            raw.append(_read_page(document, number))
+            if sum(page.char_count for page in raw) > MAX_DOCUMENT_CHARS:
+                raise UnreadablePdf("too_much_text")
+    if all(page.damaged for page in raw):
+        raise UnreadablePdf("no_text")
     _drop_running_lines(raw)
     gap = _paragraph_gap(raw)
     mojibake = is_mojibake("\n".join(line.text for page in raw for line in page.lines))
     layout = _Layout([], [], [page.ratio for page in raw])
     for number, page in enumerate(raw, start=1):
         text, sources = _join_lines(page.lines, gap, mojibake)
-        layout.pages.append(Page(number, text, _status(text, page.has_image)))
+        layout.pages.append(Page(number, text, _status(text, page)))
         layout.sources.append(sources)
     return layout
 

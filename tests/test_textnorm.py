@@ -1,3 +1,5 @@
+import unicodedata
+
 from sinavkampi.textnorm import fold, lower, search_terms
 
 
@@ -20,3 +22,8 @@ def test_suffixed_forms_share_a_term():
 
 def test_stopwords_are_dropped_and_numbers_are_kept_whole():
     assert search_terms("bu olay için 1234567") == ["olay", "1234567"]
+
+
+def test_letters_with_separate_marks_give_the_same_terms():
+    text = "Koşullu OLASILIK, örneğin İki çözüm"
+    assert search_terms(unicodedata.normalize("NFD", text)) == search_terms(text)

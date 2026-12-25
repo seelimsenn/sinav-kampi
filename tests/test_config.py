@@ -16,3 +16,10 @@ def test_model_name_can_be_changed():
 def test_remote_model_server_is_refused():
     with pytest.raises(ValueError):
         load_settings({"SINAV_KAMPI_OLLAMA_URL": "http://example.com:11434"})
+
+
+@pytest.mark.parametrize("name", ["SINAV_KAMPI_MODEL", "SINAV_KAMPI_EMBED_MODEL"])
+@pytest.mark.parametrize("model", ["big:120b-cloud", "big:cloud", "big-cloud", "Big-Cloud:latest"])
+def test_a_model_that_runs_on_other_computers_is_refused(name, model):
+    with pytest.raises(ValueError, match=name):
+        load_settings({name: model})
