@@ -37,7 +37,8 @@ _ALL_OR_NONE = re.compile(
     r"(yukaridaki\w*|bunlarin|verilenlerin|secenek\w*)?\s*"
     r"(hepsi|hicbiri|tumu|her ikisi)( de)?( \w+)?"
     r"|(all|none|both|neither)( of (these|them|the (above|options|answers|choices)))?"
-    r"|((yalniz|sadece|only) )?(hem |both )?[a-d](, ?[a-d])*,? (ve|veya|ile|hem|hem de|and|or) [a-d]"
+    r"|((yalniz|sadece|only) )?(hem |both )?"
+    r"[a-d](, ?[a-d])*,? (ve|veya|ile|hem|hem de|and|or) [a-d]"
     r"( (dogru|secenek|sik|are correct)\w*)?"
 )
 _SOURCE_REFERENCE = re.compile(
