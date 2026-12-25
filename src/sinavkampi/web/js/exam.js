@@ -46,6 +46,17 @@ export class ExamView {
     this.draw();
   }
 
+  /** Takes a newer copy of the exam from the server. */
+  adopt(fresh) {
+    // While answering, keep the questions already here: the inputs on screen are bound to them, and
+    // an answer given while the request was out is newer than what it brought back.
+    if (["making", "open"].includes(fresh.status)) {
+      const known = new Map(this.exam.questions.map((question) => [question.position, question]));
+      fresh.questions = fresh.questions.map((question) => known.get(question.position) ?? question);
+    }
+    this.exam = fresh;
+  }
+
   draw() {
     const { exam } = this;
     if (!exam) this.drawSetup();
@@ -66,7 +77,7 @@ export class ExamView {
         const before = this.exam;
         const fresh = await api.get(`/exams/${before.id}`);
         if (this.closed) return;
-        this.exam = fresh;
+        this.adopt(fresh);
         // Grading gave up and reopened the exam: say so instead of silently going back.
         if (before.status === "grading" && fresh.status === "open") this.report({ code: "unexpected" });
         if (!before.questions.length && fresh.questions.length) announce(t("questionOf", 1, fresh.count));
@@ -410,7 +421,7 @@ export class ExamView {
 
   async stopMaking() {
     try {
-      this.exam = await api.post(`/exams/${this.exam.id}/stop`);
+      this.adopt(await api.post(`/exams/${this.exam.id}/stop`));
       this.drawStrip();
       this.follow();
     } catch (error) {
