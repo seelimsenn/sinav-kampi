@@ -1,6 +1,6 @@
 import * as api from "./api.js";
 import { announce, confirmRow, h, icon, redraw } from "./dom.js";
-import { t } from "./i18n.js";
+import { errorText, t } from "./i18n.js";
 
 const POLL_MS = 700;
 
@@ -107,7 +107,7 @@ export class LibraryView {
   row(doc) {
     const facts = {
       preparing: () => t("preparing", Math.round(doc.progress * 100)),
-      failed: () => `${t("prepareFailed")} ${t(`errors.${doc.error ?? "unexpected"}`)}`,
+      failed: () => `${t("prepareFailed")} ${errorText(doc.error)}`,
       ready: () =>
         [t("pages", doc.page_count), doc.last_exam && t("lastExam", doc.last_exam.correct, doc.last_exam.total)]
           .filter(Boolean)
@@ -174,6 +174,7 @@ export class LibraryView {
   async add(send) {
     try {
       const { id } = await send();
+      if (this.closed) return;
       this.openWhenReady = id;
       await this.refresh();
       this.watch();

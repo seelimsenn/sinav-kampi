@@ -53,7 +53,7 @@ export class Reader {
       event.preventDefault();
       const wanted = Math.min(total, Math.max(1, Number.parseInt(this.field.value, 10) || this.page));
       this.field.value = wanted;
-      this.turnTo(wanted);
+      if (wanted !== this.page) this.turnTo(wanted);
     };
     redraw(
       this.pager,
@@ -126,6 +126,7 @@ export class Reader {
   /** Puts the current page on the sheet, as an image or as text. */
   async fill() {
     const number = this.page;
+    const turn = (this.turn = (this.turn ?? 0) + 1);
     this.shown = number;
     const status = this.doc.sheets[number - 1].status;
     this.desk.setAttribute("aria-label", t("pageN", number));
@@ -133,7 +134,7 @@ export class Reader {
     this.image.hidden = this.films.hidden = this.asText;
     if (this.asText) {
       const { text } = await api.get(`/docs/${this.doc.id}/pages/${number}/text`);
-      if (this.page !== number || !this.asText) return;
+      if (this.turn !== turn) return;
       this.sheet.append(
         status === "text"
           ? this.textPage(text)
@@ -158,10 +159,12 @@ export class Reader {
     const evidence = this.mark?.evidence;
     if (evidence?.page !== this.page) box.append(text);
     else {
+      const chars = Array.from(text);
+      const part = (from, to) => chars.slice(from, to).join("");
       box.append(
-        text.slice(0, evidence.start),
-        h("mark", { "data-hue": this.mark.hue }, text.slice(evidence.start, evidence.end)),
-        text.slice(evidence.end),
+        part(0, evidence.start),
+        h("mark", { "data-hue": this.mark.hue }, part(evidence.start, evidence.end)),
+        part(evidence.end),
       );
     }
     return box;

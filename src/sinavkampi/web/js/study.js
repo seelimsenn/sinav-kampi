@@ -284,13 +284,16 @@ export class StudyView {
   }
 
   note(claim, index) {
+    // A claim that only repeats the document is shown once, in the document's own type.
+    const bare = (text) => text.replace(/[\s.,;:!?…"“”]+/g, " ").trim().toLocaleLowerCase("tr");
+    const echo = !this.shown.missed && bare(claim.text) === bare(claim.evidence.quote);
     return h(
       "li",
       { class: "note" },
       h(
         "button",
         { type: "button", "aria-pressed": String(index === this.chosen), on: { click: () => this.choose(index) } },
-        h("span", { class: "claim" }, this.shown.missed ? `${t("right")}: ${claim.text}` : claim.text),
+        !echo && h("span", { class: "claim" }, this.shown.missed ? `${t("right")}: ${claim.text}` : claim.text),
         h("q", { class: "quote" }, claim.evidence.quote),
         h("span", { class: "where" }, t("pageN", claim.evidence.page)),
       ),

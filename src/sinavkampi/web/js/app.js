@@ -31,6 +31,7 @@ async function route() {
   app.view?.close();
   app.view = null;
   app.problem = null;
+  drawNotices();
   drawBar(address);
   const Views = { library: LibraryView, study: StudyView, exam: ExamView };
   const view = new Views[address.name]({ address, status: () => app.status, go, report, clear, setDocName });

@@ -1,6 +1,6 @@
 import * as api from "./api.js";
 import { announce, confirmRow, h, icon, redraw } from "./dom.js";
-import { formatDate, listPages, t } from "./i18n.js";
+import { errorText, formatDate, listPages, t } from "./i18n.js";
 import { play } from "./motion.js";
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -173,13 +173,17 @@ export class ExamView {
   }
 
   async make() {
+    if (this.busy) return;
+    this.busy = true;
     this.clear();
     const kinds = this.settings.kind === "both" ? ["choice", "short"] : [this.settings.kind];
     try {
       const { id } = await api.post(`/docs/${this.doc.id}/exams`, { count: this.settings.count, kinds });
-      this.go(`/d/${this.doc.id}/exam/${id}`);
+      if (!this.closed) this.go(`/d/${this.doc.id}/exam/${id}`);
     } catch (error) {
       this.report(error);
+    } finally {
+      this.busy = false;
     }
   }
 
@@ -205,7 +209,7 @@ export class ExamView {
     this.sheet.className = "sheet exam-sheet setup";
     this.sheet.replaceChildren(
       h("h1", {}, t("noQuestions")),
-      h("p", { class: "quiet" }, this.exam.error ? t(`errors.${this.exam.error}`) : t("noQuestionsMore")),
+      h("p", { class: "quiet" }, this.exam.error ? errorText(this.exam.error) : t("noQuestionsMore")),
       h("a", { class: "act main", href: `#/d/${this.doc.id}/exam` }, t("newExam")),
     );
     this.drawStrip();
@@ -257,7 +261,7 @@ export class ExamView {
             name: "option",
             value: text,
             checked: question.given === text,
-            on: { change: () => this.give(text) },
+            on: { change: () => this.give(text, question) },
           }),
           h("span", { class: "bubble", "aria-hidden": "true" }, h("span", {}, LETTERS[index])),
           h("span", {}, text),
@@ -267,6 +271,7 @@ export class ExamView {
   }
 
   shortField(question) {
+    const give = () => this.give(field.value.trim(), question);
     const field = h("input", {
       id: "short-answer",
       type: "text",
@@ -275,10 +280,11 @@ export class ExamView {
       placeholder: t("shortHint"),
       value: question.given ?? "",
       on: {
-        change: () => this.give(field.value.trim()),
+        input: give,
+        change: give,
         keydown: (event) => {
-          if (event.key !== "Enter") return;
-          this.give(field.value.trim());
+          if (event.key !== "Enter" || event.isComposing) return;
+          give();
           if (this.at < this.exam.questions.length - 1) this.goTo(this.at + 1);
         },
       },
@@ -297,12 +303,12 @@ export class ExamView {
     else if (event.key === "ArrowLeft" && !event.target.closest(".options")) this.goTo(this.at - 1);
   }
 
-  give(text) {
-    const { question, exam } = this;
+  give(text, question = this.question) {
+    const { exam } = this;
     if ((question.given ?? "") === text) return;
     question.given = text;
     this.confirming = false;
-    if (text === "") {
+    if (text === "" && question.kind === "choice") {
       this.drawQuestion();
       this.body.querySelector("input")?.focus();
     } else {
@@ -312,7 +318,13 @@ export class ExamView {
     // One save at a time, so a late reply never overwrites a newer answer.
     this.saving = this.saving
       .then(() => api.put(`/exams/${exam.id}/responses/${question.position}`, { given: text }))
-      .catch((error) => this.report(error));
+      .catch((error) => {
+        question.given = null;
+        this.report(error);
+        if (this.closed) return;
+        if (question.kind === "choice" && question === this.question) this.drawQuestion();
+        else this.drawStrip();
+      });
   }
 
   async goTo(index) {
@@ -404,13 +416,18 @@ export class ExamView {
   }
 
   async finish() {
+    if (this.busy) return;
+    this.busy = true;
     try {
       await this.saving;
       this.exam = await api.post(`/exams/${this.exam.id}/finish`);
+      if (this.closed) return;
       this.draw();
       this.follow();
     } catch (error) {
       this.report(error);
+    } finally {
+      this.busy = false;
     }
   }
 
