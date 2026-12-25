@@ -11,7 +11,7 @@
   title: "Olasılığın Temelleri",
   author: "Sınav kampı",
   description: "Kesikli olasılığa giriş için özgün ders notu. CC BY 4.0.",
-  date: datetime(year: 2026, month: 1, day: 5),
+  date: datetime(year: 2026, month: 12, day: 25),
 )
 #set page(
   paper: "a4",

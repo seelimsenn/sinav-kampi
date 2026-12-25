@@ -11,7 +11,7 @@ import typst
 
 SOURCE = Path(__file__).with_name("olasiligin-temelleri.typ")
 TARGET = SOURCE.with_suffix(".pdf")
-FIXED_DATE = datetime(2026, 1, 5, tzinfo=UTC)
+FIXED_DATE = datetime(2026, 12, 25, tzinfo=UTC)
 
 
 def build() -> None:
