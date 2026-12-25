@@ -58,6 +58,7 @@ const TEXT = {
     notInDocumentMore: "Bu sorunun cevabı belgede bulunamadı. En yakın yerler:",
     notInDocumentNone: "Bu soruyla ilgili bir bölüm bulunamadı.",
     unverified: "Doğrulanmış bir cevap yok.",
+    unverifiedShort: "Doğrulanamadı.",
     unverifiedMore: "Model bir şey yazdı ama yazdığı, sayfadaki cümlelerle doğrulanamadı. Şu sayfalara kendiniz bakabilirsiniz:",
     quotesFound: (n) =>
       n === 1 ? "Alıntı sayfada bulundu." : n === 2 ? "İki alıntı da sayfada bulundu." : `${n} alıntının hepsi sayfada bulundu.`,
@@ -212,6 +213,7 @@ const TEXT = {
     notInDocumentMore: "The document does not answer this question. The closest places:",
     notInDocumentNone: "No passage related to this question was found.",
     unverified: "No checked answer.",
+    unverifiedShort: "Not confirmed.",
     unverifiedMore: "The model wrote something, but the sentences on the page do not confirm it. You can look at these pages yourself:",
     quotesFound: (n) =>
       n === 1 ? "The quote was found on its page." : n === 2 ? "Both quotes were found on their pages." : `All ${n} quotes were found on their pages.`,

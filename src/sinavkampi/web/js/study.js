@@ -379,7 +379,7 @@ export class StudyView {
           h("span", { class: "what" }, answer.question),
           answer.claims.length
             ? h("span", { class: "marks", "aria-hidden": "true" }, answer.claims.map(() => h("i", { "data-hue": hueOf(answer) })))
-            : h("span", { class: "page-no" }, t("notInDocument")),
+            : h("span", { class: "page-no" }, t(answer.status === "unverified" ? "unverifiedShort" : "notInDocument")),
         ),
         h(
           "button",
