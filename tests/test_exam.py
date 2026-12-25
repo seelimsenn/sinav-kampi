@@ -250,6 +250,8 @@ def test_options_are_stripped_after_cleaning():
         "Şekilden ne anlaşılır?",
         "Grafikteki eğri neyi gösterir?",
         "Slayta göre LRU ne yapar?",
+        "Verilen formülün temel işlevi nedir?",
+        "Buna göre göreli sıklık nasıl hesaplanır?",
     ],
 )
 def test_more_ways_to_point_at_the_source(prompt):

@@ -47,7 +47,8 @@ _SOURCE_REFERENCE = re.compile(
     r"|\byukarida|\basagida(ki)?\b|\bsekil(de|deki)? ?\d|\bsekilde(ki)? (goster|goru|ver)"
     r"|\b(tablo(da|daki|dan)|grafik(te|teki|ten)|sekil(deki|den)|slayt(ta|taki|tan|a gore))\b"
     r"|\bsekle gore|\b(tablo|grafik|gorsel|ornek) ?\d|\b(tabloya|grafige|gorsele|ornege) gore"
-    r"|\bverilen (metin|sekil|tablo|grafik|gorsel|ornek)|\bornekte(ki)?\b"
+    r"|\bverilen (metin|sekil|tablo|grafik|gorsel|ornek|formul|ifade|esitlik|denklem)"
+    r"|^buna gore\b|\bornekte(ki)?\b"
     r"|\bsayfa(da|sinda)? ?\d+['.]? ?([dt][ae](ki)?|y?[ae])\b|\d+\.? sayfa(da|daki|ya)\b"
     r"|\b(the|this) (passage|text|figure|table|excerpt|lecture|example|paragraph)\b"
     r"|\bthis (page|section|chapter)\b|\b(above|below)\b|\b(page|example) \d"
@@ -74,8 +75,9 @@ definition, a reason, a condition, a difference or a result that the passage sta
 - "quote": first copy the one sentence of the passage that holds the answer, letter by letter, \
 without shortening it.
 - "question": must be clear to a student who does not have the passage. Never mention the \
-passage, a text, a figure, an example or a page. No "which is not" questions. Do not give the \
-answer away."""
+passage, a text, a figure, an example or a page. If the answer depends on numbers or a \
+situation from a worked example or an exercise, the question must state all of them. No "which is \
+not" questions. Do not give the answer away."""
 _CHOICE_RULES = """- "answer": the correct option, short, taken from the quote.
 - "wrong": three options that are clearly false for this question, about the same length and \
 form as the answer. Never "all" or "none".
