@@ -45,6 +45,8 @@ _NUMERALS = {*NUMBER_WORDS, *_TENS.split()} - {"bir", "one"}
 
 _PARAGRAPH = re.compile(r"\n\n+")
 _SENTENCE_GAP = re.compile(r"(?<=[.!?…])\s+(?=\S)")
+# A full stop after these does not end a sentence: "3. Aksiyom", "bkz. P(A)".
+_ABBREVIATION = re.compile(r"(?:(?<!\S)\d{1,2}|\b(?:bkz|vb|vs|örn))\.$", re.IGNORECASE)
 
 
 class _Token(NamedTuple):
@@ -76,7 +78,11 @@ def locate(pages: Sequence[Page], quote: str, prefer: list[int]) -> Evidence | N
 
 def _whole_sentences(text: str, start: int, end: int) -> tuple[int, int]:
     gaps = [match.span() for match in _PARAGRAPH.finditer(text)]
-    gaps += [m.span() for m in _SENTENCE_GAP.finditer(text) if not text[m.end()].islower()]
+    gaps += [
+        m.span()
+        for m in _SENTENCE_GAP.finditer(text)
+        if not text[m.end()].islower() and not _ABBREVIATION.search(text, 0, m.start())
+    ]
     first = max((after for _, after in gaps if after <= start), default=0)
     last = min((before for before, _ in gaps if before >= end), default=len(text.rstrip()))
     return first, last

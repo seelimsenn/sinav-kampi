@@ -37,13 +37,14 @@ _ALL_OR_NONE = re.compile(
     r"(yukaridaki\w*|bunlarin|verilenlerin|secenek\w*)?\s*"
     r"(hepsi|hicbiri|tumu|her ikisi)( de)?( \w+)?"
     r"|(all|none|both|neither)( of (these|them|the (above|options|answers|choices)))?"
-    r"|(hem |both )?[a-d](, ?[a-d])*,? (ve|veya|ile|hem|hem de|and|or) [a-d]"
+    r"|((yalniz|sadece|only) )?(hem |both )?[a-d](, ?[a-d])*,? (ve|veya|ile|hem|hem de|and|or) [a-d]"
     r"( (dogru|secenek|sik|are correct)\w*)?"
 )
 _SOURCE_REFERENCE = re.compile(
     r"\bmet(in|ne|ni)(de|deki|den|e)?\b|\bmetnin\b|\bpasaj|\bparca(da|daki|ya)\b|\bparagraf"
     r"|\bders not|\bnot(ta|taki|a|lara) gore|\bnotta|\bbu (bolum|konu anlatim)"
     r"|\byukarida|\basagida(ki)?\b|\bsekil(de|deki)? ?\d|\bsekilde(ki)? (goster|goru|ver)"
+    r"|\b(tablo(da|daki|dan)|grafik(te|teki|ten)|sekil(deki|den)|slayt(ta|taki|tan|a gore))\b"
     r"|\bsekle gore|\b(tablo|grafik|gorsel|ornek) ?\d|\b(tabloya|grafige|gorsele|ornege) gore"
     r"|\bverilen (metin|sekil|tablo|grafik|gorsel|ornek)|\bornekte(ki)?\b"
     r"|\bsayfa(da|sinda)? ?\d+['.]? ?([dt][ae](ki)?|y?[ae])\b|\d+\.? sayfa(da|daki|ya)\b"

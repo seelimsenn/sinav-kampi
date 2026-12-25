@@ -201,6 +201,7 @@ def test_options_are_shuffled_for_the_student_and_again_for_the_solver():
         "Hem A hem de C",
         "A, B ve C",
         "Both A and B",
+        "Yalnız A ve B",
         "None of the options",
         "A) None of the above.",
     ],
@@ -244,6 +245,11 @@ def test_options_are_stripped_after_cleaning():
         "5. sayfaya göre LRU ne yapar?",
         "In the example, what does LRU do?",
         "What does LRU do in this section?",
+        "Tabloda verilen oran kaçtır?",
+        "Tablodaki değerlere göre hangi blok atılır?",
+        "Şekilden ne anlaşılır?",
+        "Grafikteki eğri neyi gösterir?",
+        "Slayta göre LRU ne yapar?",
     ],
 )
 def test_more_ways_to_point_at_the_source(prompt):

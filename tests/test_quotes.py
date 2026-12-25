@@ -220,6 +220,22 @@ def test_a_power_mark_is_part_of_the_quote():
             "İki küme ayrıktır… Üç küme kesişir?",
         ),
         ("Tek cümle burada durur. ", "cümle burada durur.", "Tek cümle burada durur."),
+        # a full stop after a small number or an abbreviation does not end the sentence
+        (
+            "Bu sonuç 3. Aksiyom ile tutarlı değildir.",
+            "Bu sonuç 3",
+            "Bu sonuç 3. Aksiyom ile tutarlı değildir.",
+        ),
+        (
+            "Bu eşitlik bkz. P(A) formülünden farklıdır.",
+            "Bu eşitlik bkz",
+            "Bu eşitlik bkz. P(A) formülünden farklıdır.",
+        ),
+        (
+            "Olasılık 0,75. Kalan kısım başkadır.",
+            "Kalan kısım başkadır",
+            "Kalan kısım başkadır.",
+        ),
     ],
 )
 def test_locate_returns_whole_sentences(page, quote, sentence):

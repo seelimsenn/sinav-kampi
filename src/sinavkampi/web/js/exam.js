@@ -182,11 +182,11 @@ export class ExamView {
     const kinds = this.settings.kind === "both" ? ["choice", "short"] : [this.settings.kind];
     try {
       const { id } = await api.post(`/docs/${this.doc.id}/exams`, { count: this.settings.count, kinds });
+      // Stays busy: this screen is on its way out, and a second press must not make a second exam.
       if (!this.closed) this.go(`/d/${this.doc.id}/exam/${id}`);
     } catch (error) {
-      this.report(error);
-    } finally {
       this.busy = false;
+      this.report(error);
     }
   }
 
@@ -202,7 +202,7 @@ export class ExamView {
   async cancelMaking() {
     try {
       await api.remove(`/exams/${this.exam.id}`);
-      this.go(`/d/${this.doc.id}/exam`);
+      if (!this.closed) this.go(`/d/${this.doc.id}/exam`);
     } catch (error) {
       this.report(error);
     }

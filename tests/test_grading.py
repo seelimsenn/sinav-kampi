@@ -111,6 +111,7 @@ def test_different_numbers_are_wrong_without_asking_the_model(answer, given):
         ("50", "0,5", "Yüzde kaçtır?"),
         ("0,5", "50", "What percent is it?"),
         ("%50", "40", "Yüzde kaçtır?"),
+        ("%17", "%16,7", "Yüzde kaçtır?"),
     ],
 )
 def test_numbers_that_cannot_be_compared_are_left_open(answer, given, prompt):

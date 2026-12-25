@@ -87,9 +87,20 @@ def _by_number(question: Question, given: str) -> bool | None:
         return True if same and (got.percent or not asks_percent) else None
     if match:
         return True
+    if (asks_percent or got.percent) and any(_rounds_to(y, x) for x, y in pairs):
+        return None  # "%17" may itself be the rounded form of the student's "%16,7"
     if asks_percent and any(_is_hundredth(x, y) or _is_hundredth(y, x) for x, y in pairs):
         return None  # "0,5" for "50": a fraction, or half a percent?
     return False
+
+
+def _rounds_to(given: Fraction | Decimal, expected: Fraction | Decimal) -> bool:
+    """Whether `given` is written more finely than `expected` and rounds to it."""
+    if isinstance(given, Fraction) or isinstance(expected, Fraction):
+        return False
+    places = expected.as_tuple().exponent
+    half = Fraction(10) ** places / 2
+    return given.as_tuple().exponent < places and abs(Fraction(given) - Fraction(expected)) <= half
 
 
 def _same_unit(expected: str, given: str, prompt: str) -> bool:
