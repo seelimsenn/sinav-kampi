@@ -186,11 +186,19 @@ def _routes(
             typeset(step, "say")
         return typeset(solution, "problem")
 
+    def shown_formulas(formulas: list[dict]) -> list[dict]:
+        for formula in formulas:
+            typeset(formula, "meaning")
+            for symbol in formula["symbols"]:
+                typeset(symbol, "meaning")
+        return formulas
+
     def shown_lesson(doc_id: str, lesson: dict) -> dict:
         for section in lesson["sections"]:
             typeset(section, "title")
             for name in ("why", "what", "how"):
                 section[name] = [typeset(s, "text") for s in with_sources(doc_id, section[name])]
+            shown_formulas(section["formulas"])
             shown_solution(section["solution"])
         typeset(lesson, "mistake")
         if check := lesson["check"]:
@@ -466,6 +474,11 @@ def _routes(
                         yield event
                     case "formulas" | "solution":
                         reply[event["type"]] = event[event["type"]]
+                        if event["type"] == "formulas":
+                            event = {
+                                **event,
+                                "formulas": shown_formulas(copy.deepcopy(event["formulas"])),
+                            }
                         if event["type"] == "solution":
                             event = {
                                 **event,
@@ -490,6 +503,7 @@ def _routes(
             reply["sentences"] = [
                 typeset(s, "text") for s in with_sources(doc_id, reply["sentences"])
             ]
+            shown_formulas(reply.get("formulas") or [])
             shown_solution(reply.get("solution"))
         return found
 

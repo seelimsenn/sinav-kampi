@@ -30,7 +30,7 @@
 .scene { align-items: start; min-height: 80svh; padding-top: 72px; padding-bottom: 72px;
   grid-template-columns: minmax(220px, 1fr) minmax(0, 1040px) minmax(90px, 0.45fr);
   border-top: 1px solid var(--line); }
-.scene h2 { position: sticky; top: calc(var(--bar) + 40px); font-size: clamp(24px, 2.2vw, 34px);
+.scene > h2 { position: sticky; top: calc(var(--bar) + 40px); font-size: clamp(24px, 2.2vw, 34px);
   max-width: 360px; }
 .scene-object { display: flex; gap: 40px; align-items: flex-start; justify-content: center; min-width: 0; }
 .scene-object .sheet { --h: min(62svh, 560px); width: min(26vw, calc(var(--h) * var(--ratio))); flex: none;
@@ -40,6 +40,7 @@
 .scene-topics li { border-bottom: 1px solid var(--line); }
 .scene-text { width: 100%; max-width: 620px; min-width: 0; font-size: 18px; line-height: 1.7; }
 .scene-text h3 { font-size: 24px; margin-bottom: 18px; }
+.scene-text .formula .drawn { font-size: 19px; }
 .scene-text .part .tag { position: static; display: block; text-align: left; width: auto; }
 .scene-text .turn .question { font-weight: 600; margin-bottom: 14px; }
 .scene-text .options { margin-bottom: 26px; font-size: 17px; }
@@ -58,7 +59,7 @@
   .hero-numbers { justify-self: center; text-align: center; grid-auto-flow: column; align-items: end; }
   .hero-numbers .more { display: none; }
   .scene { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 40px 18px; min-height: 0; }
-  .scene h2 { position: static; font-size: 23px; }
+  .scene > h2 { position: static; font-size: 23px; }
   .scene-object { flex-direction: column; align-items: center; gap: 18px; width: 100%; }
   .scene-object .sheet { position: relative; top: 0; width: min(70vw, calc(40svh * var(--ratio))); }
   .scene-number { position: static; justify-self: start; text-align: left; }

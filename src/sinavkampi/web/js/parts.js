@@ -79,12 +79,12 @@ export function formulaList(list, { titled = true } = {}) {
         "div",
         { class: "formula" },
         h("div", { class: "drawn" }, formula(item)),
-        item.meaning && h("p", {}, item.meaning),
+        item.meaning && h("p", {}, rich(item, "meaning")),
         item.symbols.length > 0 &&
           h(
             "dl",
             {},
-            item.symbols.map((symbol) => h("div", {}, h("dt", {}, formula(symbol)), h("dd", {}, symbol.meaning))),
+            item.symbols.map((symbol) => h("div", {}, h("dt", {}, formula(symbol)), h("dd", {}, rich(symbol, "meaning")))),
           ),
       ),
     ),
