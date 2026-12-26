@@ -20,10 +20,12 @@ class FakeModel:
         self.replies = list(replies)
         self.prompts: list[tuple[str, str]] = []
         self.schemas: list[dict] = []
+        self.images: list[list[bytes]] = []
 
     def stream_json(self, system: str, user: str, schema: dict, **options: object) -> Iterator[str]:
         self.prompts.append((system, user))
         self.schemas.append(schema)
+        self.images.append(list(options.get("images") or []))
         reply = self.replies.pop(0)
         if callable(reply):
             reply = reply(system, user)

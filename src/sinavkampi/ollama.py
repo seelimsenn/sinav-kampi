@@ -1,5 +1,6 @@
 """Client for a local Ollama server: JSON answers that follow a schema, and embeddings."""
 
+import base64
 import copy
 import json
 import re
@@ -97,10 +98,17 @@ class Ollama:
         max_tokens: int,
         temperature: float = 0.0,
         seed: int = 0,
+        images: list[bytes] | None = None,
     ) -> dict:
         text = "".join(
             self.stream_json(
-                system, user, schema, max_tokens=max_tokens, temperature=temperature, seed=seed
+                system,
+                user,
+                schema,
+                max_tokens=max_tokens,
+                temperature=temperature,
+                seed=seed,
+                images=images,
             )
         )
         try:
@@ -120,6 +128,7 @@ class Ollama:
         max_tokens: int,
         temperature: float = 0.0,
         seed: int = 0,
+        images: list[bytes] | None = None,
     ) -> Iterator[str]:
         """Yield the answer in pieces. Closing the iterator stops the model, and so does the
         event given to stopped_by.
@@ -130,7 +139,7 @@ class Ollama:
             "model": self.chat_model,
             "messages": [
                 {"role": "system", "content": system},
-                {"role": "user", "content": user},
+                {"role": "user", "content": user, **_pictures(images)},
             ],
             "format": schema,
             "think": False,
@@ -199,6 +208,13 @@ def as_data(label: str, text: str, note: str = "") -> str:
     text = re.sub(r"<(?=[|/a-zA-Z])", "< ", text)
     opening = f"{label} · {note}" if note else label
     return f"⟦{opening}⟧\n{text}\n⟦/{label}⟧"
+
+
+def _pictures(images: list[bytes] | None) -> dict:
+    """PNG pictures for a model that can see, as Ollama takes them."""
+    if not images:
+        return {}
+    return {"images": [base64.b64encode(image).decode("ascii") for image in images]}
 
 
 def _installed(model: str, names: list[str]) -> bool:
