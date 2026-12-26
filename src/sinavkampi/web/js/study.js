@@ -123,11 +123,13 @@ export class StudyView {
   }
 
   async fetchLesson(topic) {
-    if (this.lessons.get(topic)?.state === "ready") return;
+    const held = this.lessons.get(topic);
+    if (held?.state === "ready" && !held.checking) return;
     try {
       this.lessons.set(topic, await api.get(`/docs/${this.docId}/topics/${topic}`));
     } catch (error) {
-      this.lessons.set(topic, { state: "failed", error: error.code });
+      // A lesson that is already on the page stays there.
+      this.lessons.set(topic, held?.state === "ready" ? { ...held, checking: false } : { state: "failed", error: error.code });
       this.context.report(error);
     }
   }
@@ -135,17 +137,22 @@ export class StudyView {
   /** Asks again while the open lesson is being written, and keeps the progress fresh. */
   poll() {
     clearTimeout(this.timer);
-    const waiting = this.topic !== null && this.lessons.get(this.topic)?.state === "making";
+    const open = this.topic === null ? null : this.lessons.get(this.topic);
+    const waiting = open?.state === "making" || Boolean(open?.checking);
     const preparing = this.topic === null && this.doc.progress.busy;
     if (!waiting && !preparing) return;
     this.timer = setTimeout(async () => {
       try {
         if (waiting) {
           const topic = this.topic;
+          const before = this.lessons.get(topic);
           await this.fetchLesson(topic);
           if (!this.alive || this.topic !== topic) return;
-          if (this.lessons.get(topic).state === "making") this.drawDraft();
-          else {
+          const now = this.lessons.get(topic);
+          if (now.state === "making") this.drawDraft();
+          else if (before.state === "ready") {
+            if (!now.checking) this.render({ still: true });
+          } else {
             this.doc = await api.get(`/docs/${this.docId}`);
             this.render({ still: true });
             await this.move(null, topic);
@@ -291,7 +298,7 @@ export class StudyView {
     const state = this.lessons.get(this.topic) ?? { state: "making" };
     const next = this.doc.topics[this.topic + 1];
     const body = h("article", { class: "lesson" }, h("h1", {}, topic.title));
-    if (state.state === "ready") body.append(...this.lessonBody(state.lesson));
+    if (state.state === "ready") body.append(...this.lessonBody(state.lesson, state.checking));
     else if (state.state === "failed")
       body.append(
         h("p", {}, t("lessonFailed"), " ", state.error ? errorText(state.error) : ""),
@@ -318,7 +325,7 @@ export class StudyView {
     this.drawSide();
   }
 
-  lessonBody(lesson) {
+  lessonBody(lesson, checking) {
     const answer = h("div", { class: "answer", hidden: true });
     if (lesson.check) {
       if (lesson.check.steps) answer.append(steps(lesson.check.steps));
@@ -331,7 +338,9 @@ export class StudyView {
       formulaList(lesson.formulas),
       solutionBlock(lesson.solution),
       lesson.mistake && h("section", {}, h("h2", {}, t("mistake")), h("p", {}, lesson.mistake)),
-      lesson.check &&
+      checking && h("section", { class: "check" }, h("h2", {}, t("checkSelf")), h("p", { class: "tag" }, t("checking"))),
+      !checking &&
+        lesson.check &&
         h(
           "section",
           { class: "check" },

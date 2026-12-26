@@ -292,7 +292,7 @@ def _routes(
             draft = studio.draft(doc_id, topic)
             return {"state": state, "error": studio.failure(doc_id, topic), "draft": draft}
         lesson["sentences"] = with_sources(doc_id, lesson["sentences"])
-        return {"state": "ready", "lesson": lesson}
+        return {"state": "ready", "lesson": lesson, "checking": studio.checking(doc_id, topic)}
 
     @api.get("/docs/{doc_id}/topics/{topic}")
     def read_lesson(doc_id: str, topic: int) -> dict:

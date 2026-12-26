@@ -234,7 +234,9 @@ def lessons(args: argparse.Namespace, held: dict, sample: Path) -> None:
                 continue
             url = f"/api/docs/{doc_id}/topics/{number}"
             started = perf_counter()
-            found = wait(client, url, lambda reply: reply["state"] != "making")
+            found = wait(
+                client, url, lambda reply: reply["state"] != "making" and not reply.get("checking")
+            )
             done[number] = {
                 "topic": number,
                 "title": topics[number]["title"],

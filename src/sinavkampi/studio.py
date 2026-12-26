@@ -68,6 +68,7 @@ class Studio:
         self._jobs: dict[tuple, _Job] = {}
         self._failed: dict[tuple, str] = {}
         self._drafts: dict[tuple, list[str]] = {}  # lessons being written, sentence by sentence
+        self._checking: set[tuple] = set()  # lessons whose question is still being worked out
         self._order = 0
         self._waiting = 0  # foreground requests now running
         self._current: tuple[_Job, threading.Event] | None = None
@@ -160,6 +161,11 @@ class Studio:
         """What has been written so far of a lesson that is not ready yet."""
         with self._cond:
             return list(self._drafts.get((doc_id, topic), ()))
+
+    def checking(self, doc_id: str, topic: int) -> bool:
+        """Whether the question under a lesson is still being worked out."""
+        with self._cond:
+            return (doc_id, topic) in self._checking
 
     def retry_lesson(self, doc_id: str, topic: int) -> str:
         """Write it anew, for a failed lesson or one the student found poor."""
@@ -259,32 +265,35 @@ class Studio:
         if not 0 <= topic_id < len(topics) or self.store.get_lesson(doc_id, topic_id):
             return
         self.read_pages(doc_id, topics[topic_id].pages, llm)
+        key = (doc_id, topic_id)
         with self._cond:
-            draft = self._drafts[doc_id, topic_id] = []
+            draft = self._drafts[key] = []
         try:
             material = self.material(doc_id, [topics[topic_id]])
             made = lesson(material, llm, show=draft.append)
+            numbered = self._with_numbers(doc_id, topics, topic_id)
+            if numbered:
+                with self._cond:
+                    self._checking.add(key)
             self.store.save_lesson(doc_id, topic_id, made, llm.chat_model)
+            # The lesson can be read now. A checked calculation takes the place of the question
+            # about the idea when the topic has numbers to work with.
+            if numbered and (check := check_question(numbered, llm)):
+                self.store.save_lesson(doc_id, topic_id, {**made, "check": check}, llm.chat_model)
         finally:
             with self._cond:
-                self._drafts.pop((doc_id, topic_id), None)
-        # The lesson can be read now; a checked calculation takes the place of the question
-        # about the idea when the topic has numbers to work with.
-        if check := self._checked_question(doc_id, topics, topic_id, llm):
-            self.store.save_lesson(doc_id, topic_id, {**made, "check": check}, llm.chat_model)
+                self._drafts.pop(key, None)
+                self._checking.discard(key)
 
-    def _checked_question(
-        self, doc_id: str, topics: list[Topic], topic_id: int, llm: Ollama
-    ) -> dict | None:
+    def _with_numbers(self, doc_id: str, topics: list[Topic], topic_id: int):
+        """What the question writer reads about the topic, or None if it has nothing to compute."""
         found = materials(
             topics,
             self.library.pages(doc_id),
             self.store.get_readings(doc_id),
             self.language(doc_id),
         )[topic_id]
-        if len(numbers(found.note)) < 3:
-            return None
-        return check_question(found, llm)
+        return found if len(numbers(found.note)) >= 3 else None
 
     def read_pages(self, doc_id: str, numbers_wanted: list[int], llm: Ollama) -> None:
         """Read the formulas of pages from their pictures: the text of a PDF loses fractions."""

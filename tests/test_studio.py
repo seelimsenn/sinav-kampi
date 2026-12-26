@@ -119,10 +119,17 @@ def test_a_checked_calculation_replaces_the_question_of_a_topic_with_numbers(par
     studio, store, doc_id = parts
     checked = {"question": "Kaç eder?", "answer": "4", "tree": None, "steps": []}
     monkeypatch.setattr(module, "lesson", writer([]))
-    monkeypatch.setattr(module, "check_question", lambda material, llm: checked)
+    seen = []
+
+    def check(material, llm):
+        seen.append(studio.checking(doc_id, 1))
+        return checked
+
+    monkeypatch.setattr(module, "check_question", check)
     monkeypatch.setattr(module, "numbers", lambda text: {1, 2, 3} if "Geri" in text else set())
     studio.prepare(doc_id)
     wait_for(lambda: len(store.lesson_topics(doc_id)) == 3)
     wait_for(lambda: "check" in store.get_lesson(doc_id, 1))
     assert store.get_lesson(doc_id, 1)["check"] == checked
+    assert seen == [True] and not studio.checking(doc_id, 1)
     assert "check" not in store.get_lesson(doc_id, 0)
