@@ -119,6 +119,9 @@ Examples from another course:
 "Sunucudaki isteklerin ortalama bekleme süresi nedir?" -> example
 "Bu eşitlikte hangi terim sabittir?" -> reference
 "Isabet süresi 4, ıska cezası 200 çevrim ve ıska oranı %5 ise ortalama süre kaçtır?" -> nothing
+"Bir diskte 200 blok var ve 50'si dolu. Rastgele seçilen bir bloğun dolu olma olasılığı nedir?" \
+-> nothing
+"Yazma isteklerinin yoğun olmayan saatlerde başarısız olma olasılığı nedir?" -> example
 Return JSON on one line."""
 
 
