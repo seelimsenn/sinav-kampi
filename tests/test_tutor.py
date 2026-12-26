@@ -5,6 +5,7 @@ from fakes import CutOff, FakeModel, sample_pages
 
 from sinavkampi.ollama import ModelUnavailable
 from sinavkampi.outline import Segment, Topic
+from sinavkampi.textnorm import fold
 from sinavkampi.tutor import _WORKED_EXAMPLE, Material, formulas, lesson, reply
 from sinavkampi.types import Page
 
@@ -229,3 +230,29 @@ def test_a_lone_expression_is_not_listed_as_a_formula():
     lone = {"latex": "P(A \\mid B)", "meaning": "x", "symbols": []}
     whole = {"latex": "P(A \\mid B) = \\frac{a}{b}", "meaning": "y", "symbols": []}
     assert [f["meaning"] for f in formulas([lone, whole])] == ["y"]
+
+
+def test_more_detail_brings_new_sentences_only():
+    old = "Önbellek sık kullanılan veriyi işlemcinin yanında tutar."
+    new = "Masanın üstündeki defter de raftakinden hızlı açılır."
+    cut = {"text": "Bu yüzden veri arandığında önce", "quote": ""}
+    written = {
+        "found": True,
+        "everyday": [{"text": old, "quote": ""}, {"text": new, "quote": ""}],
+        "case": [cut, {"text": new, "quote": ""}],
+    }
+    model = FakeModel(written)
+    events = list(reply("daha ayrıntılı açıkla", material(), model, previous=("nedir", old)))
+    assert [e["text"] for e in events if e["type"] == "sentence"] == [new]
+
+
+def test_a_question_that_asks_twice_is_not_one_question():
+    from sinavkampi.quiz import _ALSO
+
+    for asked in (
+        "Sayıyı hesaplayınız. Ayrıca, beklenen değeri bulunuz.",
+        "Ortalamayı hesaplayın ve sonra varyansı bulunuz.",
+        "Bu sürecin beklenen sayısı ve varyansı nedir?",
+    ):
+        assert _ALSO.search(fold(asked)), asked
+    assert not _ALSO.search(fold("Ayrıca ikinci makine bozuktur. Olasılık kaçtır?"))

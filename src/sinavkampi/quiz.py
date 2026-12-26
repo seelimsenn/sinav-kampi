@@ -49,6 +49,14 @@ _SOURCE_REFERENCE = re.compile(
 # "ortalama ortalama" is a slip of the model; short doubled words ("tek tek") are Turkish.
 _DOUBLED = re.compile(r"\b(\w{7,}) \1\b")
 _PARTS = re.compile(r"(?:^|[\s(])[Bb]\)\s")
+# A second thing asked in the same question: "... Ayrıca ... bulunuz", two such requests, or "the
+# expected value and the variance". Read on folded text.
+_ASK = r"(?:hesaplayiniz|hesaplayin|bulunuz|belirleyiniz|compute|calculate|find)\b"
+_ALSO = re.compile(
+    rf"\b(?:ayrica|ek olarak|also)\b[^.?!]*(?:{_ASK}|nedir|kactir)|{_ASK}.*{_ASK}"
+    r"|beklenen[^.?!]{0,80}\bve varyans",
+    re.DOTALL,
+)
 _ALL_OR_NONE = re.compile(r"\b(hepsi|hicbiri|yukaridakilerin|all of the above|none of the above)\b")
 
 
@@ -595,7 +603,7 @@ def _check_wording(prompt: str, have: Sequence[Question]) -> None:
         raise _Rejected("refers_to_source")
     if _DOUBLED.search(fold(prompt)):
         raise _Rejected("bad_output")
-    if _PARTS.search(prompt) or prompt.count("?") > 1:
+    if _PARTS.search(prompt) or prompt.count("?") > 1 or _ALSO.search(fold(prompt)):
         raise _Rejected("two_questions")
     if any(_same_question(prompt, question.prompt) for question in have):
         raise _Rejected("duplicate")
