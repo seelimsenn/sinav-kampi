@@ -60,10 +60,7 @@ def take_all(browser) -> None:
     desk.goto(URL)
     desk.wait_for_timeout(1500)
     save(desk, "home")
-    desk.mouse.wheel(0, 2600)
-    desk.wait_for_timeout(1500)
-    save(desk, "story")
-    desk.mouse.wheel(0, -20000)
+    record_story(desk, "story")
     desk.get_by_role("button", name="Örnek notla dene").click()
     desk.wait_for_selector(".study.overview .topics a")
     address = desk.url
@@ -75,15 +72,18 @@ def take_all(browser) -> None:
     started = time.monotonic()
     desk.wait_for_selector(".draft p, .lesson .part", timeout=MODEL_TIMEOUT)
     print(f"first sentence after {time.monotonic() - started:.0f} s")
-    desk.wait_for_selector(".lesson .part", timeout=MODEL_TIMEOUT)
+    desk.wait_for_selector(".lesson > .plain", timeout=MODEL_TIMEOUT)
     print(f"lesson ready after {time.monotonic() - started:.0f} s")
     desk.wait_for_timeout(2000)
+    # The sentence pointed at lights the place of the page it comes from.
+    desk.locator(".lesson .part.note .said").first.hover()
+    desk.wait_for_timeout(600)
     save(desk, "lesson")
     topic_address = desk.url
 
     record_opening(browser, address, topic_address)
 
-    desk.locator("#question").fill(FOLLOW_UP)
+    desk.locator(".ask input").fill(FOLLOW_UP)
     desk.keyboard.press("Enter")
     desk.wait_for_selector(".talk .turn")
     desk.wait_for_selector(".ask .button:text-is('Sor')", timeout=MODEL_TIMEOUT)
@@ -117,6 +117,10 @@ def take_all(browser) -> None:
     phone.goto(URL)
     phone.wait_for_timeout(1500)
     save(phone, "phone-home")
+    record_story(phone, "phone-story")
+    desk.goto(URL)
+    desk.wait_for_timeout(1500)
+    save(desk, "resume")
     if problems:
         raise SystemExit(f"console errors: {problems}")
 
@@ -124,6 +128,16 @@ def take_all(browser) -> None:
 def save(page: Page, name: str) -> None:
     page.screenshot(path=IMAGES / f"{name}.png")
     print(f"docs/images/{name}.png")
+
+
+def record_story(page: Page, name: str) -> None:
+    """One picture of each scene of the opening, however long it is."""
+    for number, scene in enumerate(page.locator(".story .scene").all(), start=1):
+        scene.scroll_into_view_if_needed()
+        page.wait_for_timeout(1500)
+        scene.screenshot(path=IMAGES / f"{name}-{number}.png")
+        print(f"docs/images/{name}-{number}.png")
+    page.evaluate("scrollTo(0, 0)")
 
 
 def record_opening(browser, overview: str, topic_address: str) -> None:
