@@ -41,16 +41,16 @@ const turn = (asked) =>
 
 /** A graded question as the exam shows it: the right option, and the one picked if wrong. */
 const question = (q) => [
-  h("p", { class: "prompt" }, q.prompt),
+  h("div", { class: "prompt" }, q.prompt_parts.map((parts) => h("p", {}, drawParts(parts)))),
   q.options.length > 0 &&
     h(
       "div",
       { class: "options" },
-      q.options.map((option) =>
+      q.options.map((option, i) =>
         h(
           "div",
           { class: `option ${option === q.answer ? "right" : option === q.picked ? "bad" : ""}` },
-          h("span", {}, option),
+          h("span", {}, drawParts(q.options_parts[i])),
         ),
       ),
     ),

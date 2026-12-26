@@ -201,11 +201,21 @@ def _routes(
                 typeset(step, "say")
         return lesson
 
+    def shown_question(row: dict) -> dict:
+        """The formulas of a question typeset for the page; the texts stay as they are, because
+        an answer is compared with them."""
+        row["prompt_parts"] = [inline(part) or [part] for part in row["prompt"].split("\n\n")]
+        row["options_parts"] = [inline(option) or [option] for option in row["options"]]
+        for step in [*row.get("steps", []), *row.get("shown", [])]:
+            typeset(step, "say")
+        return typeset(row, "explanation")
+
     def exam_view(exam_id: int) -> dict:
         view = exams.view(exam_id)
         for question in view["questions"]:
             if "evidence" in question:
                 question["evidence"] = with_rects(view["doc_id"], question["evidence"])
+            shown_question(question)
         return view
 
     def summary(document: Document) -> dict:
@@ -523,7 +533,7 @@ def _routes(
             row["evidence"] = with_rects(doc_id, row["evidence"])
             row |= {"exam": entry["exam"], "position": entry["position"], "given": entry["given"]}
             row["topic_id"] = topics.get(row["topic"])
-            found.append(row)
+            found.append(shown_question(row))
         return found
 
     @api.get("/exams/{exam_id}")
