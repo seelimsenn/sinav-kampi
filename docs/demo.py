@@ -1,9 +1,12 @@
 """Writes what the opening page shows: real output of the app on its sample note.
 
 Needs a running Ollama. Nothing here is typed in by hand:
-    uv run python docs/demo.py
+    uv run python docs/demo.py [--keep FOLDER]
+
+`--keep` leaves the document and its lesson in FOLDER, to be looked at in the app.
 """
 
+import argparse
 import json
 import tempfile
 from dataclasses import asdict, replace
@@ -27,8 +30,12 @@ PAGE_WIDTH = 1000
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--keep", type=Path, help="data folder to leave behind")
+    args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory() as folder:
+    with tempfile.TemporaryDirectory() as temporary:
+        folder = args.keep or temporary
         settings = replace(load_settings(), data_dir=Path(folder))
         llm = Ollama(settings.ollama_url, settings.chat_model, settings.embed_model)
         store = Store(settings.data_dir / "sinav-kampi.db")
