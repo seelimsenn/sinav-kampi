@@ -251,6 +251,7 @@ def test_reading_progress_counts_opened_topics_but_not_a_look(client, doc_id, mo
     client.get(url)
     reading = client.get("/api/docs").json()[0]["reading"]
     assert (reading["read"], reading["started"], reading["topic"]) == (1, True, 1)
+    assert (reading["page"], reading["last"]) == (2, True)
 
 
 def test_a_lesson_that_fails_says_why_and_can_be_tried_again(client, doc_id, monkeypatch):

@@ -231,6 +231,8 @@ def _routes(
             "started": place is not None,
             "topic": at,
             "title": topics[at].title,
+            "page": topics[at].pages[0],
+            "last": store.get_setting("last_read") == doc_id,
         }
 
     def add(source: bytes, file_name: str, title: str | None = None) -> dict:
@@ -359,6 +361,7 @@ def _routes(
         if view["state"] == "ready" and not peek:
             opened = set(store.get_setting(f"read:{doc_id}", [])) | {topic}
             store.set_setting(f"read:{doc_id}", sorted(opened))
+            store.set_setting("last_read", doc_id)
         return view
 
     @api.post("/docs/{doc_id}/topics/{topic}/again")

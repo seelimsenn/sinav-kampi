@@ -65,6 +65,7 @@ export class HomeView {
         // The note just added is opened as soon as it can be read.
         if (done && this.opening === done.id) return this.context.go(`/d/${done.id}`);
         this.drawText();
+        if (done) this.drawObject();
       } catch (error) {
         this.context.report(error);
       }
@@ -83,26 +84,51 @@ export class HomeView {
     this.below.replaceChildren(node);
   }
 
+  /** The note to go on with: the one read last, else the newest that can be read. */
+  current() {
+    const ready = this.docs.filter((d) => d.status === "ready");
+    return ready.find((d) => d.reading?.last) ?? ready[0];
+  }
+
   drawText() {
+    const doc = this.current();
     const add = h(
       "button",
-      { class: "button", type: "button", on: { click: () => this.input.click() } },
+      { class: this.docs.length ? "plain" : "button", type: "button", on: { click: () => this.input.click() } },
       this.docs.length ? t("addAnother") : t("choosePdf"),
     );
     const sample = h("button", { class: "plain", type: "button", on: { click: () => this.sample() } }, t("openSample"));
+    const others = this.docs.filter((d) => d !== doc);
+    const resume = doc?.reading && [
+      h("p", { class: "quiet" }, doc.title),
+      h("h1", {}, doc.reading.title),
+      h(
+        "a",
+        { class: "button", href: `#/d/${doc.id}/t/${doc.reading.topic}` },
+        t(doc.reading.started ? "resumeButton" : "startButton"),
+      ),
+      h("a", { class: "plain whole", href: `#/d/${doc.id}` }, t("openNote")),
+    ];
     const parts = this.docs.length
-      ? [h("h1", {}, t("goOn")), h("ul", { class: "shelf" }, this.docs.map((doc) => this.row(doc)))]
+      ? [
+          resume || h("h1", {}, t("goOn")),
+          (resume ? others : this.docs).length > 0 && [
+            resume && h("h2", { class: "shelf-title" }, t("otherNotes")),
+            h("ul", { class: "shelf" }, (resume ? others : this.docs).map((d) => this.row(d))),
+          ],
+        ]
       : [h("h1", {}, t("pitch")), h("p", { class: "quiet" }, t("pitchMore"))];
     redraw(this.left, ...parts, h("p", { class: "actions" }, add, sample), h("p", { class: "quiet small" }, t("dropHint")));
   }
 
   drawObject() {
-    const doc = this.docs.find((d) => d.status === "ready");
+    const doc = this.current();
     let picture = null;
     let numbers = [];
     const figure = (value, label) => h("div", { class: "figure" }, h("b", {}, value), h("span", {}, label));
     if (doc) {
-      picture = sheet({ src: pageImage(doc.id, 1), ratio: this.demo?.ratio ?? 0.707, label: doc.title });
+      const page = doc.reading?.page ?? 1;
+      picture = sheet({ src: pageImage(doc.id, page), ratio: this.demo?.ratio ?? 0.707, label: doc.title });
       // The real shape of the page is known only once it has loaded.
       const image = picture.querySelector("img");
       image.addEventListener("load", () => {
@@ -110,9 +136,10 @@ export class HomeView {
         picture.style.aspectRatio = ratio;
         picture.style.setProperty("--ratio", ratio);
       });
-      numbers = [figure(doc.page_count, t("scene.pageCount"))];
+      if (doc.reading) numbers.push(figure(`${doc.reading.read}/${doc.reading.topics}`, t("readCount")));
       if (doc.last_exam) numbers.push(figure(`${doc.last_exam.correct}/${doc.last_exam.total}`, t("score")));
-      picture = h("a", { href: `#/d/${doc.id}`, class: "open-page", "aria-label": doc.title }, picture);
+      const href = doc.reading ? `#/d/${doc.id}/t/${doc.reading.topic}` : `#/d/${doc.id}`;
+      picture = h("a", { href, class: "open-page", "aria-label": doc.reading?.title ?? doc.title }, picture);
     } else if (this.demo) {
       picture = sheet({ src: this.demo.page.src, ratio: this.demo.ratio, label: this.demo.title });
       numbers = [

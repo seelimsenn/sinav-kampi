@@ -245,7 +245,7 @@ export class StudyView {
         "div",
         { class: "intro" },
         h("h1", {}, place === null ? t("begin", topic.title) : t("resume", topic.title)),
-        h("a", { class: "button", href: `#/d/${this.docId}/t/${topic.id}` }, t("readIt")),
+        h("a", { class: "button", href: `#/d/${this.docId}/t/${topic.id}` }, t(place === null ? "startButton" : "resumeButton")),
         this.numbers,
         scanned.length > 0 && h("p", { class: "quiet" }, t("scannedNotice", listPages(scanned), scanned.length)),
       ),
@@ -254,11 +254,11 @@ export class StudyView {
 
   drawNumbers() {
     if (!this.numbers) return;
-    const { progress, topics } = this.doc;
+    const { progress, topics, reading } = this.doc;
     const figure = (value, label) => h("div", { class: "figure" }, h("b", {}, value), h("span", {}, label));
     redraw(
       this.numbers,
-      figure(topics.length, t("topicsInNote")),
+      figure(`${reading?.read ?? 0}/${topics.length}`, t("readCount")),
       figure(progress.lessons, t("lessonsReady")),
       figure(progress.pool, t("questionsReady")),
     );

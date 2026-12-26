@@ -1,159 +1,149 @@
-// Five scenes of what the app does, shown with its real output on the sample note.
+// What the app does, scene by scene, shown with its real output on the sample note.
 import { h } from "./dom.js";
 import { t } from "./i18n.js";
-import { math } from "./math.js";
-import { fly, isCalm, play } from "./motion.js";
-import { steps } from "./parts.js";
+import { fly, play } from "./motion.js";
+import { drawParts, formulaList, prose, rich, solutionBlock, steps } from "./parts.js";
 import { sheet } from "./sheet.js";
 
 const figure = (value, label) => h("div", { class: "figure" }, h("b", {}, value), h("span", {}, label));
 
-function page(demo, which) {
-  const { src, rects = [] } = demo[which];
-  const node = sheet({ src, ratio: demo.ratio, label: demo.title, marks: rects.length ? [{ key: 0, rects }] : [] });
+/** A page of the sample with the places the sentences come from already lit. */
+function page(demo, number, sentences = []) {
+  const rects = sentences.flatMap((s) => (s.page === number ? (s.rects ?? []) : []));
+  const node = sheet({
+    src: demo.sheets[number],
+    ratio: demo.ratio,
+    label: demo.title,
+    marks: rects.length ? [{ key: 0, rects }] : [],
+  });
   for (const line of node.querySelectorAll(".hl")) line.classList.add("on");
   return node;
 }
 
+/** A strip of light goes from the line of the page to the paragraph it became. */
+function lineToParagraph(node) {
+  const from = node.querySelector(".sheet .hl");
+  const to = node.querySelector(".part.note p");
+  if (!from || !to || to.getBoundingClientRect().top > innerHeight) return;
+  play(to, [{ opacity: 0.2 }, { opacity: 0.2, offset: 0.6 }, { opacity: 1 }], { duration: 900 });
+  fly(from.getBoundingClientRect(), to.getBoundingClientRect());
+}
+
+const turn = (asked) =>
+  h(
+    "div",
+    { class: "turn" },
+    h("p", { class: "question" }, asked.question),
+    prose(asked.reply.sentences),
+    formulaList(asked.reply.formulas),
+    solutionBlock(asked.reply.solution),
+  );
+
+/** A graded question as the exam shows it: the right option, and the one picked if wrong. */
+const question = (q) => [
+  h("p", { class: "prompt" }, q.prompt),
+  q.options.length > 0 &&
+    h(
+      "div",
+      { class: "options" },
+      q.options.map((option) =>
+        h(
+          "div",
+          { class: `option ${option === q.answer ? "right" : option === q.picked ? "bad" : ""}` },
+          h("span", {}, option),
+        ),
+      ),
+    ),
+];
+
 /** Each scene: the sentence, the big object in the middle and, at the side, a number if any. */
 function scenes(demo) {
+  const [section] = demo.lesson.sections;
+  const told = [...section.why, ...section.what];
+  const noted = told.find((s) => s.page);
+  const solution = demo.lesson.sections.map((s) => s.solution).find(Boolean);
   return [
     {
       text: t("scene.topics"),
       object: () => [
-        page(demo, "page"),
+        page(demo, demo.lesson.pages[0]),
         h("ol", { class: "scene-topics" }, demo.topics.map((title) => h("li", {}, title))),
       ],
       number: () => figure(demo.topics.length, t("scene.topicCount")),
     },
     {
-      text: t("scene.mark"),
+      text: t("scene.lesson"),
       object: () => [
-        page(demo, "sentence"),
-        h(
-          "div",
-          { class: "scene-lines" },
-          h("div", { class: "part note" }, h("span", { class: "tag from" }, t("fromPage", demo.sentence.number)), h("p", {}, h("mark", {}, demo.sentence.text))),
-          h("div", { class: "part added" }, h("span", { class: "tag" }, t("added")), h("p", {}, demo.added.text)),
-        ),
+        noted && page(demo, noted.page, told),
+        h("div", { class: "scene-text" }, h("h3", {}, rich(section, "title")), prose(section.why), prose(section.what), prose(section.how)),
       ],
-      enter: (node) => {
-        const from = node.querySelector(".sheet .hl");
-        const to = node.querySelector(".part.note p");
-        if (!from || !to) return;
-        play(to, [{ opacity: 0.2 }, { opacity: 0.2, offset: 0.6 }, { opacity: 1 }], { duration: 900 });
-        fly(from.getBoundingClientRect(), to.getBoundingClientRect());
-      },
+      enter: lineToParagraph,
     },
-    {
+    section.formulas.length > 0 && {
       text: t("scene.formula"),
-      object: () => [
-        h(
-          "div",
-          { class: "scene-formula" },
-          math(demo.formula.tree),
-          h(
-            "dl",
-            {},
-            demo.formula.symbols.map((symbol) => h("div", {}, h("dt", {}, math(symbol.tree)), h("dd", {}, symbol.meaning))),
-          ),
-        ),
-      ],
+      object: () => [h("div", { class: "scene-text" }, formulaList(section.formulas, { titled: false }))],
     },
-    {
+    solution && {
       text: t("scene.steps"),
-      object: () => [h("div", { class: "scene-steps" }, h("p", { class: "problem" }, demo.problem), steps(demo.steps))],
-      number: () => figure(demo.steps.length, t("scene.stepCount")),
+      object: () => [h("div", { class: "scene-text" }, solutionBlock(solution))],
+      number: () => figure(solution.steps.length, t("scene.stepCount")),
     },
-    {
-      text: t("scene.exam"),
+    demo.ask && {
+      text: t("scene.ask"),
+      object: () => [h("div", { class: "scene-text" }, turn(demo.ask))],
+    },
+    demo.more && {
+      text: t("scene.more"),
+      object: () => [h("div", { class: "scene-text" }, turn(demo.more))],
+    },
+    demo.hard && {
+      text: t("scene.hard"),
+      object: () => [h("div", { class: "scene-text" }, question(demo.hard), steps(demo.hard.steps))],
+    },
+    demo.missed && {
+      text: t("scene.missed"),
       object: () => [
         h(
           "div",
-          { class: "scene-question" },
-          h("p", { class: "prompt" }, demo.question.prompt),
-          h(
-            "div",
-            { class: "options" },
-            demo.question.options.map((option) =>
-              h(
-                "div",
-                {
-                  class: `option ${option === demo.question.answer ? "right" : option === demo.question.picked ? "bad" : ""}`,
-                },
-                h("span", {}, option),
-              ),
-            ),
-          ),
-          h("p", { class: "why" }, demo.question.why),
+          { class: "scene-text" },
+          question(demo.missed),
+          h("p", { class: "why" }, drawParts([demo.missed.why])),
         ),
       ],
     },
-  ];
+  ].filter(Boolean);
 }
 
 export function story(demo, choose) {
-  const list = scenes(demo);
-  const note = h("p", { class: "quiet small" }, t("scene.fromSample"));
-  const end = h(
-    "div",
-    { class: "story-end" },
-    h("button", { class: "button", type: "button", on: { click: choose } }, t("choosePdf")),
-    note,
-  );
   const panel = (scene) =>
     h(
-      "div",
+      "section",
       { class: "scene" },
       h("h2", {}, scene.text),
       h("div", { class: "scene-object" }, scene.object()),
       h("div", { class: "scene-number" }, scene.number?.()),
     );
-
-  if (isCalm()) {
-    return { node: h("div", { class: "story still" }, list.map(panel), end), stop: () => {} };
-  }
-
-  const stage = h("div", { class: "stage-pin" });
-  const ticks = h(
-    "div",
-    { class: "ticks", "aria-hidden": "true" },
-    list.map(() => h("span", {})),
-  );
-  const track = h("div", { class: "story" }, stage);
-  track.style.setProperty("--scenes", list.length);
-  let shown = -1;
-  const show = (i) => {
-    if (i === shown) return;
-    shown = i;
-    const scene = panel(list[i]);
-    stage.replaceChildren(scene, ticks);
-    [...ticks.children].forEach((tick, k) => tick.classList.toggle("on", k === i));
-    play(scene, [{ opacity: 0 }, { opacity: 1 }], { duration: 450 });
-    requestAnimationFrame(() => list[i].enter?.(scene));
-  };
-  let queued = false;
-  const onScroll = () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      const box = track.getBoundingClientRect();
-      const span = box.height - stage.offsetHeight;
-      // Nothing is played before the reader has reached the scenes.
-      if (box.top > innerHeight * 0.6) return;
-      const done = Math.min(Math.max((stage.getBoundingClientRect().top - box.top) / span, 0), 0.999);
-      show(Math.floor(done * list.length));
-    });
-  };
-  addEventListener("scroll", onScroll, { passive: true });
-  addEventListener("resize", onScroll);
-  onScroll();
-  return {
-    node: h("div", {}, track, end),
-    stop: () => {
-      removeEventListener("scroll", onScroll);
-      removeEventListener("resize", onScroll);
+  const list = scenes(demo);
+  const panels = list.map(panel);
+  // Each scene moves once, when the reader first reaches it.
+  const seen = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries.filter((e) => e.isIntersecting)) {
+        seen.unobserve(entry.target);
+        const scene = list[panels.indexOf(entry.target)];
+        play(entry.target, [{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], {
+          duration: 500,
+        }).then(() => scene.enter?.(entry.target));
+      }
     },
-  };
+    { rootMargin: "0px 0px -35% 0px" },
+  );
+  for (const node of panels) seen.observe(node);
+  const end = h(
+    "div",
+    { class: "story-end" },
+    h("button", { class: "button", type: "button", on: { click: choose } }, t("choosePdf")),
+    h("p", { class: "quiet small" }, t("scene.fromSample")),
+  );
+  return { node: h("div", { class: "story" }, panels, end), stop: () => seen.disconnect() };
 }
