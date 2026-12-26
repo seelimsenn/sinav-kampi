@@ -60,53 +60,6 @@ def search_figure(summary: dict) -> str:
     return _svg(height, "Search modes compared", body)
 
 
-def answers_figure(answered: dict, refused: dict) -> str:
-    """One bar per outcome, for questions the note answers and for questions it does not."""
-    total = answered["questions"]
-    right = answered["answered_citing_expected_page"].count
-    blocks = [
-        (
-            f"{_questions(total)} the note answers",
-            [
-                ("Answered, citing an expected page", Rate(right, total), GREEN),
-                (
-                    "Answered, citing only other pages",
-                    Rate(answered["answered"].count - right, total),
-                    YELLOW,
-                ),
-                ("Nothing shown: no claim passed the checks", answered["unverified"], YELLOW),
-                ("Refused, though the note has the answer", answered["not_in_document"], RED),
-                *_errors(answered),
-            ],
-        ),
-        (
-            f"{_questions(refused['questions'])} it does not answer",
-            [
-                ("Refused", refused["not_in_document"], GREEN),
-                ("Nothing shown: no claim passed the checks", refused["unverified"], YELLOW),
-                ("Answered anyway", refused["answered"], RED),
-                *_errors(refused),
-            ],
-        ),
-    ]
-    names, bars = MARGIN, MARGIN + 300
-    row_height = 26
-    body = [
-        _text(MARGIN, 38, "What the app does with a question", size=18, weight=600),
-        *_legend(MARGIN, 64, [("Wanted", GREEN), ("In between", YELLOW), ("Wrong", RED)]),
-    ]
-    y = 108
-    for title, rows in blocks:
-        body.append(_text(names, y, title, weight=600))
-        y += 12
-        for name, value, colour in rows:
-            body.append(_text(names, y + 15, name))
-            body += _bar(bars, y + 4, WIDTH - bars - MARGIN - 48, value, colour)
-            y += row_height
-        y += 30
-    return _svg(y - 14, "Answers and refusals", body)
-
-
 def _errors(summary: dict) -> list:
     failed = summary["error"]
     return [("The model’s reply was broken", failed, RED)] if failed.count else []

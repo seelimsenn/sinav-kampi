@@ -3,10 +3,9 @@
 import asyncio
 import json
 import re
-import sqlite3
 import threading
 import time
-from dataclasses import replace
+from dataclasses import asdict, replace
 
 import httpx
 import numpy as np
@@ -14,7 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pdf_fixtures import image_pdf, plain_pdf, typst_pdf
 
-from sinavkampi import examroom, server
+from sinavkampi import examroom, server, studio
 from sinavkampi.config import Settings
 from sinavkampi.ollama import ModelUnavailable, Ollama
 from sinavkampi.store import Store
@@ -56,6 +55,14 @@ class FakeOllama:
     def stopped_by(self, event):
         return self
 
+    # What a lesson, a reply or a grade asks for; each test sets the ones it needs.
+    def chat_json(self, system, user, schema, **kwargs):
+        raise ModelUnavailable("bad_output")
+
+    def stream_json(self, system, user, schema, **kwargs):
+        raise ModelUnavailable("bad_output")
+        yield
+
 
 @pytest.fixture
 def llm():
@@ -67,8 +74,9 @@ def settings(tmp_path):
     return Settings(tmp_path / "data", "small", "embed", "http://127.0.0.1:1", 0)
 
 
-def start(settings, llm):
-    return TestClient(server.create_app(settings, llm), base_url="http://127.0.0.1")
+def start(settings, llm, prepare=False):
+    app = server.create_app(settings, llm, prepare=prepare)
+    return TestClient(app, base_url="http://127.0.0.1")
 
 
 @pytest.fixture
@@ -117,7 +125,10 @@ def test_a_document_reports_its_pages_and_headings(client, doc_id):
     doc = client.get(f"/api/docs/{doc_id}").json()
     assert [sheet["number"] for sheet in doc["sheets"]] == [1, 2]
     assert doc["sheets"][0]["ratio"] == pytest.approx(300 / 400, abs=0.01)
-    assert doc["outline"] == [{"title": "Önbellek", "page": 1}, {"title": "Yazma", "page": 2}]
+    assert [(t["title"], t["pages"], t["written"]) for t in doc["topics"]] == [
+        ("Önbellek", [1], False),
+        ("Yazma", [2], False),
+    ]
     assert "isabet" in client.get(f"/api/docs/{doc_id}/pages/1/text").json()["text"]
 
 
@@ -130,9 +141,8 @@ def test_a_page_is_served_as_an_image(client, doc_id):
 def test_a_scanned_page_is_reported(client, tmp_path):
     doc = client.get(f"/api/docs/{add(client, image_pdf(tmp_path))}").json()
     assert [sheet["status"] for sheet in doc["sheets"]] == ["scanned"]
-    assert client.post(
-        f"/api/docs/{doc['id']}/exams", json={"count": 5, "kinds": ["choice"]}
-    ).json() == {"detail": "no_text"}
+    refused = client.post(f"/api/docs/{doc['id']}/exams", json={"count": 5})
+    assert refused.json() == {"detail": "no_text"}
 
 
 def test_a_file_that_is_not_a_pdf_is_refused(client):
@@ -176,45 +186,125 @@ def test_deleting_a_document_removes_its_file(client, doc_id, tmp_path):
     assert client.get(f"/api/docs/{doc_id}").status_code == 404
 
 
-# answers
+# lessons
 
 
-def test_claims_arrive_with_boxes_and_are_remembered(client, doc_id, monkeypatch):
+def lesson_stub(material, llm, seed=0):
     quote = "Veri oradaysa buna isabet denir."
+    source = evidence_for(material.pages, quote)
+    return {
+        "topic": 0,
+        "title": material.topics[0].title,
+        "pages": material.topics[0].pages,
+        "sentences": [
+            {
+                "text": "Buna isabet denir.",
+                "page": 1,
+                "quote": quote,
+                "start": source.start,
+                "end": source.end,
+            },
+            {"text": "Ek açıklama.", "page": None},
+        ],
+        "formulas": [],
+        "solution": None,
+        "mistake": "",
+        "check": None,
+    }
 
-    def answer(question, hits, pages, llm):
+
+def test_a_lesson_is_written_when_it_is_opened_and_kept(client, doc_id, monkeypatch):
+    calls = []
+    monkeypatch.setattr(studio, "lesson", lambda *a: calls.append(1) or lesson_stub(*a))
+    url = f"/api/docs/{doc_id}/topics/0"
+    found = wait_for(lambda: client.get(url).json(), lambda r: r["state"] == "ready")
+    noted, added = found["lesson"]["sentences"]
+    assert noted["rects"] and noted["page"] == 1
+    assert added == {"text": "Ek açıklama.", "page": None}
+    assert client.get(url).json() == found and calls == [1]
+    doc = client.get(f"/api/docs/{doc_id}").json()
+    assert (doc["place"], doc["topics"][0]["written"]) == (0, True)
+    assert client.get(f"/api/docs/{doc_id}/topics/9").status_code == 404
+
+
+def test_a_lesson_that_fails_says_why_and_can_be_tried_again(client, doc_id, monkeypatch):
+    def broken(material, llm, seed=0):
+        raise ModelUnavailable("out_of_memory")
+
+    monkeypatch.setattr(studio, "lesson", broken)
+    url = f"/api/docs/{doc_id}/topics/0"
+    found = wait_for(lambda: client.get(url).json(), lambda r: r["state"] == "failed")
+    assert found == {"state": "failed", "error": "out_of_memory"}
+    monkeypatch.setattr(studio, "lesson", lesson_stub)
+    client.post(f"{url}/again")
+    wait_for(lambda: client.get(url).json(), lambda r: r["state"] == "ready")
+
+
+def test_opening_a_document_prepares_its_lessons(settings, llm, tmp_path, monkeypatch):
+    monkeypatch.setattr(studio, "lesson", lesson_stub)
+    monkeypatch.setattr(studio, "make", lambda *a, **k: iter(()))
+    client = start(settings, llm, prepare=True)
+    doc_id = add(client, typst_pdf(tmp_path, BODY))
+    doc = wait_for(
+        lambda: client.get(f"/api/docs/{doc_id}").json(),
+        lambda d: all(topic["written"] for topic in d["topics"]),
+    )
+    assert doc["progress"]["lessons"] == 2
+
+
+# conversation
+
+
+def reply_stub(seen):
+    def reply(question, material, llm, previous=None, named=False):
+        seen.append((question, [t.title for t in material.topics], previous, named))
+        quote = "Veri oradaysa buna isabet denir."
+        source = evidence_for(material.pages, quote)
+        yield {"type": "sentence", "i": 0, "text": "Buna isabet denir."}
         yield {
-            "type": "claim",
+            "type": "source",
+            "i": 0,
+            "page": 1,
+            "quote": quote,
+            "start": source.start,
+            "end": source.end,
             "text": "Buna isabet denir.",
-            "evidence": evidence_for(pages, quote),
         }
-        yield {"type": "dropped", "text": "x", "quote": "y", "reason": "quote_not_found"}
         yield {"type": "done", "status": "answered"}
 
-    monkeypatch.setattr(server, "answer", answer)
-    passages, claim, dropped, done = ask(client, doc_id, "İsabet nedir?")
-    assert 1 in passages["pages"]
-    assert claim["evidence"]["quote"] == quote
-    assert all(0 <= rect["x"] <= 1 and rect["w"] > 0 for rect in claim["evidence"]["rects"])
-    assert (dropped["type"], done["status"]) == ("dropped", "answered")
+    return reply
 
-    [saved] = client.get(f"/api/docs/{doc_id}/answers").json()
-    assert saved["claims"][0]["evidence"] == claim["evidence"]
-    assert (saved["n"], saved["pages"]) == (done["n"], passages["pages"])
-    monkeypatch.setattr(server, "highlight_rects", lambda *_: pytest.fail("the PDF was read"))
-    assert client.get(f"/api/docs/{doc_id}/answers").json() == [saved]
-    client.delete(f"/api/answers/{saved['id']}")
-    assert client.get(f"/api/docs/{doc_id}/answers").json() == []
+
+def test_a_reply_shows_its_page_and_is_remembered(client, doc_id, monkeypatch):
+    seen = []
+    monkeypatch.setattr(server, "tutor_reply", reply_stub(seen))
+    topic, sentence, source, done = ask(client, doc_id, "Önbellek isabet nedir?")
+    assert (topic["type"], topic["title"], topic["pages"]) == ("topic", "Önbellek", [1])
+    assert (sentence["type"], source["type"], source["i"]) == ("sentence", "source", 0)
+    assert all(0 <= rect["x"] <= 1 and rect["w"] > 0 for rect in source["rects"])
+    assert (done["status"], done["topic"]) == ("answered", 0)
+
+    [saved] = client.get(f"/api/docs/{doc_id}/turns").json()
+    assert saved["reply"]["sentences"][0]["rects"] == source["rects"]
+    assert (saved["question"], saved["id"]) == ("Önbellek isabet nedir?", done["id"])
+
+    ask(client, doc_id, "daha ayrıntılı açıkla")
+    _, titles, previous, _ = seen[-1]
+    assert titles == ["Önbellek"]
+    assert previous == ("Önbellek isabet nedir?", "Buna isabet denir.")
+
+    client.delete(f"/api/turns/{saved['id']}")
+    assert len(client.get(f"/api/docs/{doc_id}/turns").json()) == 1
 
 
 def test_a_model_failure_is_an_event_and_nothing_is_saved(client, doc_id, monkeypatch):
-    def answer(question, hits, pages, llm):
+    def reply(*args, **kwargs):
         raise ModelUnavailable("not_running")
         yield
 
-    monkeypatch.setattr(server, "answer", answer)
+    monkeypatch.setattr(server, "tutor_reply", reply)
     assert ask(client, doc_id, "İsabet nedir?")[-1] == {"type": "error", "code": "not_running"}
-    assert client.get(f"/api/docs/{doc_id}/answers").json() == []
+    assert client.get(f"/api/docs/{doc_id}/turns").json() == []
 
 
 def test_without_the_embedding_model_keyword_search_still_works(client, llm, tmp_path, monkeypatch):
@@ -222,14 +312,9 @@ def test_without_the_embedding_model_keyword_search_still_works(client, llm, tmp
     doc_id = add(client, typst_pdf(tmp_path, BODY))
     assert client.get(f"/api/docs/{doc_id}").json()["embedded"] is False
     seen = []
-    monkeypatch.setattr(
-        server,
-        "answer",
-        lambda q, hits, p, m: seen.extend(hits) or iter([{"type": "done", "status": "unverified"}]),
-    )
-    passages, _ = ask(client, doc_id, "geri yazma")
-    assert [hit.chunk.page for hit in seen] == [2]
-    assert passages["keyword_only"] is True
+    monkeypatch.setattr(server, "tutor_reply", reply_stub(seen))
+    ask(client, doc_id, "geri yazma")
+    assert seen[0][1] == ["Yazma"]
 
 
 def test_opening_a_document_embeds_it_for_a_new_model(client, llm, settings, doc_id):
@@ -239,23 +324,17 @@ def test_opening_a_document_embeds_it_for_a_new_model(client, llm, settings, doc
     wait_for(lambda: again.get("/api/docs").json()[0], lambda doc: doc["embedded"])
 
 
-def test_the_reply_says_whether_only_keyword_search_ran(client, llm, doc_id, monkeypatch):
-    done = {"type": "done", "status": "unverified"}
-    monkeypatch.setattr(server, "answer", lambda *_: iter([done]))
-    assert ask(client, doc_id, "geri yazma")[0]["keyword_only"] is False
-    llm.embed_works = False
-    first = ask(client, doc_id, "geri yazma")[0]
-    assert (first["type"], first["keyword_only"]) == ("passages", True)
-
-
-def test_old_answers_get_their_boxes_once(client, doc_id, settings, monkeypatch):
+def test_answers_from_before_become_turns(client, llm, settings, doc_id):
     store = Store(settings.data_dir / "sinav-kampi.db")
     evidence = evidence_for(store.get_pages(doc_id), "Veri oradaysa buna isabet denir.")
-    store.add_answer(doc_id, "?", "answered", [{"text": "x", "evidence": evidence}], [], [1])
-    [first] = client.get(f"/api/docs/{doc_id}/answers").json()
-    assert first["claims"][0]["evidence"]["rects"]
-    monkeypatch.setattr(server, "highlight_rects", lambda *_: pytest.fail("the PDF was read"))
-    assert client.get(f"/api/docs/{doc_id}/answers").json() == [first]
+    claims = [{"text": "x", "evidence": asdict(evidence)}]
+    store.add_answer(doc_id, "Eski soru", "answered", claims, [], [1])
+    store.set_setting("old_answers_moved", False)
+    again = start(settings, llm)
+    [turn] = again.get(f"/api/docs/{doc_id}/turns").json()
+    assert turn["question"] == "Eski soru"
+    assert turn["reply"]["sentences"][0]["rects"]
+    assert len(start(settings, llm).get(f"/api/docs/{doc_id}/turns").json()) == 1
 
 
 def test_leaving_stops_the_model_and_saves_nothing(settings, tmp_path):
@@ -309,7 +388,7 @@ def test_leaving_stops_the_model_and_saves_nothing(settings, tmp_path):
 
     asyncio.run(ask_and_leave())
     assert not finished.wait(3)  # left alone, the reply is complete after about 2 s
-    assert client.get(f"/api/docs/{doc_id}/answers").json() == []
+    assert client.get(f"/api/docs/{doc_id}/turns").json() == []
 
 
 # exams
@@ -318,81 +397,122 @@ def test_leaving_stops_the_model_and_saves_nothing(settings, tmp_path):
 def make_question(pages, kind="choice"):
     return Question(
         kind,
-        "Aranan veri önbellekteyse buna ne denir?",
+        f"Aranan veri önbellekteyse buna ne denir? ({kind})",
         ("ıska", "isabet", "blok", "küme") if kind == "choice" else (),
         "isabet",
         evidence_for(pages, "Veri oradaysa buna isabet denir."),
+        level="medium",
+        sort="choice",
+        topic="Önbellek",
     )
+
+
+def maker(*kinds, extra=()):
+    def make(topics, pages, readings, llm, *, count, made=(), **kwargs):
+        for kind in kinds:
+            yield {"type": "question", "question": make_question(pages, kind)}
+        yield from extra
+
+    return make
+
+
+def new_exam(client, doc_id, count=2):
+    body = {"count": count, "level": "medium"}
+    return client.post(f"/api/docs/{doc_id}/exams", json=body).json()["id"]
+
+
+def wait_open(client, exam_id):
+    url = f"/api/exams/{exam_id}"
+    return wait_for(lambda: client.get(url).json(), lambda e: e["status"] == "open")
 
 
 @pytest.fixture
 def exam_id(client, doc_id, monkeypatch):
-    def make_exam(chunks, pages, llm, *, count, kinds, seed):
-        yield {"type": "question", "question": make_question(pages)}
-        yield {"type": "rejected", "reason": "duplicate", "prompt": "x"}
-        yield {"type": "question", "question": make_question(pages, "short")}
-        yield {"type": "done", "made": 2, "asked": count}
-
-    monkeypatch.setattr(examroom, "make_exam", make_exam)
+    rejected = {"type": "rejected", "reason": "duplicate", "prompt": "x"}
+    monkeypatch.setattr(examroom, "make", maker("choice", "short", extra=[rejected]))
     monkeypatch.setattr(
         examroom,
         "grade",
         lambda q, given, llm: Grade(given == q.answer, "model" if given else "blank"),
     )
-    body = {"count": 3, "kinds": ["choice", "short"]}
-    exam_id = client.post(f"/api/docs/{doc_id}/exams", json=body).json()["id"]
-    wait_for(lambda: client.get(f"/api/exams/{exam_id}").json(), lambda e: e["status"] == "open")
+    exam_id = new_exam(client, doc_id, 3)
+    wait_open(client, exam_id)
     return exam_id
 
 
+def check(client, exam_id, position, given):
+    url = f"/api/exams/{exam_id}/responses/{position}/check"
+    return client.post(url, json={"given": given})
+
+
 def finish(client, exam_id):
-    client.post(f"/api/exams/{exam_id}/finish")
-    return wait_for(
-        lambda: client.get(f"/api/exams/{exam_id}").json(), lambda e: e["status"] == "finished"
-    )
+    return client.post(f"/api/exams/{exam_id}/finish").json()
 
 
 def test_an_open_exam_does_not_give_its_answers_away(client, exam_id):
     exam = client.get(f"/api/exams/{exam_id}").json()
     assert (len(exam["questions"]), exam["count"], exam["rejected"]) == (2, 3, 1)
+    assert exam["rejected_by"] == {"duplicate": 1}
     for question in exam["questions"]:
-        assert set(question) == {"position", "kind", "prompt", "options", "given"}
+        assert not {"answer", "steps", "evidence", "notes", "explanation"} & set(question)
+
+
+def test_an_answer_is_checked_at_once_and_only_once(client, exam_id):
+    first, second = check(client, exam_id, 0, "isabet").json()["questions"]
+    assert first["grade"]["correct"] is True
+    assert first["answer"] == "isabet" and first["evidence"]["rects"]
+    assert "answer" not in second
+    again = check(client, exam_id, 0, "ıska")
+    assert (again.status_code, again.json()["detail"]) == (409, "wrong_state")
 
 
 def test_wrong_answers_lead_back_to_their_page(client, doc_id, exam_id):
-    client.put(f"/api/exams/{exam_id}/responses/0", json={"given": "isabet"})
-    first, second = finish(client, exam_id)["questions"]
+    check(client, exam_id, 0, "isabet")
+    exam = finish(client, exam_id)
+    assert exam["status"] == "finished"
+    first, second = exam["questions"]
     assert first["grade"]["correct"] is True
     assert (second["grade"]["correct"], second["grade"]["method"]) == (False, "blank")
     assert second["evidence"]["page"] == 1 and second["evidence"]["rects"]
 
     doc = client.get(f"/api/docs/{doc_id}").json()
-    assert doc["missed"] == [{"exam_id": exam_id, "position": 1, "page": 1}]
-    assert doc["last_exam"] == {"correct": 1, "total": 2}
+    assert (doc["missed"], doc["topics"][0]["missed"]) == (1, 1)
+    assert doc["last_exam"] == {"correct": 1, "answered": 2, "total": 2}
+    [missed] = client.get(f"/api/docs/{doc_id}/missed").json()
+    assert (missed["exam"], missed["position"], missed["topic_id"]) == (exam_id, 1, 0)
+    assert missed["answer"] == "isabet" and missed["evidence"]["rects"]
 
 
-def test_the_student_can_overrule_a_grade_but_not_change_answers_afterwards(client, exam_id):
-    client.put(f"/api/exams/{exam_id}/responses/1", json={"given": "isabet olur"})
-    assert finish(client, exam_id)["questions"][1]["grade"]["correct"] is False
+def test_the_student_can_overrule_a_grade(client, exam_id):
+    early = client.post(f"/api/exams/{exam_id}/responses/1/review", json={"correct": True})
+    assert early.status_code == 409
+    assert (
+        check(client, exam_id, 1, "isabet olur").json()["questions"][1]["grade"]["correct"] is False
+    )
     changed = client.post(f"/api/exams/{exam_id}/responses/1/review", json={"correct": True}).json()
     assert changed["questions"][1]["grade"] == {"correct": True, "method": "self", "note": ""}
-    late = client.put(f"/api/exams/{exam_id}/responses/1", json={"given": "başka"})
-    assert (late.status_code, late.json()["detail"]) == (409, "wrong_state")
+
+
+def test_prepared_questions_are_used_first_and_only_once(client, doc_id, settings, monkeypatch):
+    store = Store(settings.data_dir / "sinav-kampi.db")
+    store.add_to_pool(doc_id, "medium", make_question(store.get_pages(doc_id), "choice"))
+    monkeypatch.setattr(examroom, "make", lambda *a, **k: pytest.fail("the pool was enough"))
+    exam = wait_open(client, new_exam(client, doc_id, 1))
+    assert len(exam["questions"]) == 1 and store.pool(doc_id, "medium") == []
 
 
 def test_stopping_keeps_the_questions_made_so_far(client, doc_id, monkeypatch):
     went_on = threading.Event()
     stopped = threading.Event()
 
-    def make_exam(chunks, pages, llm, *, count, kinds, seed):
+    def make(topics, pages, readings, llm, **kwargs):
         yield {"type": "question", "question": make_question(pages)}
         stopped.wait(10)
         yield {"type": "question", "question": make_question(pages, "short")}
         went_on.set()
 
-    monkeypatch.setattr(examroom, "make_exam", make_exam)
-    body = {"count": 5, "kinds": ["choice"]}
-    exam_id = client.post(f"/api/docs/{doc_id}/exams", json=body).json()["id"]
+    monkeypatch.setattr(examroom, "make", make)
+    exam_id = new_exam(client, doc_id, 5)
     wait_for(lambda: client.get(f"/api/exams/{exam_id}").json(), lambda e: e["questions"])
     exam = client.post(f"/api/exams/{exam_id}/stop").json()
     stopped.set()
@@ -404,70 +524,45 @@ def test_stopping_keeps_the_questions_made_so_far(client, doc_id, monkeypatch):
 def test_deleting_the_document_stops_the_exam(client, doc_id, monkeypatch):
     started, deleted, went_on = (threading.Event() for _ in range(3))
 
-    def make_exam(chunks, pages, llm, *, count, kinds, seed):
+    def make(topics, pages, readings, llm, **kwargs):
         started.set()
         deleted.wait(10)
         yield {"type": "rejected", "reason": "duplicate", "prompt": "x"}
         went_on.set()
 
-    monkeypatch.setattr(examroom, "make_exam", make_exam)
-    client.post(f"/api/docs/{doc_id}/exams", json={"count": 5, "kinds": ["choice"]})
+    monkeypatch.setattr(examroom, "make", make)
+    new_exam(client, doc_id, 5)
     started.wait(10)
     client.delete(f"/api/docs/{doc_id}")
     deleted.set()
     assert not went_on.wait(0.3)
 
 
-def test_a_grading_bug_does_not_leave_the_exam_unfinished(client, exam_id, monkeypatch):
+def test_a_grading_bug_still_grades_the_question(client, exam_id, monkeypatch):
     def grade(question, given, llm):
-        if question.kind == "choice":
-            raise ZeroDivisionError
-        return Grade(True, "exact")
+        raise ZeroDivisionError
 
     monkeypatch.setattr(examroom, "grade", grade)
-    client.put(f"/api/exams/{exam_id}/responses/0", json={"given": "isabet"})
-    first, second = finish(client, exam_id)["questions"]
+    first = check(client, exam_id, 0, "isabet").json()["questions"][0]
     assert (first["grade"]["correct"], first["grade"]["note"]) == (False, "needs_review")
-    assert second["grade"]["correct"] is True
 
 
-def test_an_exam_whose_grades_cannot_be_saved_can_be_handed_in_again(client, exam_id, monkeypatch):
-    real = Store.save_response
-    client.put(f"/api/exams/{exam_id}/responses/0", json={"given": "isabet"})
-
-    def full_disk(self, question_id, given, grade):
-        raise sqlite3.OperationalError("database or disk is full")
-
-    monkeypatch.setattr(Store, "save_response", full_disk)
-    client.post(f"/api/exams/{exam_id}/finish")
-    exam = wait_for(
-        lambda: client.get(f"/api/exams/{exam_id}").json(), lambda e: e["status"] != "grading", 5
-    )
-    assert (exam["status"], exam["questions"][0]["given"]) == ("open", "isabet")
-    monkeypatch.setattr(Store, "save_response", real)
-    assert finish(client, exam_id)["questions"][0]["grade"]["correct"] is True
-
-
-def test_unfinished_work_is_picked_up_after_a_restart(client, llm, settings, exam_id, tmp_path):
-    client.put(f"/api/exams/{exam_id}/responses/0", json={"given": "isabet"})
+def test_unfinished_work_is_picked_up_after_a_restart(client, llm, settings, exam_id):
     store = Store(settings.data_dir / "sinav-kampi.db")
     doc_id = store.get_exam(exam_id).document_id
-    writing = store.create_exam(doc_id, {"count": 3, "kinds": ["choice"], "seed": 1})
+    writing = store.create_exam(doc_id, {"count": 3, "level": "medium", "seed": 1})
     store.update_exam(exam_id, status="grading")
     store.update_document(doc_id, status="preparing")
 
     again = start(settings, llm)
     wait_for(lambda: again.get("/api/docs").json()[0], lambda doc: doc["status"] == "ready")
     assert again.get(f"/api/exams/{writing}").json()["status"] == "open"
-    exam = wait_for(
-        lambda: again.get(f"/api/exams/{exam_id}").json(), lambda e: e["status"] == "finished"
-    )
-    assert exam["questions"][0]["grade"]["correct"] is True
+    assert again.get(f"/api/exams/{exam_id}").json()["status"] == "open"
 
 
 def test_an_exam_needs_the_language_model(client, llm, doc_id):
     llm.running = False
-    response = client.post(f"/api/docs/{doc_id}/exams", json={"count": 5, "kinds": ["choice"]})
+    response = client.post(f"/api/docs/{doc_id}/exams", json={"count": 5})
     assert (response.status_code, response.json()["detail"]) == (503, "not_running")
 
 

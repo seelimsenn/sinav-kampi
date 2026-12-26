@@ -1,17 +1,16 @@
-"""Runs exams in the background: writing questions, keeping answers, grading."""
+"""Runs exams: takes prepared questions, writes the missing ones, checks answers one by one."""
 
 import logging
 import random
-import sqlite3
 import threading
 from dataclasses import asdict
 
-from sinavkampi.exam import make_exam
 from sinavkampi.grading import NEEDS_REVIEW, grade
-from sinavkampi.library import Library
-from sinavkampi.ollama import ModelUnavailable, Ollama
+from sinavkampi.ollama import ModelUnavailable
+from sinavkampi.quiz import make
 from sinavkampi.store import Exam, Store
-from sinavkampi.types import Evidence, Grade, Question, QuestionKind
+from sinavkampi.studio import POOL_LEVEL, Studio
+from sinavkampi.types import Evidence, Grade, Question
 
 _log = logging.getLogger(__name__)
 
@@ -21,27 +20,27 @@ class WrongState(Exception):
 
 
 class ExamRoom:
-    """Exam statuses: making -> open -> grading -> finished."""
+    """Exam statuses: making -> open -> finished. A question is checked as soon as it is answered,
+    and its solution is shown then; it cannot be answered again."""
 
-    def __init__(self, store: Store, library: Library, llm: Ollama):
+    def __init__(self, store: Store, studio: Studio):
         self._store = store
-        self._library = library
-        self._llm = llm
+        self._studio = studio
+        self._library = studio.library
         self._stopping: dict[int, threading.Event] = {}
         self._changing = threading.Lock()
 
     def resume(self) -> None:
         """After a restart, close exams that were cut off while questions were being written."""
-        for exam in self._store.list_exams_by_status("making"):
-            self._store.update_exam(exam.id, status="open")
-        for exam in self._store.list_exams_by_status("grading"):
-            self._in_background(self._grade_all, exam.id)
+        for status in ("making", "grading"):
+            for exam in self._store.list_exams_by_status(status):
+                self._store.update_exam(exam.id, status="open")
 
-    def start(self, doc_id: str, count: int, kinds: set[QuestionKind]) -> int:
-        settings = {"count": count, "kinds": sorted(kinds), "seed": random.randrange(1 << 30)}
+    def start(self, doc_id: str, count: int, level: str) -> int:
+        settings = {"count": count, "level": level, "seed": random.randrange(1 << 30)}
         exam_id = self._store.create_exam(doc_id, settings)
         self._stopping[exam_id] = threading.Event()
-        self._in_background(self._write_questions, exam_id)
+        threading.Thread(target=self._write_questions, args=(exam_id,), daemon=True).start()
         return exam_id
 
     def stop(self, exam_id: int) -> None:
@@ -58,27 +57,39 @@ class ExamRoom:
             if stopping := self._stopping.get(exam.id):
                 stopping.set()
 
-    def answer(self, exam_id: int, position: int, given: str) -> None:
+    def check(self, exam_id: int, position: int, given: str) -> None:
+        """Grade one answer. WrongState if it was graded before or the exam is over."""
+        exam = self._require(exam_id)
+        item = self._question(exam_id, position)
         with self._changing:
-            if self._require(exam_id).status not in ("making", "open"):
+            previous = self._store.get_responses(exam_id).get(item.id)
+            if exam.status == "finished" or (previous and previous.grade):
                 raise WrongState
-            self._store.save_response(self._question_id(exam_id, position), given, None)
+            self._store.save_response(item.id, given, None)
+        result = self._grade_one(item.question, given)
+        self._store.save_response(item.id, given, result)
 
     def finish(self, exam_id: int) -> None:
+        """Close the exam; what was not answered counts as blank."""
         with self._changing:
-            if self._require(exam_id).status != "open":
+            if self._require(exam_id).status not in ("open", "making"):
                 raise WrongState
-            self._store.update_exam(exam_id, status="grading")
-        self._in_background(self._grade_all, exam_id)
+            responses = self._store.get_responses(exam_id)
+            for item in self._store.get_exam_questions(exam_id):
+                if not ((found := responses.get(item.id)) and found.grade):
+                    self._store.save_response(item.id, "", Grade(False, "blank"))
+            self._store.update_exam(exam_id, status="finished", finished=True)
+        if stopping := self._stopping.get(exam_id):
+            stopping.set()
 
     def review(self, exam_id: int, position: int, correct: bool) -> None:
         """The student overrules a grade."""
+        item = self._question(exam_id, position)
         with self._changing:
-            if self._require(exam_id).status != "finished":
+            response = self._store.get_responses(exam_id).get(item.id)
+            if not (response and response.grade):
                 raise WrongState
-            question_id = self._question_id(exam_id, position)
-            given = self._store.get_responses(exam_id)[question_id].given
-            self._store.save_response(question_id, given, Grade(correct, "self"))
+            self._store.save_response(item.id, response.given, Grade(correct, "self"))
 
     def delete(self, exam_id: int) -> None:
         if stopping := self._stopping.get(exam_id):
@@ -89,38 +100,43 @@ class ExamRoom:
         grades = [response.grade for response in self._store.get_responses(exam.id).values()]
         return {
             "correct": sum(1 for item in grades if item and item.correct),
+            "answered": sum(1 for item in grades if item),
             "total": len(self._store.get_exam_questions(exam.id)),
         }
 
-    def missed(self, exam_id: int) -> list[tuple[int, Evidence]]:
-        """Position and source of every question that was not answered correctly."""
-        responses = self._store.get_responses(exam_id)
-        return [
-            (item.position, item.question.evidence)
-            for item in self._store.get_exam_questions(exam_id)
-            if not ((r := responses.get(item.id)) and r.grade and r.grade.correct)
-        ]
+    def missed(self, doc_id: str) -> list[dict]:
+        """Questions answered wrongly and not answered rightly since, newest first."""
+        state: dict[str, dict] = {}
+        for exam in reversed(self._store.list_exams(doc_id)):
+            responses = self._store.get_responses(exam.id)
+            for item in self._store.get_exam_questions(exam.id):
+                response = responses.get(item.id)
+                if not (response and response.grade):
+                    continue
+                key = item.question.prompt
+                if response.grade.correct:
+                    state.pop(key, None)
+                else:
+                    state[key] = {
+                        "exam": exam.id,
+                        "position": item.position,
+                        "question": item.question,
+                        "given": response.given,
+                    }
+        return list(reversed(state.values()))
 
     def view(self, exam_id: int) -> dict:
-        """What the interface may see: answers and sources only once the exam is finished."""
+        """What the interface may see: a question's answer and solution only once it is graded."""
         exam = self._require(exam_id)
         responses = self._store.get_responses(exam_id)
         questions = []
         for item in self._store.get_exam_questions(exam_id):
-            question, response = item.question, responses.get(item.id)
-            row = {
-                "position": item.position,
-                "kind": question.kind,
-                "prompt": question.prompt,
-                "options": list(question.options),
-                "given": response.given if response else "",
-            }
-            if exam.status == "finished" and response and response.grade:
-                row |= {
-                    "answer": question.answer,
-                    "evidence": question.evidence,
-                    "grade": asdict(response.grade),
-                }
+            response = responses.get(item.id)
+            row = question_view(item.question, reveal=bool(response and response.grade))
+            row["position"] = item.position
+            row["given"] = response.given if response else ""
+            if response and response.grade:
+                row["grade"] = asdict(response.grade)
             questions.append(row)
         rejected = exam.details.get("rejected", {})
         return {
@@ -128,6 +144,7 @@ class ExamRoom:
             "doc_id": exam.document_id,
             "status": exam.status,
             "count": exam.settings["count"],
+            "level": exam.settings.get("level", ""),
             "created_at": exam.created_at,
             "error": exam.details.get("error"),
             "rejected": sum(rejected.values()),
@@ -141,39 +158,20 @@ class ExamRoom:
             raise KeyError(exam_id)
         return exam
 
-    def _question_id(self, exam_id: int, position: int) -> int:
+    def _question(self, exam_id: int, position: int):
         for item in self._store.get_exam_questions(exam_id):
             if item.position == position:
-                return item.id
+                return item
         raise KeyError(position)
-
-    def _in_background(self, work, exam_id: int) -> None:
-        threading.Thread(target=work, args=(exam_id,), daemon=True).start()
 
     def _write_questions(self, exam_id: int) -> None:
         exam = self._require(exam_id)
         stopping = self._stopping[exam_id]
-        details = {"rejected": {}}
-        made = 0
+        details: dict = {"rejected": {}}
         try:
-            events = make_exam(
-                self._library.index(exam.document_id).chunks,
-                self._library.pages(exam.document_id),
-                self._llm.stopped_by(stopping),
-                count=exam.settings["count"],
-                kinds=set(exam.settings["kinds"]),
-                seed=exam.settings["seed"],
-            )
-            for event in events:
-                if stopping.is_set():
-                    break
-                if event["type"] == "question":
-                    self._store.add_exam_question(exam_id, made, event["question"])
-                    made += 1
-                elif event["type"] == "rejected":
-                    reasons = details["rejected"]
-                    reasons[event["reason"]] = reasons.get(event["reason"], 0) + 1
-                    self._store.update_exam(exam_id, details=details)
+            made = self._from_pool(exam)
+            if len(made) < exam.settings["count"]:
+                self._write_new(exam, made, details, stopping)
         except ModelUnavailable as error:
             if error.reason != "stopped":
                 details["error"] = error.reason
@@ -183,36 +181,84 @@ class ExamRoom:
             details["error"] = "unexpected"
         with self._changing:
             current = self._store.get_exam(exam_id)
-            if current and current.status == "making":
-                self._store.update_exam(exam_id, status="open", details=details)
+            if current:
+                status = "open" if current.status == "making" else None
+                self._store.update_exam(exam_id, status=status, details=details)
         self._stopping.pop(exam_id, None)
+        self._studio.prepare(exam.document_id)  # refill the pool
+
+    def _from_pool(self, exam: Exam) -> list[Question]:
+        """Questions that were prepared in the background, each used only once."""
+        level = exam.settings["level"]
+        if level != POOL_LEVEL:
+            return []
+        made: list[Question] = []
+        for pool_id, question in self._store.pool(exam.document_id, level):
+            if len(made) == exam.settings["count"]:
+                break
+            self._store.add_exam_question(exam.id, len(made), question)
+            self._store.take_from_pool(pool_id)
+            made.append(question)
+        return made
+
+    def _write_new(self, exam, made: list[Question], details: dict, stopping) -> None:
+        doc_id = exam.document_id
+        topics = self._studio.topics(doc_id)
+        with self._studio.foreground():
+            llm = self._studio.llm.stopped_by(stopping)
+            for topic in topics:
+                self._studio.read_pages(doc_id, topic.pages, llm)
+            events = make(
+                topics,
+                self._library.pages(doc_id),
+                self._store.get_readings(doc_id),
+                llm,
+                count=exam.settings["count"],
+                level=exam.settings["level"],
+                seed=exam.settings["seed"],
+                language=self._studio.language(doc_id),
+                made=list(made),
+            )
+            position = len(made)
+            for event in events:
+                if stopping.is_set():
+                    break
+                if event["type"] == "question":
+                    self._store.add_exam_question(exam.id, position, event["question"])
+                    position += 1
+                elif event["type"] == "rejected":
+                    reasons = details["rejected"]
+                    reasons[event["reason"]] = reasons.get(event["reason"], 0) + 1
+                    self._store.update_exam(exam.id, details=details)
 
     def _grade_one(self, question: Question, given: str) -> Grade:
         try:
             try:
-                return grade(question, given, self._llm)
+                with self._studio.foreground():
+                    return grade(question, given, self._studio.llm)
             except ModelUnavailable:
                 return grade(question, given, None)
         except Exception:
-            # One bad question must not keep the whole exam from being finished.
             _log.exception("grading a question failed")
             return Grade(False, "exact", NEEDS_REVIEW)
 
-    def _grade_all(self, exam_id: int) -> None:
-        try:
-            self._grade_and_finish(exam_id)
-        except Exception:
-            _log.exception("grading exam %s failed", exam_id)
-            # Open again with its answers, so it can be handed in once more.
-            self._store.update_exam(exam_id, status="open")
 
-    def _grade_and_finish(self, exam_id: int) -> None:
-        responses = self._store.get_responses(exam_id)
-        for item in self._store.get_exam_questions(exam_id):
-            given = responses[item.id].given if item.id in responses else ""
-            result = self._grade_one(item.question, given)
-            try:
-                self._store.save_response(item.id, given, result)
-            except sqlite3.IntegrityError:
-                return  # deleted while we were working
-        self._store.update_exam(exam_id, status="finished", finished=True)
+def question_view(question: Question, *, reveal: bool) -> dict:
+    row = {
+        "kind": question.kind,
+        "sort": question.sort,
+        "level": question.level,
+        "topic": question.topic,
+        "prompt": question.prompt,
+        "options": list(question.options),
+        "shown": question.shown,
+    }
+    if reveal:
+        row |= {
+            "answer": question.answer,
+            "steps": question.steps,
+            "notes": question.notes,
+            "explanation": question.explanation,
+            "evidence": Evidence(**asdict(question.evidence)),
+        }
+    return row

@@ -5,7 +5,6 @@ import json
 import threading
 from collections.abc import AsyncIterator, Iterator
 from dataclasses import asdict
-from itertools import groupby
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
@@ -17,13 +16,15 @@ from pydantic import BaseModel, Field, StringConstraints
 from starlette.concurrency import iterate_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from sinavkampi.answering import answer
 from sinavkampi.config import LOOPBACK_HOSTS, Settings, is_cloud_name
-from sinavkampi.examroom import ExamRoom, WrongState
+from sinavkampi.examroom import ExamRoom, WrongState, question_view
 from sinavkampi.library import Library
 from sinavkampi.ollama import ModelUnavailable, Ollama
 from sinavkampi.reading import UnreadablePdf, highlight_rects, page_ratios, render_page
+from sinavkampi.route import route
 from sinavkampi.store import Document, Store
+from sinavkampi.studio import Studio
+from sinavkampi.tutor import reply as tutor_reply
 from sinavkampi.types import Evidence, Hit
 
 WEB = Path(__file__).parent / "web"
@@ -69,11 +70,12 @@ class SameOriginOnly:
 
 class Ask(BaseModel):
     question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=500)]
+    topic: int | None = None  # the topic open on the page, if any
 
 
 class NewExam(BaseModel):
     count: int = Field(ge=1, le=20)
-    kinds: set[Literal["choice", "short"]] = Field(min_length=1)
+    level: Literal["easy", "medium", "hard"] = "medium"
 
 
 class Given(BaseModel):
@@ -88,23 +90,33 @@ class ModelChoice(BaseModel):
     chat_model: str = Field(min_length=1, max_length=200)
 
 
-def create_app(settings: Settings, llm: Ollama | None = None) -> FastAPI:
+def create_app(settings: Settings, llm: Ollama | None = None, *, prepare: bool = True) -> FastAPI:
+    """`prepare` turns the background writing of lessons and questions on."""
     store = Store(settings.data_dir / "sinav-kampi.db")
     chosen = store.get_setting("chat_model")
     chat_model = chosen if chosen and not is_cloud_name(chosen) else settings.chat_model
     llm = llm or Ollama(settings.ollama_url, chat_model, settings.embed_model)
     library = Library(settings, store, llm.embed_documents)
-    exams = ExamRoom(store, library, llm)
+    studio = Studio(store, library, llm, background=prepare)
+    exams = ExamRoom(store, studio)
 
+    store.move_old_answers()
     exams.resume()
+
+    def read_and_prepare(doc_id: str) -> None:
+        library.prepare(doc_id)
+        if llm.status()["chat_ready"]:
+            studio.prepare(doc_id)
+
     for document in store.list_documents():
         if document.status == "preparing":
-            _in_background(library.prepare, document.id)
+            _in_background(read_and_prepare, document.id)
 
     app = FastAPI(title="Sınav kampı", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(SameOriginOnly)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=sorted(LOOPBACK_HOSTS))
-    app.include_router(_routes(settings, store, library, exams, llm), prefix="/api")
+    routes = _routes(store, studio, exams, llm, read_and_prepare)
+    app.include_router(routes, prefix="/api")
     app.mount("/", StaticFiles(directory=WEB, html=True))
 
     @app.exception_handler(KeyError)
@@ -123,9 +135,14 @@ def _in_background(work, *args) -> None:
 
 
 def _routes(
-    settings: Settings, store: Store, library: Library, exams: ExamRoom, llm: Ollama
+    store: Store,
+    studio: Studio,
+    exams: ExamRoom,
+    llm: Ollama,
+    read_and_prepare,
 ) -> APIRouter:
     api = APIRouter()
+    library = studio.library
 
     def ready_document(doc_id: str) -> Document:
         document = store.get_document(doc_id)
@@ -135,11 +152,21 @@ def _routes(
             raise HTTPException(409, "not_ready")
         return document
 
+    def need_model() -> None:
+        found = llm.status()
+        if not found["chat_ready"]:
+            raise HTTPException(503, "model_missing" if found["running"] else "not_running")
+
     def with_rects(doc_id: str, evidence: Evidence | dict) -> dict:
         data = evidence if isinstance(evidence, dict) else asdict(evidence)
+        if data.get("rects"):
+            return data
         path = library.file_path(doc_id)
         rects = highlight_rects(path, data["page"], data["start"], data["end"])
         return {**data, "rects": [asdict(rect) for rect in rects]}
+
+    def with_sources(doc_id: str, sentences: list[dict]) -> list[dict]:
+        return [s if s["page"] is None else with_rects(doc_id, s) for s in sentences]
 
     def exam_view(exam_id: int) -> dict:
         view = exams.view(exam_id)
@@ -148,16 +175,14 @@ def _routes(
                 question["evidence"] = with_rects(view["doc_id"], question["evidence"])
         return view
 
-    def last_finished(doc_id: str):
-        return next((e for e in store.list_exams(doc_id) if e.status == "finished"), None)
-
     def summary(document: Document) -> dict:
-        last = last_finished(document.id)
+        finished = (e for e in store.list_exams(document.id) if e.status == "finished")
+        last = next(finished, None)
         return {**asdict(document), "last_exam": exams.score(last) if last else None}
 
     def add(source: bytes, file_name: str, title: str | None = None) -> dict:
         doc_id = library.add_pdf(source, file_name, title)
-        _in_background(library.prepare, doc_id)
+        _in_background(read_and_prepare, doc_id)
         return {"id": doc_id}
 
     @api.get("/status")
@@ -199,28 +224,38 @@ def _routes(
         found = ready_document(doc_id)
         if not found.embedded and llm.status()["embed_ready"]:
             _in_background(library.embed_missing, doc_id)
+        if llm.status()["chat_ready"]:
+            studio.prepare(doc_id)
         path = library.file_path(doc_id)
-        last = last_finished(doc_id)
-        headings = [(c.heading, c.page) for c in library.index(doc_id).chunks if c.heading]
+        written = store.lesson_topics(doc_id)
+        missed = exams.missed(doc_id)
+        titles = [entry["question"].topic for entry in missed]
         return {
             **summary(found),
             "sheets": [
                 {"number": page.number, "status": page.status, "ratio": round(ratio, 5)}
                 for page, ratio in zip(library.pages(doc_id), page_ratios(path), strict=True)
             ],
-            "outline": [
-                {"title": title, "page": next(group)[1]}
-                for title, group in groupby(headings, key=lambda item: item[0])
+            "topics": [
+                {
+                    "id": topic.id,
+                    "title": topic.title,
+                    "kind": topic.kind,
+                    "pages": topic.pages,
+                    "written": topic.id in written,
+                    "missed": titles.count(topic.title),
+                }
+                for topic in studio.topics(doc_id)
             ],
-            "missed": [
-                {"exam_id": last.id, "position": position, "page": evidence.page}
-                for position, evidence in (exams.missed(last.id) if last else [])
-            ],
+            "place": store.get_setting(f"place:{doc_id}"),
+            "missed": len(missed),
+            "progress": studio.progress(doc_id),
         }
 
     @api.delete("/docs/{doc_id}", status_code=204)
     def delete_document(doc_id: str) -> None:
         exams.stop_document(doc_id)
+        studio.forget(doc_id)
         library.delete(doc_id)
 
     @api.get("/docs/{doc_id}/pages/{number}/image")
@@ -241,36 +276,46 @@ def _routes(
             raise HTTPException(404, "not_found")
         return {"text": library.pages(doc_id)[number - 1].text}
 
+    # lessons
+
+    def known_topic(doc_id: str, topic: int) -> None:
+        ready_document(doc_id)
+        if not 0 <= topic < len(studio.topics(doc_id)):
+            raise HTTPException(404, "not_found")
+
+    def lesson_view(doc_id: str, topic: int, state: str) -> dict:
+        lesson = store.get_lesson(doc_id, topic)
+        if lesson is None:
+            return {"state": state, "error": studio.failure(doc_id, topic)}
+        lesson["sentences"] = with_sources(doc_id, lesson["sentences"])
+        return {"state": "ready", "lesson": lesson}
+
+    @api.get("/docs/{doc_id}/topics/{topic}")
+    def read_lesson(doc_id: str, topic: int) -> dict:
+        """The lesson, asking for it first if it is not written yet; poll until "ready"."""
+        known_topic(doc_id, topic)
+        store.set_setting(f"place:{doc_id}", topic)
+        if store.get_lesson(doc_id, topic) is None:
+            need_model()
+        return lesson_view(doc_id, topic, studio.want_lesson(doc_id, topic))
+
+    @api.post("/docs/{doc_id}/topics/{topic}/again")
+    def write_again(doc_id: str, topic: int) -> dict:
+        known_topic(doc_id, topic)
+        need_model()
+        return lesson_view(doc_id, topic, studio.retry_lesson(doc_id, topic))
+
+    # conversation
+
     @api.post("/docs/{doc_id}/ask")
     def ask(doc_id: str, body: Ask, request: Request) -> StreamingResponse:
         ready_document(doc_id)
         stopped = threading.Event()
 
         def events() -> Iterator[dict]:
-            hits = _search(library, llm, doc_id, body.question)
-            pages = list(dict.fromkeys(hit.chunk.page for hit in hits))
-            # Search by meaning ranks every passage, so without such a rank it did not run.
-            keyword_only = all(hit.meaning_rank is None for hit in hits)
-            yield {"type": "passages", "pages": sorted(pages), "keyword_only": keyword_only}
-            claims, dropped = [], []
             try:
-                model = llm.stopped_by(stopped)
-                for event in answer(body.question, hits, library.pages(doc_id), model):
-                    if stopped.is_set():
-                        return
-                    if event["type"] == "claim":
-                        evidence = with_rects(doc_id, event["evidence"])
-                        claims.append({"text": event["text"], "evidence": evidence})
-                        yield {**event, "evidence": evidence}
-                    elif event["type"] == "dropped":
-                        dropped.append({key: event[key] for key in ("text", "quote", "reason")})
-                        yield event
-                    else:
-                        answer_id = store.add_answer(
-                            doc_id, body.question, event["status"], claims, dropped, sorted(pages)
-                        )
-                        saved = store.get_answer(answer_id)
-                        yield {**event, "id": saved.id, "n": saved.number}
+                with studio.foreground():
+                    yield from converse(doc_id, body, stopped)
             except ModelUnavailable as error:
                 yield {"type": "error", "code": error.reason}
 
@@ -285,52 +330,118 @@ def _routes(
 
         return StreamingResponse(lines(), media_type="application/x-ndjson")
 
-    @api.get("/docs/{doc_id}/answers")
-    def answers(doc_id: str) -> list[dict]:
+    def converse(doc_id: str, body: Ask, stopped: threading.Event) -> Iterator[dict]:
+        model = llm.stopped_by(stopped)
+        topics = studio.topics(doc_id)
+        turns = store.list_turns(doc_id)
+        last = turns[-1] if turns else None
+        previous_topic = body.topic if body.topic is not None else (last or {}).get("topic")
+        if previous_topic is not None and not 0 <= previous_topic < len(topics):
+            previous_topic = None
+        hits = _search(library, llm, doc_id, body.question)
+        found = route(body.question, topics, previous_topic, hits)
+        reply = {"status": "not_in_document", "sentences": [], "formulas": [], "solution": None}
+        topic = found.topics[0] if found.topics else None
+        if found.topics:
+            chosen = [topics[i] for i in found.topics]
+            yield {
+                "type": "topic",
+                "id": topic,
+                "title": topics[topic].title,
+                "pages": sorted({p for t in chosen for p in t.pages}),
+            }
+            for item in chosen:
+                studio.read_pages(doc_id, item.pages, model)
+            previous = None
+            if found.follow_up and last:
+                said = " ".join(s["text"] for s in last["reply"]["sentences"])
+                previous = (last["question"], said)
+            material = studio.material(doc_id, chosen)
+            for event in tutor_reply(
+                body.question, material, model, previous=previous, named=found.named
+            ):
+                if stopped.is_set():
+                    return
+                match event["type"]:
+                    case "sentence":
+                        sentence = {"text": event["text"], "page": None}
+                        reply["sentences"].append(sentence)
+                        yield event
+                    case "source":
+                        source = with_rects(doc_id, {k: v for k, v in event.items() if k != "type"})
+                        source.pop("i")
+                        reply["sentences"][event["i"]] = source
+                        yield {**source, "type": "source", "i": event["i"]}
+                    case "formulas" | "solution":
+                        reply[event["type"]] = event[event["type"]]
+                        yield event
+                    case "done":
+                        reply["status"] = event["status"]
+        if stopped.is_set():
+            return
+        turn_id = store.add_turn(doc_id, body.question, reply, topic)
+        yield {"type": "done", "status": reply["status"], "id": turn_id, "topic": topic}
+
+    @api.get("/docs/{doc_id}/turns")
+    def turns(doc_id: str) -> list[dict]:
         """Oldest first."""
         ready_document(doc_id)
-        rows = [asdict(row) for row in reversed(store.list_answers(doc_id))]
-        for row in rows:
-            row["n"] = row.pop("number")
-            row["phase"] = "done"
-            missing = [claim for claim in row["claims"] if "rects" not in claim["evidence"]]
-            for claim in missing:  # saved before boxes were kept with the claim
-                claim["evidence"] = with_rects(doc_id, claim["evidence"])
-            if missing:
-                store.update_claims(row["id"], row["claims"])
-        return rows
+        found = store.list_turns(doc_id)
+        for turn in found:
+            turn["reply"]["sentences"] = with_sources(doc_id, turn["reply"]["sentences"])
+        return found
 
-    @api.delete("/answers/{answer_id}", status_code=204)
-    def delete_answer(answer_id: int) -> None:
-        store.delete_answer(answer_id)
+    @api.delete("/turns/{turn_id}", status_code=204)
+    def delete_turn(turn_id: int) -> None:
+        store.delete_turn(turn_id)
+
+    # exams
 
     @api.get("/docs/{doc_id}/exams")
     def list_exams(doc_id: str) -> list[dict]:
         """Newest first."""
         ready_document(doc_id)
         return [
-            {"id": e.id, "status": e.status, "created_at": e.created_at, **exams.score(e)}
+            {
+                "id": e.id,
+                "status": e.status,
+                "level": e.settings.get("level", ""),
+                "created_at": e.created_at,
+                **exams.score(e),
+            }
             for e in store.list_exams(doc_id)
         ]
 
     @api.post("/docs/{doc_id}/exams", status_code=201)
     def make_exam(doc_id: str, body: NewExam) -> dict:
         ready_document(doc_id)
-        if not library.index(doc_id).chunks:
+        if not studio.topics(doc_id):
             raise HTTPException(409, "no_text")
-        found = llm.status()
-        if not found["chat_ready"]:
-            raise HTTPException(503, "model_missing" if found["running"] else "not_running")
-        return {"id": exams.start(doc_id, body.count, body.kinds)}
+        need_model()
+        return {"id": exams.start(doc_id, body.count, body.level)}
+
+    @api.get("/docs/{doc_id}/missed")
+    def missed(doc_id: str) -> list[dict]:
+        """Wrongly answered questions that were not answered rightly since."""
+        ready_document(doc_id)
+        topics = {topic.title: topic.id for topic in studio.topics(doc_id)}
+        found = []
+        for entry in exams.missed(doc_id):
+            row = question_view(entry["question"], reveal=True)
+            row["evidence"] = with_rects(doc_id, row["evidence"])
+            row |= {"exam": entry["exam"], "position": entry["position"], "given": entry["given"]}
+            row["topic_id"] = topics.get(row["topic"])
+            found.append(row)
+        return found
 
     @api.get("/exams/{exam_id}")
     def exam(exam_id: int) -> dict:
         return exam_view(exam_id)
 
-    @api.put("/exams/{exam_id}/responses/{position}")
-    def give_answer(exam_id: int, position: int, body: Given) -> dict:
-        exams.answer(exam_id, position, body.given)
-        return {"given": body.given}
+    @api.post("/exams/{exam_id}/responses/{position}/check")
+    def check_answer(exam_id: int, position: int, body: Given) -> dict:
+        exams.check(exam_id, position, body.given)
+        return exam_view(exam_id)
 
     @api.post("/exams/{exam_id}/stop")
     def stop_exam(exam_id: int) -> dict:

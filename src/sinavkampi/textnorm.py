@@ -55,3 +55,31 @@ def _stem(word: str) -> str:
 def search_terms(text: str) -> list[str]:
     """Words used for keyword search: folded, without stopwords, cut to STEM_LENGTH letters."""
     return [_stem(w) for w in words(text) if w not in STOPWORDS]
+
+
+# Function words only, without those that are also words of the other language ("on", "an") or
+# of a formula or programming language ("and", "or", "for", "from").
+_TURKISH_RAW = """
+ve bir bu şu ile için ne nedir neden niçin nasıl hangi hangisi hangisidir hangileri kaç kaçtır kim
+nerede neyi neye olan olarak olur değil değildir daha çok ise gibi kadar göre veya
+"""
+_ENGLISH_RAW = """
+the is are was were be been what which who whose why how when does did that this these those with
+by it its to has have can than into
+"""
+_TURKISH_WORDS = frozenset(_TURKISH_RAW.split())
+_ENGLISH_WORDS = frozenset(_ENGLISH_RAW.split())
+
+
+def language_of(text: str) -> str | None:
+    """A guess from function words; None for formulas, numbers and bare terms."""
+    found = re.findall(r"[^\W\d_]+", text)
+    english = sum(word.lower() in _ENGLISH_WORDS for word in found)
+    # One Turkish function word is enough; of words that only have a Turkish letter, two are.
+    turkish = sum(
+        2 if lower(word) in _TURKISH_WORDS else any(char in "ğış" for char in word)
+        for word in found
+    )
+    if max(english, turkish) < 2 or english == turkish:
+        return None
+    return "English" if english > turkish else "Turkish"

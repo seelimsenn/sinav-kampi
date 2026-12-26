@@ -14,10 +14,9 @@ import run
 from metrics import Rate
 
 from sinavkampi.chunking import chunk_pages
-from sinavkampi.ollama import ModelUnavailable
 from sinavkampi.reading import read_pdf
 from sinavkampi.server import PASSAGES
-from sinavkampi.types import Chunk, Claim, Evidence, Hit, Page
+from sinavkampi.types import Claim, Evidence, Page
 
 ROOT = Path(__file__).parents[1]
 QUESTIONS = json.loads((ROOT / "evaluation" / "questions.json").read_text(encoding="utf-8"))
@@ -193,140 +192,11 @@ def test_a_quote_that_the_reading_step_invented_is_not_confirmed():
     assert not metrics.quote_on_page(evidence(3, 0, 26, PAGES[3][:26]), PAGES, {3: "Başka metin"})
 
 
-# Answers
-
-
-def answer_row(status: str, cited=(), expected=(), dropped=(), seconds=1.0, confirmed=True) -> dict:
-    return {
-        "status": status,
-        "expected_pages": list(expected),
-        "claims": [{"evidence": {"page": page}, "quote_confirmed": confirmed} for page in cited],
-        "dropped": [{"reason": reason} for reason in dropped],
-        "seconds": seconds,
-    }
-
-
-def test_answers_to_answerable_questions_on_a_hand_computed_case():
-    rows = [
-        answer_row("answered", cited=[3, 3, 5], expected=[3], seconds=2.0),
-        answer_row("answered", cited=[8], expected=[7], dropped=["not_supported"], seconds=9.0),
-        answer_row("not_in_document", expected=[1], seconds=1.0),
-        answer_row("unverified", expected=[2], dropped=["quote_not_found"], seconds=4.0),
-        answer_row("error", expected=[2], seconds=3.0),
-    ]
-    rows[1]["claims"][0]["quote_confirmed"] = False
-    assert metrics.summarise_answers(rows) == {
-        "questions": 5,
-        "answered": Rate(2, 5),
-        "not_in_document": Rate(1, 5),
-        "unverified": Rate(1, 5),
-        "error": Rate(1, 5),
-        "answered_citing_expected_page": Rate(1, 2),
-        "cited_pages_expected": Rate(1, 3),  # pages 3 and 5, then page 8
-        "quotes_confirmed": Rate(3, 4),
-        "claims_shown": 4,
-        "claims_dropped": {"not_supported": 1, "quote_not_found": 1},
-        "seconds_median": 3.0,
-        "seconds_max": 9.0,
-    }
-
-
-def test_refusals_are_counted_apart_from_unverified_answers():
-    rows = [
-        {**answer_row("not_in_document"), "kind": "off_topic"},
-        {**answer_row("unverified"), "kind": "off_topic"},
-        {**answer_row("answered", cited=[1]), "kind": "near_topic"},
-    ]
-    summary = metrics.summarise_refusals(rows)
-    assert summary["not_in_document"] == Rate(1, 3)
-    assert summary["unverified"] == Rate(1, 3)
-    assert summary["answered"] == Rate(1, 3)
-    assert summary["by_kind"]["off_topic"]["answered"] == Rate(0, 2)
-    assert summary["by_kind"]["near_topic"]["answered"] == Rate(1, 1)
-
-
-# Exams
-
-
-def test_exam_attempts_are_counted_by_reason():
-    exams = [
-        {
-            "asked": 2,
-            "seconds": 30.0,
-            "questions": [{"kind": "choice", "quote_confirmed": True}],
-            "rejected": [{"reason": "duplicate"}, {"reason": "bad_options"}],
-        },
-        {
-            "asked": 2,
-            "seconds": 10.0,
-            "questions": [{"kind": "short", "quote_confirmed": True}] * 2,
-            "rejected": [{"reason": "duplicate"}],
-        },
-    ]
-    assert metrics.summarise_exams(exams) == {
-        "exams": 2,
-        "asked": 4,
-        "made": Rate(3, 4),
-        "accepted": Rate(3, 6),
-        "by_kind": {"short": 2, "choice": 1},
-        "rejected": {"duplicate": 2, "bad_options": 1},
-        "quotes_confirmed": Rate(3, 3),
-        "seconds_per_accepted": pytest.approx(40 / 3),
-    }
-
-
-def test_an_exam_without_any_accepted_question_has_no_time_per_question():
-    exams = [{"asked": 1, "seconds": 5.0, "questions": [], "rejected": [{"reason": "duplicate"}]}]
-    assert metrics.summarise_exams(exams)["seconds_per_accepted"] is None
-
-
 # The commands, without a model
 
 
 TEXT = "Kısa bir sayfa metni."
 SHOWN = Claim("Kısa cevap.", Evidence(1, 0, len(TEXT), TEXT))
-
-
-def test_an_answer_row_keeps_what_a_person_needs_to_judge_it(monkeypatch):
-    hits = [Hit(Chunk(0, 1, 0, len(TEXT), TEXT), 1.0)]
-    calls = []
-
-    def fake_answer(question, given_hits, pages, llm):
-        calls.append((question, given_hits, pages))
-        yield {"type": "claim", "text": SHOWN.text, "evidence": SHOWN.evidence}
-        yield {"type": "dropped", "text": "Uydurma.", "quote": "yok", "reason": "quote_not_found"}
-        yield {"type": "done", "status": "answered"}
-
-    monkeypatch.setattr(run, "answer", fake_answer)
-    monkeypatch.setattr(run, "search_as_the_app", lambda *args: hits)
-    pages = [Page(1, TEXT, "text")]
-    bench = run.Bench(library=None, llm=None, doc_id="", pages=pages, raw={1: TEXT})
-    row = run.ask(bench, {"id": "x", "question": "Ne?", "tag": "same_words", "pages": [1]})
-    assert calls == [("Ne?", hits, pages)]
-    assert row["status"] == "answered"
-    assert row["passage_pages"] == [1]
-    assert row["claims"] == [
-        {"text": "Kısa cevap.", "evidence": evidence(1, 0, 21, TEXT), "quote_confirmed": True}
-    ]
-    assert row["dropped"] == [{"text": "Uydurma.", "quote": "yok", "reason": "quote_not_found"}]
-
-
-def test_a_broken_reply_is_recorded_but_a_missing_model_stops_the_run(monkeypatch):
-    def broken(reason):
-        def fake_answer(*args):
-            raise ModelUnavailable(reason)
-            yield
-
-        return fake_answer
-
-    monkeypatch.setattr(run, "search_as_the_app", lambda *args: [])
-    bench = run.Bench(library=None, llm=None, doc_id="", pages=[], raw={})
-    question = {"id": "x", "question": "Ne?", "kind": "off_topic"}
-    monkeypatch.setattr(run, "answer", broken("bad_output"))
-    assert run.ask(bench, question)["status"] == "error"
-    monkeypatch.setattr(run, "answer", broken("not_running"))
-    with pytest.raises(ModelUnavailable):
-        run.ask(bench, question)
 
 
 def test_resume_keeps_finished_rows_only_when_nothing_else_changed(tmp_path):
@@ -365,14 +235,3 @@ def test_the_search_figure_is_valid_svg_with_every_value_written_out():
     text = text_of(figures.search_figure(metrics.summarise_retrieval(rows)))
     for part in ("Keyword", "Meaning", "Combined", "1/2", "2/2", "0/1"):
         assert part in text
-
-
-def test_the_answers_figure_is_valid_svg_and_leaves_out_empty_parts():
-    answered = metrics.summarise_answers(
-        [answer_row("answered", cited=[1], expected=[1]), answer_row("answered", [2], [1])]
-    )
-    refused = metrics.summarise_refusals([{**answer_row("not_in_document"), "kind": "off_topic"}])
-    text = text_of(figures.answers_figure(answered, refused))
-    assert "2 questions the note answers" in text
-    assert "1 question it does not answer" in text
-    assert "nan" not in text.lower()

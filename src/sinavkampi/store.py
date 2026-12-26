@@ -42,6 +42,20 @@ CREATE TABLE IF NOT EXISTS exam_responses (
     question_id INTEGER PRIMARY KEY REFERENCES exam_questions ON DELETE CASCADE,
     given TEXT NOT NULL, grade TEXT);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS lessons (
+    document_id TEXT NOT NULL REFERENCES documents ON DELETE CASCADE,
+    topic INTEGER NOT NULL, body TEXT NOT NULL, model TEXT NOT NULL, created_at TEXT NOT NULL,
+    PRIMARY KEY (document_id, topic));
+CREATE TABLE IF NOT EXISTS readings (
+    document_id TEXT NOT NULL REFERENCES documents ON DELETE CASCADE,
+    page INTEGER NOT NULL, text TEXT NOT NULL, model TEXT NOT NULL,
+    PRIMARY KEY (document_id, page));
+CREATE TABLE IF NOT EXISTS turns (
+    id INTEGER PRIMARY KEY, document_id TEXT NOT NULL REFERENCES documents ON DELETE CASCADE,
+    question TEXT NOT NULL, reply TEXT NOT NULL, topic INTEGER, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS pool (
+    id INTEGER PRIMARY KEY, document_id TEXT NOT NULL REFERENCES documents ON DELETE CASCADE,
+    level TEXT NOT NULL, question TEXT NOT NULL, created_at TEXT NOT NULL);
 """
 
 _DOCUMENT_UPDATES = {"status", "progress", "error", "page_count", "embedded"}
@@ -382,6 +396,93 @@ class Store:
             )
             for row in rows
         }
+
+    # lessons, readings of page pictures, conversation and prepared questions
+
+    def save_lesson(self, doc_id: str, topic: int, body: dict, model: str) -> None:
+        self._write(
+            "INSERT INTO lessons VALUES (?,?,?,?,?) ON CONFLICT (document_id, topic) DO UPDATE "
+            "SET body = excluded.body, model = excluded.model, created_at = excluded.created_at",
+            (doc_id, topic, _dump(body), model, _now()),
+        )
+
+    def get_lesson(self, doc_id: str, topic: int) -> dict | None:
+        rows = self._rows(
+            "SELECT body FROM lessons WHERE document_id = ? AND topic = ?", (doc_id, topic)
+        )
+        return json.loads(rows[0]["body"]) if rows else None
+
+    def lesson_topics(self, doc_id: str) -> set[int]:
+        rows = self._rows("SELECT topic FROM lessons WHERE document_id = ?", (doc_id,))
+        return {row["topic"] for row in rows}
+
+    def delete_lesson(self, doc_id: str, topic: int) -> None:
+        self._write("DELETE FROM lessons WHERE document_id = ? AND topic = ?", (doc_id, topic))
+
+    def save_reading(self, doc_id: str, page: int, text: str, model: str) -> None:
+        self._write(
+            "INSERT INTO readings VALUES (?,?,?,?) ON CONFLICT (document_id, page) DO UPDATE "
+            "SET text = excluded.text, model = excluded.model",
+            (doc_id, page, text, model),
+        )
+
+    def get_readings(self, doc_id: str) -> dict[int, str]:
+        rows = self._rows("SELECT page, text FROM readings WHERE document_id = ?", (doc_id,))
+        return {row["page"]: row["text"] for row in rows}
+
+    def add_turn(self, doc_id: str, question: str, reply: dict, topic: int | None) -> int:
+        return self._write(
+            "INSERT INTO turns (document_id, question, reply, topic, created_at) "
+            "VALUES (?,?,?,?,?)",
+            (doc_id, question, _dump(reply), topic, _now()),
+        ).lastrowid
+
+    def list_turns(self, doc_id: str) -> list[dict]:
+        """Oldest first."""
+        rows = self._rows("SELECT * FROM turns WHERE document_id = ? ORDER BY id", (doc_id,))
+        return [{**dict(row), "reply": json.loads(row["reply"])} for row in rows]
+
+    def delete_turn(self, turn_id: int) -> None:
+        self._write("DELETE FROM turns WHERE id = ?", (turn_id,))
+
+    def move_old_answers(self) -> None:
+        """Answers saved before there was a conversation become turns of it, once. The old
+        table is left as it is."""
+        if self.get_setting("old_answers_moved"):
+            return
+        for row in self._rows("SELECT * FROM answers ORDER BY id"):
+            sentences = [
+                {"text": claim["text"], "page": claim["evidence"]["page"], **claim["evidence"]}
+                for claim in json.loads(row["claims"])
+            ]
+            reply = {
+                "status": row["status"],
+                "sentences": sentences,
+                "formulas": [],
+                "solution": None,
+            }
+            self._write(
+                "INSERT INTO turns (document_id, question, reply, topic, created_at) "
+                "VALUES (?,?,?,NULL,?)",
+                (row["document_id"], row["question"], _dump(reply), row["created_at"]),
+            )
+        self.set_setting("old_answers_moved", True)
+
+    def add_to_pool(self, doc_id: str, level: str, question: Question) -> None:
+        self._write(
+            "INSERT INTO pool (document_id, level, question, created_at) VALUES (?,?,?,?)",
+            (doc_id, level, _dump(question), _now()),
+        )
+
+    def pool(self, doc_id: str, level: str) -> list[tuple[int, Question]]:
+        rows = self._rows(
+            "SELECT id, question FROM pool WHERE document_id = ? AND level = ? ORDER BY id",
+            (doc_id, level),
+        )
+        return [(row["id"], _question(row["question"])) for row in rows]
+
+    def take_from_pool(self, pool_id: int) -> None:
+        self._write("DELETE FROM pool WHERE id = ?", (pool_id,))
 
     # settings
 

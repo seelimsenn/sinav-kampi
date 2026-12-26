@@ -1,10 +1,8 @@
 """Counts and rates for the evaluation. Pure functions over plain rows; no files, no model."""
 
 import unicodedata
-from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from statistics import median
 
 GIVEN = 6  # how many passages the app gives the model
 CUTS = (1, 3, 5, GIVEN)
@@ -88,7 +86,7 @@ def _page_scores(ranks: Sequence[int | None], cuts: Sequence[int]) -> dict:
     }
 
 
-# Answers
+# Quotes
 
 
 def quote_on_page(evidence: dict, pages: Mapping[int, str], raw: Mapping[int, str]) -> bool:
@@ -109,66 +107,4 @@ def _letters(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKC", text) if c.isalnum())
 
 
-def summarise_answers(rows: Sequence[dict]) -> dict:
-    """For questions that the document answers."""
-    answered = [row for row in rows if row["status"] == "answered"]
-    cited = [(set(_cited(row)), set(row["expected_pages"])) for row in answered]
-    claims = [claim for row in rows for claim in row["claims"]]
-    seconds = [row["seconds"] for row in rows]
-    return {
-        "questions": len(rows),
-        **_by_status(rows),
-        "answered_citing_expected_page": rate(bool(pages & right) for pages, right in cited),
-        # every page counts once per question, however many claims cite it
-        "cited_pages_expected": rate(page in right for pages, right in cited for page in pages),
-        "quotes_confirmed": rate(claim["quote_confirmed"] for claim in claims),
-        "claims_shown": len(claims),
-        "claims_dropped": _drops(rows),
-        "seconds_median": median(seconds) if seconds else None,
-        "seconds_max": max(seconds, default=None),
-    }
-
-
-def summarise_refusals(rows: Sequence[dict]) -> dict:
-    """For questions that the document does not answer; "not_in_document" is the right outcome."""
-    kinds = dict.fromkeys(row["kind"] for row in rows)
-    claims = [claim for row in rows for claim in row["claims"]]
-    return {
-        "questions": len(rows),
-        **_by_status(rows),
-        "by_kind": {kind: _by_status([r for r in rows if r["kind"] == kind]) for kind in kinds},
-        "quotes_confirmed": rate(claim["quote_confirmed"] for claim in claims),
-        "claims_dropped": _drops(rows),
-    }
-
-
-def _by_status(rows: Sequence[dict]) -> dict[str, Rate]:
-    return {status: rate(row["status"] == status for row in rows) for status in STATUSES}
-
-
-def _cited(row: dict) -> list[int]:
-    return [claim["evidence"]["page"] for claim in row["claims"]]
-
-
-def _drops(rows: Sequence[dict]) -> dict[str, int]:
-    return dict(Counter(item["reason"] for row in rows for item in row["dropped"]).most_common())
-
-
 # Exams
-
-
-def summarise_exams(exams: Sequence[dict]) -> dict:
-    questions = [question for exam in exams for question in exam["questions"]]
-    rejected = [item["reason"] for exam in exams for item in exam["rejected"]]
-    asked = sum(exam["asked"] for exam in exams)
-    seconds = sum(exam["seconds"] for exam in exams)
-    return {
-        "exams": len(exams),
-        "asked": asked,
-        "made": Rate(len(questions), asked),
-        "accepted": Rate(len(questions), len(questions) + len(rejected)),
-        "by_kind": dict(Counter(question["kind"] for question in questions).most_common()),
-        "rejected": dict(Counter(rejected).most_common()),
-        "quotes_confirmed": rate(question["quote_confirmed"] for question in questions),
-        "seconds_per_accepted": seconds / len(questions) if questions else None,
-    }

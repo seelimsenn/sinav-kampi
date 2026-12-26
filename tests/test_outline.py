@@ -49,3 +49,8 @@ def test_running_text_is_split_at_numbered_headings_only():
         ("2 Olaylar", [1, 2]),
         ("3 Koşullu olasılık", [2]),
     ]
+
+
+def test_a_very_short_note_still_has_topics():
+    pages = [Page(1, "Yazma\n\nDeğişen blok sonradan yazılır.", "text")]
+    assert [topic.title for topic in outline(pages, slides=True)] == ["Yazma"]

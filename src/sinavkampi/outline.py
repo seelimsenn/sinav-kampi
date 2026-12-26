@@ -58,6 +58,11 @@ def text_of(topic: Topic, pages: Sequence[Page]) -> list[tuple[int, str]]:
 def outline(pages: Sequence[Page], slides: bool) -> list[Topic]:
     """`slides` says that the pages are wider than tall, as a presentation exports them."""
     parts = _by_slide(pages) if slides else _by_heading(pages)
+    # A very short note would be left with nothing; then every part with a word in it counts.
+    return _topics(parts, pages, MIN_WORDS) or _topics(parts, pages, 1)
+
+
+def _topics(parts, pages: Sequence[Page], min_words: int) -> list[Topic]:
     topics: list[Topic] = []
     for title, segments in parts:
         folded = fold(title)
@@ -65,7 +70,7 @@ def outline(pages: Sequence[Page], slides: bool) -> list[Topic]:
             continue
         topic = Topic(len(topics), title, _kind(folded), tuple(segments))
         body = " ".join(text for _, text in text_of(topic, pages))
-        if len(words(body)) < MIN_WORDS and "=" not in body:
+        if len(words(body)) < min_words and "=" not in body:
             continue
         topics.append(topic)
     return topics
