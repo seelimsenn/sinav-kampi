@@ -14,7 +14,7 @@ import numpy as np
 
 from sinavkampi.config import is_cloud_name
 
-CONTEXT_TOKENS = 8192
+CONTEXT_TOKENS = 12288  # a lesson reads two slides twice and writes a long reply
 EMBED_CONTEXT_TOKENS = 2048
 KEEP_ALIVE = "5m"
 # The first token waits for the model to load and read the prompt, so reading may take long.

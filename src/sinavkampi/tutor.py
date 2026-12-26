@@ -359,7 +359,7 @@ def lesson(
             material.system(_LESSON),
             material.prompt(),
             _LESSON_SCHEMA,
-            max_tokens=2400,
+            max_tokens=4200,
             temperature=0.2,
             seed=seed,
         )

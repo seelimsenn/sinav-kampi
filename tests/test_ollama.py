@@ -99,7 +99,7 @@ def test_chat_request_turns_thinking_off_and_fixes_the_context_size():
     assert seen["keep_alive"] == "5m"
     assert [m["role"] for m in seen["messages"]] == ["system", "user"]
     options = seen["options"]
-    assert options["num_ctx"] == 8192
+    assert options["num_ctx"] == 12288
     assert (options["num_predict"], options["temperature"], options["seed"]) == (33, 0.4, 7)
     # The model's own default (1.5) punishes repeating words, which is what a quote does.
     assert options["presence_penalty"] == 0
