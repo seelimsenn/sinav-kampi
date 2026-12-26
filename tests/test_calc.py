@@ -113,7 +113,7 @@ def test_greek_names_are_drawn_as_letters():
 
 
 def test_a_fraction_raised_to_a_power_keeps_its_brackets():
-    tag, _, (row,) = to_tree("(5/6)^3")
+    _, _, (row,) = to_tree("(5/6)^3")
     power = row[2][0]
     assert power[0] == "msup"
     base = power[2][0]

@@ -191,14 +191,14 @@ class Studio:
                 self._current[1].set()
             self._cond.notify_all()
 
-    def _add(self, kind: str, doc_id: str, topic: int, priority: int) -> None:
+    def _add(self, kind: str, doc_id: str, topic: int, priority: int, order: int = 0) -> None:
         with self._cond:
             key = (kind, doc_id, topic)
             if job := self._jobs.get(key):
                 job.priority = min(job.priority, priority)
             else:
                 self._order += 1
-                self._jobs[key] = _Job(priority, self._order, kind, doc_id, topic)
+                self._jobs[key] = _Job(priority, order or self._order, kind, doc_id, topic)
             if self._worker is None and not self._closed:
                 self._worker = threading.Thread(target=self._work, daemon=True)
                 self._worker.start()
@@ -224,7 +224,8 @@ class Studio:
             except ModelUnavailable as error:
                 if error.reason == "stopped":
                     if self.store.get_document(job.doc) is not None:
-                        self._add(job.kind, job.doc, job.topic, job.priority)
+                        # It keeps its place in the queue: it was not its fault.
+                        self._add(job.kind, job.doc, job.topic, job.priority, job.order)
                 else:
                     with self._cond:
                         self._failed[key] = error.reason
