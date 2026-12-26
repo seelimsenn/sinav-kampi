@@ -5,7 +5,7 @@ from fakes import CutOff, FakeModel, sample_pages
 
 from sinavkampi.ollama import ModelUnavailable
 from sinavkampi.outline import Segment, Topic
-from sinavkampi.tutor import _WORKED_EXAMPLE, Material, lesson, reply
+from sinavkampi.tutor import _WORKED_EXAMPLE, Material, formulas, lesson, reply
 from sinavkampi.types import Page
 
 PAGES = sample_pages()
@@ -213,3 +213,19 @@ def test_a_calculation_already_checked_is_not_worked_out_again():
     assert [e["type"] for e in events] == ["sentence", "solution", "done"]
     assert events[1]["solution"] == solved and len(model.prompts) == 1
     assert "SOLVED" in model.prompts[0][1]
+
+
+def test_a_task_does_not_give_its_answer_away_and_no_step_repeats_the_last():
+    steps = [STEPS[0], {"say": "Sonuç budur.", "name": "q", "expression": "p"}]
+    problem = "Iskaların oranı nedir? Cevap 0,05 olur."
+    written = only({"text": "Oran aranıyor.", "quote": ""}, steps=steps, problem=problem)
+    model = FakeModel(PLAN, written, {"steps": steps})
+    found = worked(lesson(material("example"), model))
+    assert [s["value"] for s in found["steps"]] == ["0,05"]
+    assert found["problem"] == "Iskaların oranı nedir?"
+
+
+def test_a_lone_expression_is_not_listed_as_a_formula():
+    lone = {"latex": "P(A \\mid B)", "meaning": "x", "symbols": []}
+    whole = {"latex": "P(A \\mid B) = \\frac{a}{b}", "meaning": "y", "symbols": []}
+    assert [f["meaning"] for f in formulas([lone, whole])] == ["y"]
