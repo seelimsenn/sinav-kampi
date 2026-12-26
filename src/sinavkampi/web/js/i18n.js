@@ -146,6 +146,7 @@ const TEXT = {
       duplicate: "daha önce sorulanla aynıydı",
       solver_disagrees: "ikinci okuma başka şıkkı seçti",
       one_word: "tek kelimelik ezber sorusuydu",
+      two_questions: "aynı anda iki şey soruyordu",
     },
 
     missedTitle: "Yanlışların.",
@@ -329,6 +330,7 @@ const TEXT = {
       duplicate: "it repeated an earlier question",
       solver_disagrees: "a second reading picked another option",
       one_word: "it only asked to recall one word",
+      two_questions: "it asked two things at once",
     },
 
     missedTitle: "Your mistakes.",

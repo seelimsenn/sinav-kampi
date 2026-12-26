@@ -1,10 +1,20 @@
 import random
 
+import pytest
+
 from fakes import FakeModel
 
 from sinavkampi.ollama import ModelUnavailable
 from sinavkampi.outline import Segment, Topic
-from sinavkampi.quiz import REASONS, _attempt, make, materials, plan
+from sinavkampi.quiz import (
+    REASONS,
+    _attempt,
+    _check_wording,
+    _Rejected,
+    make,
+    materials,
+    plan,
+)
 from sinavkampi.types import Page
 
 TEXT = (
@@ -153,3 +163,16 @@ def test_what_would_change_is_worked_out_by_the_code():
         number = question.prompt.split("Sorudaki ")[1].split()[0]
         # Doubling the mean or the time changes the odds one way, more pumps the other.
         assert question.answer == {"4": "Artar", "6": "Azalır", "3": "Artar"}[number]
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "Bir cihaz 4 yıl dayanıyor. A) 2 yıl sonra? B) 6 yıl sonra bozulma olasılığı nedir?",
+        "Ortalama bekleme kaç dakikadır? 5 dakikayı aşma olasılığı nedir?",
+    ],
+)
+def test_a_question_that_asks_two_things_is_rejected(prompt):
+    with pytest.raises(_Rejected) as rejected:
+        _check_wording(prompt, [])
+    assert rejected.value.reason == "two_questions"
