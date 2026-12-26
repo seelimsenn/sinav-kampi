@@ -58,3 +58,8 @@ def test_says_nothing_when_the_note_has_no_result():
 
 def test_finds_numbers_that_come_from_nowhere():
     assert stray_numbers(["exp(-5/4)", "1-7"], "5 ay, ortalama 4 ay") == {7}
+
+
+def test_the_two_numbers_of_a_combination_are_not_one_decimal():
+    assert stray_numbers(["comb(6,1) * 0.2865 * (1-0.2865)^5"], "6 vana, 5'i, 0,2865") == set()
+    assert stray_numbers(["comb(7,1)"], "6 vana") == {7}

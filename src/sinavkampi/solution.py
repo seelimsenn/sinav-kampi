@@ -106,10 +106,14 @@ def same_result(value: float, other: float) -> bool:
     return abs(value - other) <= 1e-6 + 0.001 * abs(value)
 
 
+_COMB = re.compile(r"comb\(([^(),;]+),")
+
+
 def stray_numbers(expressions: Iterable[str], text: str) -> set[Decimal]:
     """Numbers used in a calculation that the text does not give and that are not unit counts."""
     allowed = numbers(text) | {Decimal(n) for n in ("0", "1", "2", "3", "24", "60", "100", "1000")}
     used = set()
     for expression in expressions:
-        used |= numbers(expression)
+        # "comb(5,1)" holds 5 and 1, not the Turkish decimal "5,1".
+        used |= numbers(_COMB.sub(r"comb(\1 ; ", expression))
     return used - allowed

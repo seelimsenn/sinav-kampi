@@ -119,7 +119,8 @@ asks, then give the steps; general background in one sentence at most.
 _MORE = """
 The student has read PREVIOUS and did not follow it well enough. Do not restate it: every \
 sentence here is new, and there is no list called "sentences".
-"everyday" (1 or 2 sentences): a comparison from daily life that shows the idea.
+"plain" (1 or 2 sentences): what is really being asked or claimed, in the simplest words, \
+without symbols, formulas or comparisons.
 "case" (2 to 4 sentences): one case of the NOTE or SOLVED walked through in order, saying which \
 number plays which part. Do not work out new numbers.
 "why" (1 or 2 sentences): why it works this way.
@@ -176,7 +177,8 @@ _SOLVED_SCHEMA = _obj(
     sentences=_list(_SHORT_SENTENCE, 0, 7),
     formulas=_list(FORMULA, 0, 2),
 )
-_REPLY_SCHEMA = _obj(**_SOLVED_SCHEMA["properties"], steps=_list(STEP))
+_SHORT_STEP = _obj(say={"type": "string", "maxLength": 220}, name=TEXT, expression=TEXT)
+_REPLY_SCHEMA = _obj(**_SOLVED_SCHEMA["properties"], steps=_list(_SHORT_STEP))
 
 
 def _more_schema(schema: dict) -> dict:
@@ -185,7 +187,7 @@ def _more_schema(schema: dict) -> dict:
     found = fields.pop("found")
     return _obj(
         found=found,
-        everyday=_list(_SHORT_SENTENCE, 1, 2),
+        plain=_list(_SHORT_SENTENCE, 1, 2),
         case=_list(_SHORT_SENTENCE, 2, 4),
         why=_list(_SHORT_SENTENCE, 1, 2),
         careful=_list(_SHORT_SENTENCE, 1, 1),

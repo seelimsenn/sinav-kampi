@@ -238,7 +238,7 @@ def test_more_detail_brings_new_sentences_only():
     cut = {"text": "Bu yüzden veri arandığında önce", "quote": ""}
     written = {
         "found": True,
-        "everyday": [{"text": old, "quote": ""}, {"text": new, "quote": ""}],
+        "plain": [{"text": old, "quote": ""}, {"text": new, "quote": ""}],
         "case": [cut, {"text": new, "quote": ""}],
     }
     model = FakeModel(written)
