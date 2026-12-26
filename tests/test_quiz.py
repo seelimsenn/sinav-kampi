@@ -3,6 +3,7 @@ import random
 import pytest
 from fakes import FakeModel
 
+from sinavkampi import quiz
 from sinavkampi.ollama import ModelUnavailable
 from sinavkampi.outline import Segment, Topic
 from sinavkampi.quiz import (
@@ -15,6 +16,7 @@ from sinavkampi.quiz import (
     materials,
     plan,
 )
+from sinavkampi.solution import solve
 from sinavkampi.types import Page
 
 TEXT = (
@@ -194,3 +196,17 @@ def test_a_topic_without_numbers_gets_a_checked_question_about_the_idea_or_none(
     assert check["why"] and check["steps"] is None
     nothing = [ModelUnavailable("bad_output")] * 8
     assert check_question(found, FakeModel(*nothing), computed=False) is None
+
+
+def test_a_doubled_word_is_a_slip_and_the_usual_reduplications_are_not():
+    with pytest.raises(quiz._Rejected):
+        quiz._check_wording("Ortalama ortalama kaç istek beklenir?", [])
+    quiz._check_wording("Parçalar tek tek sınanırsa kaç tanesi çalışır?", [])
+
+
+@pytest.mark.parametrize("expression", ["exp(-2.5)", "1 - exp(-1.25)"])
+def test_a_probability_is_never_offered_beside_zero_or_one(expression):
+    steps = solve([{"say": "", "name": "p", "expression": expression}])
+    stated = [("0", "a"), ("1", "b")]
+    others = [value for value, _ in quiz._other_values(quiz.Calculation("Soru?", steps, stated))]
+    assert len(others) == 3 and not {"0", "1"} & set(others)

@@ -46,6 +46,8 @@ _SOURCE_REFERENCE = re.compile(
     r"|\bsekil(de|deki)?\b ?\d|\b(ornek|example) ?\d|\bornekte(ki)?\b|\bsayfa ?\d"
     r"|\b(the|this) (passage|text|figure|example)|\b(bu|soz konusu) (ornek|sekil|tablo)"
 )
+# "ortalama ortalama" is a slip of the model; short doubled words ("tek tek") are Turkish.
+_DOUBLED = re.compile(r"\b(\w{7,}) \1\b")
 _PARTS = re.compile(r"(?:^|[\s(])[Bb]\)\s")
 _ALL_OR_NONE = re.compile(r"\b(hepsi|hicbiri|yukaridakilerin|all of the above|none of the above)\b")
 
@@ -388,7 +390,10 @@ def _other_values(calculation: Calculation) -> list[tuple[str, str]]:
 
     def take(value: float, why: str) -> None:
         near = any(abs(value - old) <= 0.01 * max(abs(old), 1e-9) for old in values)
-        plausible = not (0 <= right <= 1) or 0 <= value <= 1
+        if 0 < right < 1:  # a probability: "0" and "1" give themselves away
+            plausible = 0 < value < 1 and show(value) not in ("0", "1")
+        else:
+            plausible = not (0 <= right <= 1) or 0 <= value <= 1
         if len(taken) < 4 and not near and plausible and show(value) not in taken:
             taken[show(value)] = why
             values.append(value)
@@ -404,6 +409,7 @@ def _other_values(calculation: Calculation) -> list[tuple[str, str]]:
     if 0 < right < 1:
         take(1 - right, "İstenen olayın tersinin olasılığı bulundu.")
         take(right / 2, "")
+        take((1 + right) / 2, "")
     else:
         take(right * 2, "")
         take(right / 2, "")
@@ -587,6 +593,8 @@ def _check_options(options: list[str]) -> None:
 def _check_wording(prompt: str, have: Sequence[Question]) -> None:
     if _SOURCE_REFERENCE.search(fold(prompt)):
         raise _Rejected("refers_to_source")
+    if _DOUBLED.search(fold(prompt)):
+        raise _Rejected("bad_output")
     if _PARTS.search(prompt) or prompt.count("?") > 1:
         raise _Rejected("two_questions")
     if any(_same_question(prompt, question.prompt) for question in have):
