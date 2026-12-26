@@ -93,7 +93,11 @@ Give general background in one sentence at most."""
 _EXAMPLE_STEPS = """the whole task with its numbers in "problem", then every step of its \
 solution."""
 
-_REPLY = """Answer the student's QUESTION with 3 to 9 sentences that teach, not just state.
+_SOLVED = """
+SOLVED is the checked calculation of the example, shown to the student under your answer: use \
+its values, explain them, and do not work anything out yourself."""
+
+_REPLY = """Answer the student's QUESTION with 3 to 7 short sentences that teach, not just state.
 "found": false only if the NOTE does not deal with what the question is about. A question about \
 something the note covers is always found, even if the explanation needs your own words.
 If the question is about a worked example, first say in one or two sentences what it gives and \
@@ -143,12 +147,16 @@ _SECTION_SCHEMA = _obj(
     problem=TEXT,
     steps=_list(STEP),
 )
-_REPLY_SCHEMA = _obj(
-    found={"type": "boolean"},
-    sentences=_list(SENTENCE, 0, 10),
-    formulas=_list(FORMULA, 0, 3),
-    steps=_list(STEP),
+# A reply is read while the student waits: what takes the model longest is what it writes.
+_SHORT_SENTENCE = _obj(
+    text={"type": "string", "maxLength": 240}, quote={"type": "string", "maxLength": 120}
 )
+_SOLVED_SCHEMA = _obj(
+    found={"type": "boolean"},
+    sentences=_list(_SHORT_SENTENCE, 0, 7),
+    formulas=_list(FORMULA, 0, 2),
+)
+_REPLY_SCHEMA = _obj(**_SOLVED_SCHEMA["properties"], steps=_list(STEP))
 _SOLVE_SCHEMA = _obj(steps=_list(STEP, 1))
 
 
@@ -555,28 +563,33 @@ def reply(
     *,
     previous: tuple[str, str] | None = None,
     named: bool = True,
+    solved: dict | None = None,
 ) -> Iterator[dict]:
     """Yield "sentence" events as the model writes them, then "formulas", "solution", a "source"
     for each sentence found in the note or a "drop" for one the note contradicts, and at last
     one "done" event. `previous` is the last question and the answer that was shown.
 
     `named` says that the question or the conversation points at these topics; only then is the
-    model's "not in the note" overruled, because the topic is certainly there.
+    model's "not in the note" overruled, because the topic is certainly there. `solved` is the
+    calculation already checked for this example: it is shown as it is, not worked out again.
     """
     user = material.prompt()
     if previous:
         user += "\n" + as_data("PREVIOUS", f"Question: {previous[0]}\nAnswer: {previous[1]}")
+    system, schema = material.system(_REPLY), _REPLY_SCHEMA
+    values = []
+    if solved:
+        lines = [f"{step['say']} = {step['value']}" for step in solved["steps"]]
+        user += "\n" + as_data("SOLVED", "\n".join(lines))
+        system, schema = system + _SOLVED, _SOLVED_SCHEMA
+        values = [float(n) for step in solved["steps"] for n in numbers(step["value"])]
     user += "\n" + as_data("QUESTION", question)
-    checker = Checker(material)
+    checker = Checker(material, values)
     shown: list[dict] = []
     text = ""
     position = 0
     cut = False
-    with closing(
-        llm.stream_json(
-            material.system(_REPLY), user, _REPLY_SCHEMA, max_tokens=4000, temperature=0.2
-        )
-    ) as pieces:
+    with closing(llm.stream_json(system, user, schema, max_tokens=4000, temperature=0.2)) as pieces:
         try:
             for piece in pieces:
                 text += piece
@@ -602,7 +615,7 @@ def reply(
     needs_one = (cut or bool(full.get("steps"))) and any(
         t.kind == "example" for t in material.topics
     )
-    worked, _ = solution(full.get("steps"), material, llm, needs_one=needs_one)
+    worked = solved or solution(full.get("steps"), material, llm, needs_one=needs_one)[0]
     if worked:
         yield {"type": "solution", "solution": worked}
     for i, confirmed in enumerate(checker.confirm(shown, llm)):

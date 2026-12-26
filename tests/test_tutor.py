@@ -203,3 +203,13 @@ def test_sentences_written_before_the_length_limit_are_kept():
     assert (worked(made), made["sections"][0]["formulas"]) == (None, [])
     with pytest.raises(ModelUnavailable):
         list(reply("Nerede?", material(), FakeModel(CutOff('{"found": true, "sent'))))
+
+
+def test_a_calculation_already_checked_is_not_worked_out_again():
+    solved = {"steps": [{"say": "Iskaların payı.", "tree": None, "value": "0,05"}], "status": "x"}
+    said_again = {"text": "Iskaların payı 0,05 çıkar.", "quote": ""}
+    model = FakeModel({"found": True, "sentences": [said_again], "formulas": []})
+    events = list(reply("örnek 1'i anlamadım", material("example"), model, solved=solved))
+    assert [e["type"] for e in events] == ["sentence", "solution", "done"]
+    assert events[1]["solution"] == solved and len(model.prompts) == 1
+    assert "SOLVED" in model.prompts[0][1]

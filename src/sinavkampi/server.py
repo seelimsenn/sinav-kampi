@@ -395,6 +395,17 @@ def _routes(
 
         return StreamingResponse(lines(), media_type="application/x-ndjson")
 
+    def solved_in_lesson(doc_id: str, chosen: list) -> dict | None:
+        """The checked calculation of an example, if its lesson has been written."""
+        if len(chosen) != 1 or chosen[0].kind != "example":
+            return None
+        lesson = store.get_lesson(doc_id, chosen[0].id)
+        return (
+            next((s["solution"] for s in lesson["sections"] if s["solution"]), None)
+            if lesson
+            else None
+        )
+
     def converse(doc_id: str, body: Ask, stopped: threading.Event) -> Iterator[dict]:
         model = llm.stopped_by(stopped)
         topics = studio.topics(doc_id)
@@ -421,7 +432,12 @@ def _routes(
                 previous = (last["question"], said)
             material = studio.material(doc_id, chosen)
             for event in tutor_reply(
-                body.question, material, model, previous=previous, named=found.named
+                body.question,
+                material,
+                model,
+                previous=previous,
+                named=found.named,
+                solved=solved_in_lesson(doc_id, chosen),
             ):
                 if stopped.is_set():
                     return
