@@ -235,6 +235,13 @@ def _routes(
             "reading": reading_of(document.id) if document.status == "ready" else None,
         }
 
+    def weak_topics(doc_id: str, topics: list) -> list[dict]:
+        """The topics with the most questions still answered wrongly, three at most."""
+        titles = [entry["question"].topic for entry in exams.missed(doc_id)]
+        counted = [(titles.count(t.title), t.id, t.title) for t in topics if t.title in titles]
+        counted.sort(key=lambda row: (-row[0], row[1]))
+        return [{"topic": i, "title": title, "missed": n} for n, i, title in counted[:3]]
+
     def reading_of(doc_id: str) -> dict | None:
         """How far the student has come: topics opened, and the one to go on with."""
         topics = studio.topics(doc_id)
@@ -243,9 +250,13 @@ def _routes(
         place = store.get_setting(f"place:{doc_id}")
         at = place if place is not None and 0 <= place < len(topics) else 0
         opened = [t for t in store.get_setting(f"read:{doc_id}", []) if t < len(topics)]
+        later = [t for t in [*range(at + 1, len(topics)), *range(at)] if t not in opened]
         return {
             "topics": len(topics),
             "read": len(opened),
+            "opened": opened,
+            "next": {"topic": later[0], "title": topics[later[0]].title} if later else None,
+            "weak": weak_topics(doc_id, topics),
             "started": place is not None,
             "topic": at,
             "title": topics[at].title,

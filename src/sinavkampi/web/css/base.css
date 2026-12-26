@@ -1,5 +1,5 @@
-/* A dark board, white pages on it, and one colour: the highlighter that marks what the note
-   itself says. */
+/* A study desk: paper to read on, ink for the words, and one colour, the highlighter that marks
+   what the note itself says. The same desk in the evening when the view is dark. */
 
 @font-face { font-family: "Hanken Grotesk"; font-weight: 400; font-display: swap;
   src: url("/fonts/hanken-grotesk-400.woff2") format("woff2"); }
@@ -9,21 +9,30 @@
   src: url("/fonts/hanken-grotesk-600.woff2") format("woff2"); }
 
 :root {
-  color-scheme: dark;
-  --ground: #0f1815;
-  --raise: #17231e;
-  --line: #2a3a33;
-  --chalk: #edeae0;
-  --dim: #a3b0a9;
-  --mark: #f3d74b;
-  --mark-soft: rgb(243 215 75 / 22%);
+  color-scheme: light dark;
+  --ground: light-dark(#f6f2e9, #1a1916);
+  --raise: light-dark(#ebe5d6, #262420);
+  --line: light-dark(#d8d1bf, #3b3831);
+  --chalk: light-dark(#23221d, #e8e3d6);    /* the ink */
+  --dim: light-dark(#5b584e, #aca695);
+  --added: light-dark(#3a382f, #d0cbbd);    /* words the model added */
+  --mark: #f3d74b;                          /* the highlighter itself */
+  --mark-text: light-dark(#6c5200, #f3d74b); /* the same colour where it has to be read */
+  --mark-line: light-dark(#c29b00, rgb(243 215 75 / 70%));
+  --lit: light-dark(rgb(243 215 75 / 48%), rgb(243 215 75 / 22%));
   --mark-ink: #1b1803;
-  --wrong: #f29a84;
-  --paper: #fcfbf7;
+  --wrong: light-dark(#9d3620, #f29a84);
+  --scrim: light-dark(rgb(246 242 233 / 96%), rgb(14 13 11 / 95%));
+  --strong: light-dark(#000, #fff);
+  --paper: #fcfbf7;                         /* a page of the note is white in both */
+  --read: Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --bar: 60px;
   --ease: cubic-bezier(0.65, 0, 0.35, 1);
-  --shadow: 0 24px 60px -20px rgb(0 0 0 / 70%), 0 6px 18px -8px rgb(0 0 0 / 60%);
+  --shadow: 0 18px 44px -22px light-dark(rgb(60 48 20 / 45%), rgb(0 0 0 / 75%)),
+    0 2px 8px -3px light-dark(rgb(60 48 20 / 30%), rgb(0 0 0 / 60%));
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; }
@@ -36,11 +45,11 @@ body {
 }
 ::selection { background: var(--mark); color: var(--mark-ink); }
 input, button, textarea, select { font: inherit; color: inherit; }
-input, textarea { caret-color: var(--mark); }
+input, textarea { caret-color: var(--mark-text); }
 h1, h2, h3 { font-weight: 500; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
 p { text-wrap: pretty; }
 a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
-:focus-visible { outline: 2px solid var(--mark); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--mark-text); outline-offset: 3px; }
 main:focus { outline: none; }
 math { font-size: 1.1em; }
 math[display="block"] { overflow-x: auto; overflow-y: hidden; padding: 0.15em 0; }
@@ -84,7 +93,7 @@ math[display="block"] { overflow-x: auto; overflow-y: hidden; padding: 0.15em 0;
   border: 0; border-radius: 10px; cursor: pointer;
   background: var(--chalk); color: var(--ground); font-weight: 600; text-decoration: none;
 }
-.button:hover { background: #fff; }
+.button:hover { background: var(--strong); }
 .button[disabled] { opacity: 0.45; cursor: default; }
 .button.ghost { background: var(--raise); color: var(--chalk); font-weight: 500; }
 .button.ghost:hover { background: var(--line); }
@@ -99,7 +108,7 @@ math[display="block"] { overflow-x: auto; overflow-y: hidden; padding: 0.15em 0;
 .choice span { display: block; min-width: 76px; padding: 7px 16px; border-radius: 7px;
   text-align: center; color: var(--dim); }
 .choice input:checked + span { background: var(--chalk); color: var(--ground); font-weight: 600; }
-.choice input:focus-visible + span { outline: 2px solid var(--mark); outline-offset: 2px; }
+.choice input:focus-visible + span { outline: 2px solid var(--mark-text); outline-offset: 2px; }
 .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 8px; }
 
 /* a page of the note, with its highlighted lines */
@@ -125,10 +134,10 @@ math[display="block"] { overflow-x: auto; overflow-y: hidden; padding: 0.15em 0;
 .settings h2 { font-size: 18px; margin-bottom: 6px; }
 .settings .models { margin: 14px 0; display: grid; gap: 8px; }
 .settings label { display: flex; gap: 10px; align-items: center; cursor: pointer; }
-.settings input { accent-color: var(--mark); }
+.settings input { accent-color: var(--mark-text); }
 
 .waiting { display: flex; align-items: center; gap: 12px; color: var(--dim); }
-.waiting::before { content: ""; width: 30px; height: 2px; background: var(--mark);
+.waiting::before { content: ""; width: 30px; height: 2px; background: var(--mark-line);
   animation: sweep 1.4s var(--ease) infinite; transform-origin: left; }
 @keyframes sweep { 0% { transform: scaleX(0); } 60% { transform: scaleX(1); }
   100% { transform: scaleX(1); opacity: 0; } }

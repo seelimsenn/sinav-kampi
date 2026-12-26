@@ -1,18 +1,18 @@
 import * as api from "./api.js";
 import { h, icon, redraw } from "./dom.js";
 import { ExamView } from "./exam.js";
-import { HomeView } from "./home.js";
+import { HomeView, TourView } from "./home.js";
 import { errorText, lang, switchLang, t } from "./i18n.js";
 import { MissedView } from "./missed.js";
 import { StudyView } from "./study.js";
 
-// Addresses: #/  ·  #/d/<doc>  ·  #/d/<doc>/t/<topic>  ·  #/d/<doc>/test  ·  #/d/<doc>/test/<exam>
+// Addresses: #/  ·  #/tour  ·  #/d/<doc>  ·  #/d/<doc>/t/<topic>  ·  #/d/<doc>/test  ·  #/d/<doc>/test/<exam>
 //            #/d/<doc>/missed
 
 const main = document.getElementById("main");
 const bar = document.getElementById("bar");
 const notices = document.getElementById("notices");
-const VIEWS = { home: HomeView, study: StudyView, test: ExamView, missed: MissedView };
+const VIEWS = { home: HomeView, tour: TourView, study: StudyView, test: ExamView, missed: MissedView };
 
 const app = { status: null, view: null, key: "", doc: null, problem: null };
 
@@ -23,7 +23,7 @@ export const go = (path) => {
 
 function readAddress() {
   const [, kind, docId, place, value] = location.hash.replace(/^#/, "").split("/");
-  if (kind !== "d" || !docId) return { name: "home" };
+  if (kind !== "d" || !docId) return { name: kind === "tour" ? "tour" : "home" };
   if (place === "test") return { name: "test", docId, examId: value ?? null };
   if (place === "missed") return { name: "missed", docId };
   return { name: "study", docId, topic: place === "t" ? Number(value) : null };
@@ -66,7 +66,7 @@ function setDoc(doc) {
 
 function drawBar(address = readAddress()) {
   document.getElementById("skip").textContent = t("skip");
-  const inDocument = address.name !== "home";
+  const inDocument = Boolean(address.docId);
   if (!inDocument) document.title = "Sınav kampı";
   const doc = app.doc?.id === address.docId ? app.doc : null;
   const link = (name, path, label, extra) =>
@@ -100,6 +100,7 @@ function drawBar(address = readAddress()) {
         },
         t("otherLang"),
       ),
+      themeButton(),
       h(
         "button",
         {
@@ -114,6 +115,19 @@ function drawBar(address = readAddress()) {
     ),
   );
   drawSettings();
+}
+
+function themeButton() {
+  const label = t(theme.dark() ? "lightView" : "darkView");
+  const press = () => {
+    theme.toggle();
+    drawBar();
+  };
+  return h(
+    "button",
+    { class: "icon", type: "button", title: label, "aria-label": label, on: { click: press } },
+    icon(theme.dark() ? "sun" : "moon"),
+  );
 }
 
 function changeLanguage() {
@@ -212,5 +226,6 @@ async function refreshStatus() {
 
 addEventListener("hashchange", route);
 addEventListener("focus", refreshStatus);
+theme.onSystem(() => drawBar());
 await refreshStatus();
 await route();

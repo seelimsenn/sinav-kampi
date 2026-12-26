@@ -38,19 +38,19 @@
 .lesson h1 { font-size: 34px; margin: 6px 0 8px; }
 .lesson h2, .talk h2 { font-size: 22px; margin: 40px 0 14px; }
 .key { display: flex; gap: 22px; font-size: 14px; color: var(--dim); margin-bottom: 26px; }
-.key-note { border-left: 2px solid rgb(243 215 75 / 70%); padding-left: 9px; }
+.key-note { border-left: 2px solid var(--mark-line); padding-left: 9px; }
 .part { position: relative; margin-bottom: 18px; }
-.part.added { color: #d2d8d2; }
+.part.added { color: var(--added); }
 /* Where a paragraph comes from the note: a thin line beside it, and no colour behind the words. */
 .part.note::before { content: ""; position: absolute; left: -12px; top: 7px; bottom: 7px; width: 2px;
-  background: rgb(243 215 75 / 70%); }
+  background: var(--mark-line); }
 .said { border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
   transition: background-color 0.2s; }
 .part.note .said { cursor: pointer; }
-.said.lit { background: rgb(243 215 75 / 22%); }
+.said.lit { background: var(--lit); }
 .part .tag { position: absolute; right: calc(100% + 18px); top: 5px; width: 96px; text-align: right;
   font-size: 13px; line-height: 1.35; color: var(--dim); }
-.part .tag.from { background: none; border: 0; cursor: pointer; color: var(--mark);
+.part .tag.from { background: none; border: 0; cursor: pointer; color: var(--mark-text);
   padding: 4px 0; margin-top: -4px; }
 .part button.tag:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 
@@ -123,7 +123,7 @@ p.wrong { color: var(--wrong); }
 @media (max-width: 1080px) {
   .study.reading { grid-template-columns: 230px minmax(0, 1fr); }
   .reading .side { position: fixed; inset: 0; z-index: 25; height: auto; padding: 20px;
-    background: rgb(8 13 11 / 95%); display: none; }
+    background: var(--scrim); display: none; }
   .reading .side.open { display: grid; }
   .pager .close { display: grid; }
   .study.overview { grid-template-columns: 230px minmax(0, 1fr); }
@@ -149,6 +149,9 @@ p.wrong { color: var(--wrong); }
   .calc b { font-size: 20px; }
 }
 
+/* Long reading is set in a book face; names, buttons and numbers stay as they are. */
+.lesson .part p, .lesson > section > p, .talk .part p, .draft p, .worked .problem, .steps p,
+.formula dl, .scene-text .part p { font-family: var(--read); }
 .draft p { max-width: 62ch; margin: 0 0 1rem; line-height: 1.7; color: var(--dim); }
 
 .worked .problem { max-width: 62ch; margin: 0 0 1rem; line-height: 1.7; }

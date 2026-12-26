@@ -332,13 +332,13 @@ export class StudyView {
 
   get pointing() {
     return {
-      onPage: (page, rects) => this.turnTo(page, true, rects),
-      onPoint: (sentence, tapped) => this.point(sentence, tapped),
+      onPage: (page, rects, from) => this.turnTo(page, true, rects, from),
+      onPoint: (sentence, tapped, from) => this.point(sentence, tapped, from),
     };
   }
 
   /** Lights on the page beside the lesson what the sentence pointed at comes from. */
-  point(sentence, tapped = false) {
+  point(sentence, tapped = false, from = null) {
     if (!sentence) {
       for (const line of this.side.querySelectorAll(".hl.lit")) line.remove();
       return;
@@ -346,7 +346,16 @@ export class StudyView {
     if (sentence.page !== this.page) this.turnTo(sentence.page);
     const picture = this.side.querySelector(".sheet");
     if (picture) light(picture, sentence.rects ?? []);
-    if (tapped) this.side.classList.add("open");
+    if (tapped) {
+      this.side.classList.add("open");
+      this.toPage(from, picture);
+    }
+  }
+
+  /** The words go to the place of the page they came from. */
+  toPage(from, picture) {
+    const line = picture?.querySelector(".hl.lit");
+    if (from && line) fly(from.getClientRects()[0], line.getBoundingClientRect());
   }
 
   lessonBody(lesson, checking) {
@@ -470,14 +479,15 @@ export class StudyView {
     );
   }
 
-  turnTo(page, reveal = false, rects = []) {
+  turnTo(page, reveal = false, rects = [], from = null) {
     this.page = page;
     this.drawSide();
     const picture = this.side.querySelector(".sheet");
     if (picture && rects.length) light(picture, rects);
     if (reveal) {
       this.side.classList.add("open");
-      play(this.side.querySelector(".sheet"), [{ transform: "scale(0.97)" }, { transform: "none" }], { duration: 500 });
+      if (from) this.toPage(from, picture);
+      else play(this.side.querySelector(".sheet"), [{ transform: "scale(0.97)" }, { transform: "none" }], { duration: 500 });
     }
   }
 

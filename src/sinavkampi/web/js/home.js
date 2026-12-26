@@ -1,4 +1,5 @@
-// The opening: your notes, and what the app does with one, shown on the sample note.
+// The desk: the course you are on, where you stopped, what comes next and what went wrong.
+// And, on its own page, what the app does with a note.
 import * as api from "./api.js";
 import { announce, confirmRow, h, icon, redraw } from "./dom.js";
 import { t } from "./i18n.js";
@@ -15,12 +16,7 @@ export class HomeView {
   }
 
   async open(main) {
-    this.left = h("div", { class: "hero-text" });
-    this.object = h("div", { class: "hero-object" });
-    this.right = h("div", { class: "hero-numbers" });
-    this.hero = h("section", { class: "hero" }, this.left, this.object, this.right);
-    this.below = h("div", {});
-    main.replaceChildren(this.hero, this.below);
+    this.desk = h("div", { class: "desk" });
     this.input = h("input", {
       type: "file",
       accept: "application/pdf,.pdf",
@@ -28,14 +24,14 @@ export class HomeView {
       tabindex: "-1",
       on: { change: () => this.upload(this.input.files[0]) },
     });
-    main.append(this.input);
+    main.replaceChildren(this.desk, this.input);
     this.drop = (event) => {
       event.preventDefault();
       if (event.type === "drop") this.upload(event.dataTransfer.files[0]);
     };
     addEventListener("dragover", this.drop);
     addEventListener("drop", this.drop);
-    [this.docs, this.demo] = await Promise.all([api.get("/docs"), loadDemo()]);
+    this.docs = await api.get("/docs");
     if (!this.alive) return;
     this.render();
     this.poll();
@@ -46,7 +42,6 @@ export class HomeView {
     clearTimeout(this.timer);
     removeEventListener("dragover", this.drop);
     removeEventListener("drop", this.drop);
-    this.stopStory?.();
   }
 
   relabel() {
@@ -64,24 +59,12 @@ export class HomeView {
         const done = this.docs.find((d) => before.includes(d.id) && d.status === "ready");
         // The note just added is opened as soon as it can be read.
         if (done && this.opening === done.id) return this.context.go(`/d/${done.id}`);
-        this.drawText();
-        if (done) this.drawObject();
+        this.render();
       } catch (error) {
         this.context.report(error);
       }
       this.poll();
     }, 800);
-  }
-
-  render() {
-    this.drawText();
-    this.drawObject();
-    this.stopStory?.();
-    this.stopStory = null;
-    if (!this.demo) return this.below.replaceChildren();
-    const { node, stop } = story(this.demo, () => this.input.click());
-    this.stopStory = stop;
-    this.below.replaceChildren(node);
   }
 
   /** The note to go on with: the one read last, else the newest that can be read. */
@@ -90,7 +73,7 @@ export class HomeView {
     return ready.find((d) => d.reading?.last) ?? ready[0];
   }
 
-  drawText() {
+  render() {
     const doc = this.current();
     const add = h(
       "button",
@@ -99,61 +82,80 @@ export class HomeView {
     );
     const sample = h("button", { class: "plain", type: "button", on: { click: () => this.sample() } }, t("openSample"));
     const others = this.docs.filter((d) => d !== doc);
-    const resume = doc?.reading && [
-      h("p", { class: "quiet" }, doc.title),
-      h("h1", {}, doc.reading.title),
-      h(
-        "a",
-        { class: "button", href: `#/d/${doc.id}/t/${doc.reading.topic}` },
-        t(doc.reading.started ? "resumeButton" : "startButton"),
-      ),
-      h("a", { class: "plain whole", href: `#/d/${doc.id}` }, t("openNote")),
+    const shelf = others.length > 0 && [
+      doc && h("h2", {}, t("desk.otherNotes")),
+      h("ul", { class: "shelf" }, others.map((d) => this.row(d))),
     ];
-    const parts = this.docs.length
-      ? [
-          resume || h("h1", {}, t("goOn")),
-          (resume ? others : this.docs).length > 0 && [
-            resume && h("h2", { class: "shelf-title" }, t("otherNotes")),
-            h("ul", { class: "shelf" }, (resume ? others : this.docs).map((d) => this.row(d))),
+    redraw(
+      this.desk,
+      doc?.reading && [this.now(doc), this.weak(doc)],
+      !this.docs.length &&
+        h("section", { class: "now" }, h("h1", {}, t("desk.empty")), h("p", { class: "quiet" }, t("desk.emptyMore"))),
+      h(
+        "section",
+        { class: "notes" },
+        shelf,
+        h("p", { class: "actions" }, add, sample, h("a", { class: "plain", href: "#/tour" }, t("desk.tour"))),
+        h("p", { class: "quiet small" }, t("dropHint")),
+      ),
+    );
+  }
+
+  now(doc) {
+    const reading = doc.reading;
+    const address = `#/d/${doc.id}`;
+    const opened = new Set(reading.opened);
+    const ticks = Array.from({ length: reading.topics }, (_, id) =>
+      h("li", { class: `${opened.has(id) ? "read" : ""}${id === reading.topic ? " here" : ""}` }),
+    );
+    const page = sheet({ src: pageImage(doc.id, reading.page, 800), ratio: 0.707, label: t("openNote") });
+    // The real shape of the page is known only once it has loaded.
+    const image = page.querySelector("img");
+    image.addEventListener("load", () => {
+      const ratio = image.naturalWidth / image.naturalHeight;
+      page.style.aspectRatio = ratio;
+      page.style.setProperty("--ratio", ratio);
+    });
+    return h(
+      "section",
+      { class: "now" },
+      h("p", { class: "course" }, doc.title),
+      h("p", { class: "quiet" }, t(reading.started ? "desk.leftAt" : "desk.startAt")),
+      h("h1", {}, reading.title),
+      h("a", { class: "button go", href: `${address}/t/${reading.topic}` }, t(reading.started ? "desk.go" : "desk.begin")),
+      h("a", { class: "desk-page", href: address, "aria-label": t("openNote") }, page),
+      h("ol", { class: "ticks", "aria-hidden": "true" }, ticks),
+      h("p", { class: "quiet" }, reading.read ? t("desk.progress", reading.read, reading.topics) : t("desk.nothingRead", reading.topics)),
+      reading.next &&
+        h("p", { class: "next-topic" }, h("span", { class: "quiet" }, t("desk.next")), " ", h("a", { href: `${address}/t/${reading.next.topic}` }, reading.next.title)),
+    );
+  }
+
+  weak(doc) {
+    const address = `#/d/${doc.id}`;
+    const { weak } = doc.reading;
+    const exam = doc.last_exam;
+    return h(
+      "section",
+      { class: "weak" },
+      h("h2", {}, t("desk.weak")),
+      weak.length > 0
+        ? [
+            h(
+              "ul",
+              {},
+              weak.map((w) =>
+                h("li", {}, h("a", { href: `${address}/t/${w.topic}` }, w.title), h("span", { class: "count" }, t("desk.wrong", w.missed))),
+              ),
+            ),
+            h("a", { class: "button ghost", href: `${address}/missed` }, t("desk.redo")),
+          ]
+        : [
+            h("p", { class: "quiet" }, t(exam ? "desk.noWrong" : "desk.noExam")),
+            h("a", { class: "button ghost", href: `${address}/test` }, t("flow.test")),
           ],
-        ]
-      : [h("h1", {}, t("pitch")), h("p", { class: "quiet" }, t("pitchMore"))];
-    redraw(this.left, ...parts, h("p", { class: "actions" }, add, sample), h("p", { class: "quiet small" }, t("dropHint")));
-  }
-
-  drawObject() {
-    const doc = this.current();
-    let picture = null;
-    let numbers = [];
-    const figure = (value, label) => h("div", { class: "figure" }, h("b", {}, value), h("span", {}, label));
-    if (doc) {
-      const page = doc.reading?.page ?? 1;
-      picture = sheet({ src: pageImage(doc.id, page), ratio: this.demo?.ratio ?? 0.707, label: doc.title });
-      // The real shape of the page is known only once it has loaded.
-      const image = picture.querySelector("img");
-      image.addEventListener("load", () => {
-        const ratio = image.naturalWidth / image.naturalHeight;
-        picture.style.aspectRatio = ratio;
-        picture.style.setProperty("--ratio", ratio);
-      });
-      if (doc.reading) numbers.push(figure(`${doc.reading.read}/${doc.reading.topics}`, t("readCount")));
-      if (doc.last_exam) numbers.push(figure(`${doc.last_exam.correct}/${doc.last_exam.total}`, t("score")));
-      const href = doc.reading ? `#/d/${doc.id}/t/${doc.reading.topic}` : `#/d/${doc.id}`;
-      picture = h("a", { href, class: "open-page", "aria-label": doc.reading?.title ?? doc.title }, picture);
-    } else if (this.demo) {
-      picture = sheet({ src: this.demo.page.src, ratio: this.demo.ratio, label: this.demo.title });
-      numbers = [
-        figure(this.demo.pages, t("scene.pageCount")),
-        figure(this.demo.topics.length, t("scene.topicCount")),
-      ];
-    }
-    redraw(this.object, picture);
-    redraw(this.right, ...numbers, this.demo && h("a", { class: "plain more", href: "#/", on: { click: (e) => this.scrollDown(e) } }, t("scrollOn")));
-  }
-
-  scrollDown(event) {
-    event.preventDefault();
-    this.below.scrollIntoView({ behavior: "smooth" });
+      exam && h("p", { class: "quiet" }, t("desk.lastExam", exam.correct, exam.total)),
+    );
   }
 
   row(doc) {
@@ -217,6 +219,57 @@ export class HomeView {
       scrollTo(0, 0);
       this.render();
       this.poll();
+    } catch (error) {
+      this.context.report(error);
+    }
+  }
+}
+
+/** What the app does with a note, scene by scene, on the sample. */
+export class TourView {
+  constructor(context) {
+    this.context = context;
+    this.alive = true;
+    this.demo = null;
+  }
+
+  async open(main) {
+    this.input = h("input", {
+      type: "file",
+      accept: "application/pdf,.pdf",
+      class: "unseen",
+      tabindex: "-1",
+      on: { change: () => this.upload() },
+    });
+    this.node = h("div", {});
+    main.replaceChildren(this.node, this.input);
+    this.demo = await loadDemo();
+    if (this.alive) this.relabel();
+  }
+
+  close() {
+    this.alive = false;
+    this.stop?.();
+  }
+
+  relabel() {
+    this.stop?.();
+    this.stop = null;
+    if (!this.demo) return this.node.replaceChildren(h("p", { class: "empty quiet" }, t("desk.noTour")));
+    const { node, stop } = story(this.demo, () => this.input.click());
+    this.stop = stop;
+    this.node.replaceChildren(node);
+  }
+
+  async upload() {
+    const file = this.input.files[0];
+    if (!file) return;
+    const form = new FormData();
+    form.append("file", file);
+    try {
+      this.context.clear();
+      await api.post("/docs", form);
+      this.context.go("/");
     } catch (error) {
       this.context.report(error);
     }

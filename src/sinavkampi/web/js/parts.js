@@ -44,7 +44,7 @@ export function prose(sentences, { onPage, onPoint } = {}) {
       },
       click: (event) => {
         event.currentTarget.classList.add("lit");
-        onPoint?.(sentence, true);
+        onPoint?.(sentence, true, event.currentTarget);
       },
     },
   });
@@ -59,7 +59,7 @@ export function prose(sentences, { onPage, onPoint } = {}) {
             class: "tag from",
             type: "button",
             title: t("showLine", group.page),
-            on: { click: () => onPage?.(group.page, rects) },
+            on: { click: (event) => onPage?.(group.page, rects, event.currentTarget.parentElement.querySelector("p")) },
           },
           t("fromPage", group.page),
         )
