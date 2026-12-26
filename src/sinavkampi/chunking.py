@@ -31,7 +31,7 @@ class _Unit:
     is_heading: bool
 
 
-def _is_heading(line: str) -> bool:
+def is_heading(line: str) -> bool:
     words = line.split()
     letters = sum(c.isalpha() for c in line)
     return (
@@ -55,7 +55,7 @@ def _sentences(text: str, start: int, end: int):
 
 def _units(text: str):
     for paragraph in _PARAGRAPH.finditer(text):
-        heading = _is_heading(paragraph.group().strip())
+        heading = is_heading(paragraph.group().strip())
         first = True
         span = (paragraph.start(), paragraph.end())
         # "1. Kümeler" is one heading, not two sentences.
