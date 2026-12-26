@@ -9,16 +9,19 @@ from pathlib import Path
 
 import typst
 
-SOURCE = Path(__file__).with_name("olasiligin-temelleri.typ")
-TARGET = SOURCE.with_suffix(".pdf")
-FIXED_DATE = datetime(2026, 12, 25, tzinfo=UTC)
+NOTES = {  # name -> the document date fixed in its source
+    "olasiligin-temelleri": datetime(2026, 12, 25, tzinfo=UTC),
+    "surekli-degiskenler": datetime(2026, 12, 26, tzinfo=UTC),
+}
 
 
 def build() -> None:
-    pdf = typst.compile(SOURCE, format="pdf", ignore_system_fonts=True, timestamp=FIXED_DATE)
-    TARGET.write_bytes(pdf)
+    for name, date in NOTES.items():
+        source = Path(__file__).with_name(f"{name}.typ")
+        pdf = typst.compile(source, format="pdf", ignore_system_fonts=True, timestamp=date)
+        source.with_suffix(".pdf").write_bytes(pdf)
+        print(f"{name}.pdf written")
 
 
 if __name__ == "__main__":
     build()
-    print(f"{TARGET.name} written")

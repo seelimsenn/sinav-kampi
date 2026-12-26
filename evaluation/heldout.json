@@ -1,0 +1,6 @@
+{
+  "document": "sample/surekli-degiskenler.pdf",
+  "lesson_topics": [1, 3, 4, 5, 6],
+  "tutor": ["örnek 4 ü anlamadım açıkla", "daha ayrıntılı açıkla", "düzgün dağılım nedir"],
+  "exam_size": 10
+}
