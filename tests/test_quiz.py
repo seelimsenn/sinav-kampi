@@ -1,0 +1,155 @@
+import random
+
+from fakes import FakeModel
+
+from sinavkampi.ollama import ModelUnavailable
+from sinavkampi.outline import Segment, Topic
+from sinavkampi.quiz import REASONS, _attempt, make, materials, plan
+from sinavkampi.types import Page
+
+TEXT = (
+    "Örnek 1\n\nBir sulama vanasının arızasız süresi 4 ay ortalamalı üstel dağılımlıdır. "
+    "5 aydan uzun çalışma olasılığı nedir?"
+)
+PAGES = [Page(1, TEXT, "text")]
+EXAMPLE = Topic(0, "Örnek 1", "example", (Segment(1, 0, len(TEXT)),))
+
+PROMPT = (
+    "Bir pompanın ömrü ortalaması 4 yıl olan üstel dağılıma uyuyor. Birbirinden bağımsız 3 "
+    "pompadan en az birinin 6 yıldan uzun çalışma olasılığı kaçtır?"
+)
+STEPS = [
+    {"say": "Oran.", "name": "lambda", "expression": "1/4"},
+    {"say": "Bir pompa.", "name": "p", "expression": "exp(-lambda*6)"},
+    {"say": "En az biri.", "name": "s", "expression": "1 - (1-p)^3"},
+]
+CALC = {"question": PROMPT, "steps": STEPS, "wrong": []}
+SECOND = {"steps": STEPS}
+
+
+def run(*replies, count=1, level="medium", seed=1, topics=(EXAMPLE,), made=()):
+    model = FakeModel(*replies, *[ModelUnavailable("bad_output")] * 40)
+    events = list(make(topics, PAGES, {}, model, count=count, level=level, seed=seed, made=made))
+    return events, model
+
+
+def questions(events):
+    return [e["question"] for e in events if e["type"] == "question"]
+
+
+def reasons(events):
+    return [e["reason"] for e in events if e["type"] == "rejected"]
+
+
+def test_a_calculation_both_readings_agree_on():
+    events, model = run(CALC, SECOND)
+    (question,) = questions(events)
+    assert question.answer == "0,5311"
+    assert len(set(question.options)) == 4
+    assert question.answer in question.options
+    assert [step["value"] for step in question.steps] == ["0,25", "0,2231", "0,5311"]
+    assert set(question.notes) <= set(question.options) - {question.answer}
+    assert (question.level, question.sort) == ("medium", "calc")
+    assert events[-1] == {"type": "done", "made": 1, "asked": 1}
+    # The second reading gets the question alone, without the first solution.
+    assert "exp(-lambda*6)" not in model.prompts[1][1]
+
+
+def test_a_second_reading_with_another_result_rejects():
+    other = {"steps": [{"say": "", "name": "", "expression": "exp(-6/4)"}]}
+    events, _ = run(CALC, other, other)
+    assert reasons(events)[0] == "second_solution_differs"
+
+
+def test_a_number_the_question_does_not_give_rejects():
+    steps = [{"say": "", "name": "", "expression": "exp(-7/4)"}]
+    events, _ = run({**CALC, "steps": steps})
+    assert reasons(events)[0] == "stray_number"
+
+
+def test_a_step_that_is_not_arithmetic_rejects():
+    steps = [{"say": "", "name": "", "expression": "integral(f)"}]
+    events, _ = run({**CALC, "steps": steps})
+    assert reasons(events)[0] == "not_computable"
+
+
+def test_a_prompt_that_points_at_the_note_rejects():
+    events, _ = run({**CALC, "question": "Örnek 1'deki vananın olasılığı kaçtır?"})
+    assert reasons(events)[0] == "refers_to_source"
+
+
+def test_every_reason_is_listed():
+    assert {"bad_output", "duplicate", "solver_disagrees"} <= set(REASONS)
+
+
+CHOICE = {
+    "question": "Bir araştırmacı iki arıza arasındaki süreyi inceliyor. Hangi dağılım uygundur?",
+    "answer": "Süreyi veren üstel dağılım",
+    "wrong": [
+        "Sayıyı veren Poisson dağılımı",
+        "Tek denemeli Bernoulli dağılımı",
+        "Sabit denemeli binom dağılımı",
+    ],
+    "why": "Süre ölçülüyor.",
+    "quote": "Bir sulama vanasının arızasız süresi 4 ay ortalamalı üstel dağılımlıdır.",
+}
+CONCEPT = Topic(1, "Üstel Dağılım", "concept", (Segment(1, 0, len(TEXT)),))
+
+
+def picks(system, user):
+    """Marks the option that names the exponential distribution."""
+    listed = user.split("⟦OPTIONS⟧")[1].split("⟦/OPTIONS⟧")[0].strip().splitlines()
+    return {line[0]: "üstel" in line for line in listed}
+
+
+def test_a_concept_question_the_second_reading_confirms():
+    events, _ = run(CHOICE, picks, level="easy", topics=(CONCEPT,))
+    (question,) = questions(events)
+    assert question.answer == "Süreyi veren üstel dağılım"
+    assert question.evidence.page == 1
+    assert question.explanation == "Süre ölçülüyor."
+
+
+def test_two_right_options_reject():
+    events, _ = run(
+        CHOICE, {"A": True, "B": True, "C": False, "D": False}, level="easy", topics=(CONCEPT,)
+    )
+    assert reasons(events)[0] == "solver_disagrees"
+
+
+def test_a_question_already_in_the_exam_is_not_asked_again():
+    first, _ = run(CALC, SECOND)
+    events, _ = run(CALC, count=2, made=questions(first))
+    assert reasons(events)[0] == "duplicate"
+
+
+def test_hard_plans_mix_calculations_with_questions_built_from_them():
+    slots = plan([EXAMPLE, CONCEPT], "hard", random.Random(0))
+    sorts = [next(slots).sort for _ in range(12)]
+    assert {"calc", "find_error", "what_if", "choice"} <= set(sorts)
+
+
+def built(sort, seed=0):
+    material = materials([EXAMPLE], PAGES, {}, "Turkish")[0]
+    model = FakeModel(CALC, SECOND)
+    return _attempt(material, sort, model, "hard", [], random.Random(seed), 0)
+
+
+def test_find_the_mistake_is_built_from_a_checked_calculation():
+    question = built("find_error")
+    assert question.answer in question.options
+    assert question.options == ("1. adım", "2. adım", "3. adım")
+    at = question.options.index(question.answer)
+    assert question.shown[at]["tree"] != question.steps[at]["tree"]
+    assert question.explanation
+    assert question.prompt.startswith(PROMPT)
+
+
+def test_what_would_change_is_worked_out_by_the_code():
+    for seed in range(8):
+        question = built("what_if", seed)
+        assert question.sort == "what_if"
+        assert question.answer in ("Artar", "Azalır", "Değişmez")
+        number = question.prompt.split("Sorudaki ")[1].split()[0]
+        # Doubling the mean or the time changes the odds one way, more pumps the other.
+        assert question.answer == {"4": "Artar", "6": "Azalır", "3": "Artar"}[number]

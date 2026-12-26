@@ -118,7 +118,7 @@ def _question(text: str) -> Question:
     data["options"] = tuple(data["options"])
     data["evidence"] = Evidence(**data["evidence"])
     # Older databases also hold fields that Question no longer has.
-    return Question(**{field.name: data[field.name] for field in fields(Question)})
+    return Question(**{f.name: data[f.name] for f in fields(Question) if f.name in data})
 
 
 class Store:
