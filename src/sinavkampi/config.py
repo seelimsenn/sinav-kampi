@@ -28,7 +28,7 @@ def load_settings(env: dict[str, str] | None = None) -> Settings:
     if urlsplit(url).hostname not in LOOPBACK_HOSTS:
         # Document text is sent to this address, so it must be this computer.
         raise ValueError(f"SINAV_KAMPI_OLLAMA_URL must point to this computer, got {url!r}")
-    chat_model = env.get("SINAV_KAMPI_MODEL", "qwen3.5:4b")
+    chat_model = env.get("SINAV_KAMPI_MODEL", "qwen3.5:9b")
     embed_model = env.get("SINAV_KAMPI_EMBED_MODEL", "qwen3-embedding:0.6b")
     for name, model in (("MODEL", chat_model), ("EMBED_MODEL", embed_model)):
         if is_cloud_name(model):

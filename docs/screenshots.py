@@ -1,6 +1,7 @@
 """Takes the README's pictures from the real app, the real model and the sample note.
 
-Needs Google Chrome and a running Ollama:
+Needs Google Chrome and a running Ollama. A run takes several minutes: lessons and questions are
+written while the script waits.
     uv run --with playwright python docs/screenshots.py
 """
 
@@ -19,14 +20,12 @@ from playwright.sync_api import Page, sync_playwright
 PORT = 8791
 URL = f"http://127.0.0.1:{PORT}"
 IMAGES = Path(__file__).with_name("images")
-QUESTIONS = [
-    "İki olayın bağımsız olması ne demek?",
-    "Koşullu olasılık formülü nedir?",
-]
-UNKNOWN = "Merkezi limit teoremi ne söyler?"
-ANSWER_TIMEOUT, EXAM_TIMEOUT = 120_000, 600_000
-FRAME_MS = 100
-LONGEST_STILL_MS = 1200  # a wait longer than this is shortened in the GIF
+TOPIC = "Toplam olasılık"
+FOLLOW_UP = "Bunu anlamadım, bir örnek daha verir misin?"
+DESK = {"width": 1440, "height": 900}
+PHONE = {"width": 390, "height": 844}
+MODEL_TIMEOUT = 1_800_000
+FRAME_MS = 80
 
 
 def main() -> None:
@@ -54,44 +53,70 @@ def wait_for_server() -> None:
 
 
 def take_all(browser) -> None:
-    desk = browser.new_page(viewport={"width": 1440, "height": 900}, locale="tr-TR")
     problems: list[str] = []
+    desk = browser.new_page(viewport=DESK, locale="tr-TR")
     desk.on("console", lambda m: problems.append(m.text) if m.type == "error" else None)
     desk.on("pageerror", lambda error: problems.append(str(error)))
     desk.goto(URL)
-    desk.wait_for_timeout(1200)
-    save(desk, "library")
-    desk.get_by_role("button", name="Örnek ders notunu aç").click()
-    desk.wait_for_selector(".study", timeout=ANSWER_TIMEOUT)
+    desk.wait_for_timeout(1500)
+    save(desk, "home")
+    desk.mouse.wheel(0, 2600)
+    desk.wait_for_timeout(1500)
+    save(desk, "story")
+    desk.mouse.wheel(0, -20000)
+    desk.get_by_role("button", name="Örnek notla dene").click()
+    desk.wait_for_selector(".study.overview .topics a")
+    address = desk.url
+
+    # The lesson of one topic: opening it moves it to the front of the queue.
+    link = desk.locator(".topics a", has_text=TOPIC)
+    link.click()
+    desk.wait_for_selector(".lesson h1")
+    started = time.monotonic()
+    desk.wait_for_selector(".draft p, .lesson .part", timeout=MODEL_TIMEOUT)
+    print(f"first sentence after {time.monotonic() - started:.0f} s")
+    desk.wait_for_selector(".lesson .part", timeout=MODEL_TIMEOUT)
+    print(f"lesson ready after {time.monotonic() - started:.0f} s")
+    desk.wait_for_timeout(2000)
+    save(desk, "lesson")
+    topic_address = desk.url
+
+    record_opening(browser, address, topic_address)
+
+    desk.locator("#question").fill(FOLLOW_UP)
+    desk.keyboard.press("Enter")
+    desk.wait_for_selector(".talk .turn")
+    desk.wait_for_selector(".ask .button:text-is('Sor')", timeout=MODEL_TIMEOUT)
+    desk.wait_for_timeout(1500)
+    desk.locator(".talk .turn").last.scroll_into_view_if_needed()
+    save(desk, "ask")
+
+    desk.get_by_role("link", name="Kendini dene").click()
+    desk.locator(".setup label", has_text="5").first.click()
+    desk.get_by_role("button", name="Sınavı başlat").click()
+    desk.wait_for_selector("form.question", timeout=MODEL_TIMEOUT)
+    desk.locator("form.question .option").first.click()
+    desk.get_by_role("button", name="Kontrol et").click()
+    desk.wait_for_selector(".after", timeout=MODEL_TIMEOUT)
     desk.wait_for_timeout(800)
-    record_answer(desk, QUESTIONS[0])
-    ask(desk, QUESTIONS[1])
-    save(desk, "study")
-    ask(desk, UNKNOWN)
-    save(desk, "not-in-document")
-    document = desk.url
-    take_exam(desk)
+    save(desk, "exam")
+    if desk.locator(".verdict-line.bad").count():
+        desk.get_by_role("link", name="Yanlışların").click()
+        desk.wait_for_selector(".missed-list .question")
+        desk.wait_for_timeout(800)
+        save(desk, "missed")
 
     phone = browser.new_page(
-        viewport={"width": 390, "height": 844},
-        locale="tr-TR",
-        device_scale_factor=2,
-        is_mobile=True,
-        has_touch=True,
+        viewport=PHONE, locale="tr-TR", device_scale_factor=2, is_mobile=True, has_touch=True
     )
-    phone.goto(document)
-    phone.locator(".index .marks").first.click()
-    phone.wait_for_timeout(1200)
-    save(phone, "phone-study")
-
-    dark = browser.new_page(
-        viewport={"width": 1440, "height": 900}, locale="en-US", color_scheme="dark"
-    )
-    dark.goto(document)
-    dark.get_by_role("button", name="Switch to English").click()
-    dark.locator(".index .marks").first.click()
-    dark.wait_for_timeout(1200)
-    save(dark, "study-dark-english")
+    phone.on("pageerror", lambda error: problems.append(str(error)))
+    phone.goto(topic_address)
+    phone.wait_for_selector(".lesson .part")
+    phone.wait_for_timeout(2000)
+    save(phone, "phone-lesson")
+    phone.goto(URL)
+    phone.wait_for_timeout(1500)
+    save(phone, "phone-home")
     if problems:
         raise SystemExit(f"console errors: {problems}")
 
@@ -101,85 +126,48 @@ def save(page: Page, name: str) -> None:
     print(f"docs/images/{name}.png")
 
 
-def ask(page: Page, question: str) -> None:
-    page.locator("#question").fill(question)
-    page.keyboard.press("Enter")
-    page.wait_for_selector(".stage-line, .note")
-    page.wait_for_selector(".ask .act:text-is('Sor')", timeout=ANSWER_TIMEOUT)
-    page.wait_for_timeout(1200)
-
-
-def record_answer(page: Page, question: str) -> None:
-    """Films one question from typing to the flag on the page."""
+def record_opening(browser, overview: str, topic_address: str) -> None:
+    """Films the lines of the page going to their place in the lesson and back."""
+    page = browser.new_page(viewport=DESK, locale="tr-TR")
+    page.goto(topic_address)
+    page.wait_for_selector(".lesson .part")
+    page.goto(overview)
+    page.wait_for_selector(".study.overview .stage img")
+    page.wait_for_timeout(1500)
     frames: list[tuple[Image.Image, int]] = []
 
-    def film(until, seconds: float) -> None:
+    def film(seconds: float) -> None:
         end = time.monotonic() + seconds
-        while time.monotonic() < end and not until():
+        while time.monotonic() < end:
             started = time.monotonic()
             shot = Image.open(io.BytesIO(page.screenshot())).convert("RGB")
             page.wait_for_timeout(max(1, FRAME_MS - (time.monotonic() - started) * 1000))
             took = round((time.monotonic() - started) * 1000)
             if frames and not ImageChops.difference(frames[-1][0], shot).getbbox():
                 last, shown = frames[-1]
-                frames[-1] = (last, min(shown + took, LONGEST_STILL_MS))
+                frames[-1] = (last, shown + took)
             else:
                 frames.append((shot, took))
 
-    field = page.locator("#question")
-    for end in range(4, len(question) + 4, 4):
-        field.fill(question[:end])
-        film(lambda: False, 0.05)
-    page.keyboard.press("Enter")
-    film(lambda: page.locator(".checked").count(), ANSWER_TIMEOUT / 1000)
-    film(lambda: False, 1.5)
-    if page.locator(".note").count() > 1:
-        page.locator(".note button").nth(1).click()
-        film(lambda: False, 2)
-    frames[-1] = (frames[-1][0], 2500)
+    film(0.8)
+    page.locator(".topics a", has_text=TOPIC).click()
+    film(2.2)
+    page.go_back()
+    film(2.0)
+    frames[-1] = (frames[-1][0], 1800)
     small = [shot.resize((960, 600), Image.Resampling.LANCZOS) for shot, _ in frames]
-    palette = small[-1].quantize(128)
+    palette = small[len(small) // 2].quantize(128)
     first, *rest = [shot.quantize(palette=palette, dither=Image.Dither.NONE) for shot in small]
     first.save(
-        IMAGES / "ask.gif",
+        IMAGES / "open-topic.gif",
         save_all=True,
         append_images=rest,
         duration=[shown for _, shown in frames],
         loop=0,
         optimize=True,
     )
-    print("docs/images/ask.gif")
-
-
-def take_exam(page: Page) -> None:
-    """Sits a five-question exam and marks option A or "bilmiyorum", so some answers are wrong."""
-    page.get_by_role("link", name="Sınav", exact=True).click()
-    page.get_by_role("button", name="Sınavı hazırla").click()
-    page.wait_for_selector("text=Sınavı bitir", timeout=EXAM_TIMEOUT)
-    count = page.locator(".go-list li").count()
-    pictured = False
-    for number in range(count):
-        if page.locator(".options").count():
-            page.keyboard.press("a")
-            if not pictured:
-                page.wait_for_timeout(400)
-                save(page, "exam-question")
-                pictured = True
-        else:
-            page.locator("#short-answer").fill("bilmiyorum")
-            page.keyboard.press("Tab")
-        if number < count - 1:
-            page.get_by_role("button", name="Sonraki soru").click()
-            page.wait_for_timeout(500)
-    page.get_by_role("button", name="Sınavı bitir").click()
-    page.wait_for_selector(".result", timeout=ANSWER_TIMEOUT)
-    page.wait_for_timeout(1000)
-    save(page, "exam-result")
-    if page.locator(".turn-back").count():
-        page.locator(".turn-back").first.click()
-        page.wait_for_selector(".film")
-        page.wait_for_timeout(1200)
-        save(page, "missed-question")
+    print("docs/images/open-topic.gif")
+    page.close()
 
 
 if __name__ == "__main__":

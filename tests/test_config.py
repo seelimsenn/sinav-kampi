@@ -6,7 +6,7 @@ from sinavkampi.config import load_settings
 def test_defaults_stay_on_this_computer():
     settings = load_settings({})
     assert settings.ollama_url == "http://127.0.0.1:11434"
-    assert settings.chat_model == "qwen3.5:4b"
+    assert settings.chat_model == "qwen3.5:9b"
 
 
 def test_model_name_can_be_changed():
