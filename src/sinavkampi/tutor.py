@@ -8,7 +8,7 @@ calculations are worked out in code, and a sentence with a number from nowhere i
 
 import json
 import re
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import closing
 from dataclasses import asdict
 from decimal import Decimal
@@ -314,17 +314,44 @@ def _solve_again(material: Material, llm: Ollama, seed: int) -> list[dict] | Non
     return _usable(solve(reply.get("steps")), material)
 
 
-def lesson(material: Material, llm: Ollama, *, seed: int = 0) -> dict:
-    """The lesson of one topic. Raises ModelUnavailable."""
+def lesson(
+    material: Material,
+    llm: Ollama,
+    *,
+    seed: int = 0,
+    show: Callable[[str], None] | None = None,
+) -> dict:
+    """The lesson of one topic. Raises ModelUnavailable.
+
+    `show` gets each sentence as soon as the model has written it, to be read while the rest is
+    written and before any of it is matched with the note.
+    """
     topic = material.topics[0]
-    reply = llm.chat_json(
-        material.system(_LESSON),
-        material.prompt(),
-        _LESSON_SCHEMA,
-        max_tokens=1800,
-        temperature=0.2,
-        seed=seed,
-    )
+    preview = Checker(material)
+    text, position = "", None
+    with closing(
+        llm.stream_json(
+            material.system(_LESSON),
+            material.prompt(),
+            _LESSON_SCHEMA,
+            max_tokens=2400,
+            temperature=0.2,
+            seed=seed,
+        )
+    ) as pieces:
+        for piece in pieces:
+            text += piece
+            if show:
+                items, position = _complete_items(text, position)
+                for item in items:
+                    if sentence := preview.sentence(item):
+                        show(sentence["text"])
+    try:
+        reply = json.loads(text)
+    except ValueError as error:
+        raise ModelUnavailable("bad_output", "the model did not finish its JSON") from error
+    if not isinstance(reply, dict):
+        raise ModelUnavailable("bad_output", "expected a JSON object")
     worked, values = solution(
         reply.get("steps"), material, llm, needs_one=topic.kind == "example", seed=seed
     )

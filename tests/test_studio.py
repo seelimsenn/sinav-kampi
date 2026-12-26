@@ -57,7 +57,7 @@ def wait_for(done, seconds=10):
 
 
 def writer(order, hold=None):
-    def lesson(material, llm, seed=0):
+    def lesson(material, llm, seed=0, show=None):
         title = material.topics[0].title
         order.append(title)
         if hold and title == hold[0]:

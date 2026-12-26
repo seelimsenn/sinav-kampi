@@ -189,7 +189,7 @@ def test_deleting_a_document_removes_its_file(client, doc_id, tmp_path):
 # lessons
 
 
-def lesson_stub(material, llm, seed=0):
+def lesson_stub(material, llm, seed=0, show=None):
     quote = "Veri oradaysa buna isabet denir."
     source = evidence_for(material.pages, quote)
     return {
@@ -215,7 +215,7 @@ def lesson_stub(material, llm, seed=0):
 
 def test_a_lesson_is_written_when_it_is_opened_and_kept(client, doc_id, monkeypatch):
     calls = []
-    monkeypatch.setattr(studio, "lesson", lambda *a: calls.append(1) or lesson_stub(*a))
+    monkeypatch.setattr(studio, "lesson", lambda *a, **k: calls.append(1) or lesson_stub(*a))
     url = f"/api/docs/{doc_id}/topics/0"
     found = wait_for(lambda: client.get(url).json(), lambda r: r["state"] == "ready")
     noted, added = found["lesson"]["sentences"]
@@ -228,13 +228,13 @@ def test_a_lesson_is_written_when_it_is_opened_and_kept(client, doc_id, monkeypa
 
 
 def test_a_lesson_that_fails_says_why_and_can_be_tried_again(client, doc_id, monkeypatch):
-    def broken(material, llm, seed=0):
+    def broken(material, llm, seed=0, show=None):
         raise ModelUnavailable("out_of_memory")
 
     monkeypatch.setattr(studio, "lesson", broken)
     url = f"/api/docs/{doc_id}/topics/0"
     found = wait_for(lambda: client.get(url).json(), lambda r: r["state"] == "failed")
-    assert found == {"state": "failed", "error": "out_of_memory"}
+    assert found == {"state": "failed", "error": "out_of_memory", "draft": []}
     monkeypatch.setattr(studio, "lesson", lesson_stub)
     client.post(f"{url}/again")
     wait_for(lambda: client.get(url).json(), lambda r: r["state"] == "ready")
@@ -610,3 +610,20 @@ def test_files_are_asked_about_again_but_page_pictures_are_kept(client, doc_id):
     assert client.get("/js/app.js").headers["cache-control"] == "no-cache"
     picture = client.get(f"/api/docs/{doc_id}/pages/1/image?w=400")
     assert "max-age" in picture.headers["cache-control"]
+
+
+def test_a_lesson_being_written_shows_what_it_has_so_far(client, doc_id, monkeypatch):
+    release = threading.Event()
+
+    def slow(material, llm, seed=0, show=None):
+        show("İlk cümle hazır.")
+        release.wait(10)
+        return lesson_stub(material, llm)
+
+    monkeypatch.setattr(studio, "lesson", slow)
+    url = f"/api/docs/{doc_id}/topics/0"
+    found = wait_for(lambda: client.get(url).json(), lambda r: r.get("draft"))
+    assert (found["state"], found["draft"]) == ("making", ["İlk cümle hazır."])
+    release.set()
+    found = wait_for(lambda: client.get(url).json(), lambda r: r["state"] == "ready")
+    assert "draft" not in found

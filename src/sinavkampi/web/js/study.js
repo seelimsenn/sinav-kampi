@@ -144,7 +144,8 @@ export class StudyView {
           const topic = this.topic;
           await this.fetchLesson(topic);
           if (!this.alive || this.topic !== topic) return;
-          if (this.lessons.get(topic).state !== "making") {
+          if (this.lessons.get(topic).state === "making") this.drawDraft();
+          else {
             this.doc = await api.get(`/docs/${this.docId}`);
             this.render({ still: true });
             await this.move(null, topic);
@@ -279,6 +280,12 @@ export class StudyView {
 
   // --- reading ----------------------------------------------------------------------------
 
+  // The sentences written so far. They carry no page yet: they are not matched with the note.
+  drawDraft() {
+    const sentences = this.lessons.get(this.topic)?.draft ?? [];
+    for (const text of sentences.slice(this.draft.children.length)) this.draft.append(h("p", {}, text));
+  }
+
   drawReading(still) {
     const topic = this.doc.topics[this.topic];
     const state = this.lessons.get(this.topic) ?? { state: "making" };
@@ -290,11 +297,15 @@ export class StudyView {
         h("p", {}, t("lessonFailed"), " ", state.error ? errorText(state.error) : ""),
         h("button", { class: "button", type: "button", on: { click: () => this.again() } }, t("tryAgain")),
       );
-    else
+    else {
+      this.draft = h("div", { class: "draft" });
       body.append(
         h("p", { class: "waiting" }, t("writingLesson")),
         h("p", { class: "quiet" }, t("writingMore")),
+        this.draft,
       );
+      this.drawDraft();
+    }
     if (next)
       body.append(h("a", { class: "button next", href: `#/d/${this.docId}/t/${next.id}` }, t("nextTopic", next.title)));
     else body.append(h("a", { class: "button next", href: `#/d/${this.docId}/test` }, t("testTopics")));

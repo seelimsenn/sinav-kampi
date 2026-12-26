@@ -54,7 +54,7 @@ const TEXT = {
     allScanned: "Bu belgenin bütün sayfaları taranmış görüntü. Metin içeren bir PDF aç.",
 
     writingLesson: "Anlatım yazılıyor",
-    writingMore: "Model sayfaları okuyor, anlatımı yazıyor, sonra cümleleri notla karşılaştırıyor. Yaklaşık bir dakika.",
+    writingMore: "Cümleler yazıldıkça aşağıda belirir. Hepsi bitince notla karşılaştırılır; formüller ve çözüm o zaman gelir. Bir konu birkaç dakika sürebilir.",
     lessonFailed: "Bu konunun anlatımı yazılamadı.",
     tryAgain: "Yeniden dene",
     writeAgain: "Baştan yazdır",
@@ -238,7 +238,7 @@ const TEXT = {
     allScanned: "Every page of this document is a scanned image. Open a PDF that holds text.",
 
     writingLesson: "Writing the lesson",
-    writingMore: "The model reads the pages, writes the lesson, then checks its sentences against the note. About a minute.",
+    writingMore: "Sentences appear below as they are written. Then they are checked against the note, and the formulas and the solution arrive. A topic can take a few minutes.",
     lessonFailed: "The lesson of this topic could not be written.",
     tryAgain: "Try again",
     writeAgain: "Write it again",

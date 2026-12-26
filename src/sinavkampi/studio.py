@@ -67,6 +67,7 @@ class Studio:
         self._cond = threading.Condition()
         self._jobs: dict[tuple, _Job] = {}
         self._failed: dict[tuple, str] = {}
+        self._drafts: dict[tuple, list[str]] = {}  # lessons being written, sentence by sentence
         self._order = 0
         self._waiting = 0  # foreground requests now running
         self._current: tuple[_Job, threading.Event] | None = None
@@ -154,6 +155,11 @@ class Studio:
     def failure(self, doc_id: str, topic: int) -> str:
         with self._cond:
             return self._failed.get(("lesson", doc_id, topic), "")
+
+    def draft(self, doc_id: str, topic: int) -> list[str]:
+        """What has been written so far of a lesson that is not ready yet."""
+        with self._cond:
+            return list(self._drafts.get((doc_id, topic), ()))
 
     def retry_lesson(self, doc_id: str, topic: int) -> str:
         """Write it anew, for a failed lesson or one the student found poor."""
@@ -253,8 +259,15 @@ class Studio:
         if not 0 <= topic_id < len(topics) or self.store.get_lesson(doc_id, topic_id):
             return
         self.read_pages(doc_id, topics[topic_id].pages, llm)
-        made = lesson(self.material(doc_id, [topics[topic_id]]), llm)
-        self.store.save_lesson(doc_id, topic_id, made, llm.chat_model)
+        with self._cond:
+            draft = self._drafts[doc_id, topic_id] = []
+        try:
+            material = self.material(doc_id, [topics[topic_id]])
+            made = lesson(material, llm, show=draft.append)
+            self.store.save_lesson(doc_id, topic_id, made, llm.chat_model)
+        finally:
+            with self._cond:
+                self._drafts.pop((doc_id, topic_id), None)
 
     def read_pages(self, doc_id: str, numbers_wanted: list[int], llm: Ollama) -> None:
         """Read the formulas of pages from their pictures: the text of a PDF loses fractions."""
