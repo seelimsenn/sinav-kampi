@@ -339,7 +339,7 @@ def _routes(
     def lesson_view(doc_id: str, topic: int, state: str) -> dict:
         lesson = store.get_lesson(doc_id, topic)
         if lesson is None:
-            draft = studio.draft(doc_id, topic)
+            draft = [inline(text) or [text] for text in studio.draft(doc_id, topic)]
             return {"state": state, "error": studio.failure(doc_id, topic), "draft": draft}
         checking = studio.checking(doc_id, topic)
         return {"state": "ready", "lesson": shown_lesson(doc_id, lesson), "checking": checking}

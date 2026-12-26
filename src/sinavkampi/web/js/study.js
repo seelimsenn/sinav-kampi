@@ -2,12 +2,14 @@
 import * as api from "./api.js";
 import { announce, h, icon, redraw } from "./dom.js";
 import { errorText, listPages, t } from "./i18n.js";
-import { math } from "./math.js";
 import { fly, glide, play } from "./motion.js";
-import { formulaList, groups, prose, solutionBlock, steps } from "./parts.js";
-import { loaded, pageImage, sheet } from "./sheet.js";
+import { drawParts, formulaList, groups, prose, rich, solutionBlock, steps } from "./parts.js";
+import { light, loaded, pageImage, sheet } from "./sheet.js";
 
 const POLL = 1500;
+
+/** The paragraphs of a lesson in reading order. */
+const paragraphs = (lesson) => lesson?.sections.flatMap((s) => [s.why, s.what, s.how]) ?? [];
 
 export class StudyView {
   constructor(context) {
@@ -84,7 +86,7 @@ export class StudyView {
       if (!this.alive || this.topic !== next) return;
     } else {
       this.cursor = topics[this.doc.place] ? this.doc.place : 0;
-      if (topics[this.cursor]?.written) await this.fetchLesson(this.cursor);
+      if (topics[this.cursor]?.written) await this.fetchLesson(this.cursor, { peek: true });
     }
     scrollTo(0, 0);
     this.render();
@@ -122,11 +124,13 @@ export class StudyView {
     }
   }
 
-  async fetchLesson(topic) {
+  // `peek` shows where the student is on the overview without counting the topic as read.
+  async fetchLesson(topic, { peek = false } = {}) {
     const held = this.lessons.get(topic);
-    if (held?.state === "ready" && !held.checking) return;
+    if (held?.state === "ready" && !held.checking && (peek || !held.peeked)) return;
     try {
-      this.lessons.set(topic, await api.get(`/docs/${this.docId}/topics/${topic}`));
+      const found = await api.get(`/docs/${this.docId}/topics/${topic}${peek ? "?peek=true" : ""}`);
+      this.lessons.set(topic, { ...found, peeked: peek });
     } catch (error) {
       // A lesson that is already on the page stays there.
       this.lessons.set(topic, held?.state === "ready" ? { ...held, checking: false } : { state: "failed", error: error.code });
@@ -230,7 +234,7 @@ export class StudyView {
     const topic = topics[this.cursor];
     const lesson = this.lessons.get(this.cursor)?.lesson;
     const number = topic.pages[0];
-    const boxes = lesson ? this.boxes(lesson.sentences, number) : [];
+    const boxes = this.boxes(paragraphs(lesson), number);
     const picture = this.sheet(number, boxes);
     redraw(this.center, h("div", { class: "stage" }, picture));
     this.numbers = h("div", { class: "numbers" });
@@ -261,9 +265,10 @@ export class StudyView {
   }
 
   /** One box for each paragraph of the lesson that comes from this page: around its lines. */
-  boxes(sentences, page) {
+  boxes(lists, page) {
     const found = [];
-    groups(sentences)
+    lists
+      .flatMap(groups)
       .filter((group) => group.page !== null)
       .forEach((group, key) => {
         if (group.page !== page) return;
@@ -290,7 +295,7 @@ export class StudyView {
   // The sentences written so far. They carry no page yet: they are not matched with the note.
   drawDraft() {
     const sentences = this.lessons.get(this.topic)?.draft ?? [];
-    for (const text of sentences.slice(this.draft.children.length)) this.draft.append(h("p", {}, text));
+    for (const parts of sentences.slice(this.draft.children.length)) this.draft.append(h("p", {}, drawParts(parts)));
   }
 
   drawReading(still) {
@@ -325,45 +330,96 @@ export class StudyView {
     this.drawSide();
   }
 
-  lessonBody(lesson, checking) {
-    const answer = h("div", { class: "answer", hidden: true });
-    if (lesson.check) {
-      if (lesson.check.steps) answer.append(steps(lesson.check.steps));
-      if (lesson.check.tree) answer.append(math(lesson.check.tree), " = "); // older lessons
-      answer.append(h("b", {}, lesson.check.answer));
+  get pointing() {
+    return {
+      onPage: (page, rects) => this.turnTo(page, true, rects),
+      onPoint: (sentence, tapped) => this.point(sentence, tapped),
+    };
+  }
+
+  /** Lights on the page beside the lesson what the sentence pointed at comes from. */
+  point(sentence, tapped = false) {
+    if (!sentence) {
+      for (const line of this.side.querySelectorAll(".hl.lit")) line.remove();
+      return;
     }
+    if (sentence.page !== this.page) this.turnTo(sentence.page);
+    const picture = this.side.querySelector(".sheet");
+    if (picture) light(picture, sentence.rects ?? []);
+    if (tapped) this.side.classList.add("open");
+  }
+
+  lessonBody(lesson, checking) {
+    const several = lesson.sections.length > 1;
     return [
-      h("p", { class: "key" }, h("mark", {}, t("fromPage", lesson.pages[0])), h("span", { class: "tag" }, t("added"))),
-      ...prose(lesson.sentences, (page) => this.turnTo(page, true)),
-      formulaList(lesson.formulas),
-      solutionBlock(lesson.solution),
-      lesson.mistake && h("section", {}, h("h2", {}, t("mistake")), h("p", {}, lesson.mistake)),
+      h(
+        "p",
+        { class: "key" },
+        h("span", { class: "key-note" }, t("fromPage", lesson.pages[0])),
+        h("span", { class: "key-added" }, t("added")),
+      ),
+      ...lesson.sections.flatMap((section) => [
+        several && h("h2", {}, rich(section, "title")),
+        ...prose(section.why, this.pointing),
+        ...prose(section.what, this.pointing),
+        formulaList(section.formulas, { titled: false }),
+        ...prose(section.how, this.pointing),
+        solutionBlock(section.solution),
+      ]),
+      lesson.mistake && h("section", {}, h("h2", {}, t("mistake")), h("p", {}, rich(lesson, "mistake"))),
       checking && h("section", { class: "check" }, h("h2", {}, t("checkSelf")), h("p", { class: "tag" }, t("checking"))),
-      !checking &&
-        lesson.check &&
-        h(
-          "section",
-          { class: "check" },
-          h("h2", {}, t("checkSelf")),
-          h("p", {}, lesson.check.question),
-          h(
-            "button",
-            {
-              class: "button ghost",
-              type: "button",
-              on: {
-                click: (event) => {
-                  answer.hidden = false;
-                  event.currentTarget.remove();
-                },
-              },
-            },
-            t("showAnswer"),
-          ),
-          answer,
-        ),
+      !checking && lesson.check && this.checkView(lesson.check),
       h("button", { class: "plain", type: "button", on: { click: () => this.again() } }, t("writeAgain")),
     ].filter(Boolean);
+  }
+
+  checkView(check) {
+    const section = h(
+      "section",
+      { class: "check" },
+      h("h2", {}, t("checkSelf")),
+      h("p", {}, rich(check, "question")),
+    );
+    if (check.options) {
+      const why = h("p", { class: "quiet", hidden: true }, rich(check, "why"));
+      const buttons = check.options.map((option, i) =>
+        h(
+          "button",
+          {
+            class: "option",
+            type: "button",
+            on: {
+              click: (event) => {
+                buttons.forEach((button, k) => {
+                  button.disabled = true;
+                  if (check.options[k] === check.answer) button.classList.add("right");
+                });
+                if (option !== check.answer) event.currentTarget.classList.add("bad");
+                why.hidden = false;
+              },
+            },
+          },
+          h("span", {}, drawParts(check.options_parts[i])),
+        ),
+      );
+      section.append(h("div", { class: "options" }, buttons), why);
+    } else {
+      const answer = h(
+        "div",
+        { class: "answer", hidden: true },
+        steps(check.steps),
+        h("b", {}, check.answer),
+      );
+      const reveal = (event) => {
+        answer.hidden = false;
+        event.currentTarget.remove();
+      };
+      section.append(
+        h("button", { class: "button ghost", type: "button", on: { click: reveal } }, t("showAnswer")),
+        answer,
+      );
+    }
+    return section;
   }
 
   async again() {
@@ -382,14 +438,7 @@ export class StudyView {
     const topic = this.doc.topics[this.topic];
     const pages = topic.pages.includes(this.page) ? topic.pages : [this.page, ...topic.pages].sort((a, b) => a - b);
     const lesson = this.lessons.get(this.topic)?.lesson;
-    const sources = [
-      ...(lesson?.sentences ?? []),
-      ...this.turns.filter((turn) => this.topicOf(turn) === this.topic).flatMap((turn) => turn.reply.sentences.filter(Boolean)),
-    ];
-    const marks = this.boxes(lesson?.sentences ?? [], this.page);
-    const rects = sources.filter((s) => s.page === this.page).flatMap((s) => s.rects ?? []);
-    const picture = this.sheet(this.page, marks.length ? marks : [{ key: 0, rects }]);
-    for (const line of picture.querySelectorAll(".hl")) line.classList.add("on");
+    const picture = this.sheet(this.page, this.boxes(paragraphs(lesson), this.page));
     const at = pages.indexOf(this.page);
     const step = (name, label, to) =>
       h(
@@ -421,9 +470,11 @@ export class StudyView {
     );
   }
 
-  turnTo(page, reveal = false) {
+  turnTo(page, reveal = false, rects = []) {
     this.page = page;
     this.drawSide();
+    const picture = this.side.querySelector(".sheet");
+    if (picture && rects.length) light(picture, rects);
     if (reveal) {
       this.side.classList.add("open");
       play(this.side.querySelector(".sheet"), [{ transform: "scale(0.97)" }, { transform: "none" }], { duration: 500 });
@@ -490,7 +541,7 @@ export class StudyView {
       h("p", { class: "question" }, turn.question),
       elsewhere &&
         h("p", { class: "quiet" }, h("a", { href: `#/d/${this.docId}/t/${turn.topic}` }, elsewhere.title)),
-      prose(reply.sentences.filter(Boolean), (page) => this.turnTo(page, true)),
+      prose(reply.sentences.filter(Boolean), this.pointing),
       formulaList(reply.formulas),
       solutionBlock(reply.solution),
       messages[reply.status] && h("p", { class: "quiet" }, messages[reply.status]),
@@ -543,7 +594,7 @@ export class StudyView {
           turn.waiting = t("thinking", event.title);
           if (event.id === at) this.page = event.pages[0];
         } else if (event.type === "sentence") {
-          turn.reply.sentences[event.i] = { text: event.text, page: null };
+          turn.reply.sentences[event.i] = { text: event.text, text_parts: event.text_parts, page: null };
         } else if (event.type === "source") {
           const { type, i, ...source } = event;
           turn.reply.sentences[i] = source;
@@ -555,7 +606,7 @@ export class StudyView {
           turn.reply.status = event.status;
           turn.id = event.id;
           turn.waiting = null;
-          announce(turn.reply.sentences.filter(Boolean).map((s) => s.text).join(" "));
+          announce(turn.reply.sentences.filter(Boolean).map((s) => s.text.replaceAll("$", "")).join(" "));
         } else if (event.type === "error") {
           turn.error = event.code;
           turn.waiting = null;

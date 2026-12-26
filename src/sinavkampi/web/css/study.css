@@ -37,13 +37,17 @@
 .lesson, .talk { font-size: 19px; line-height: 1.72; }
 .lesson h1 { font-size: 34px; margin: 6px 0 8px; }
 .lesson h2, .talk h2 { font-size: 22px; margin: 40px 0 14px; }
-.key { display: flex; gap: 18px; font-size: 14px; color: var(--dim); margin-bottom: 26px; }
-.key mark { font-size: 14px; }
-mark { color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone;
-  background: linear-gradient(transparent 14%, rgb(243 215 75 / 26%) 14%,
-    rgb(243 215 75 / 26%) 90%, transparent 90%); }
+.key { display: flex; gap: 22px; font-size: 14px; color: var(--dim); margin-bottom: 26px; }
+.key-note { border-left: 2px solid rgb(243 215 75 / 70%); padding-left: 9px; }
 .part { position: relative; margin-bottom: 18px; }
 .part.added { color: #d2d8d2; }
+/* Where a paragraph comes from the note: a thin line beside it, and no colour behind the words. */
+.part.note::before { content: ""; position: absolute; left: -12px; top: 7px; bottom: 7px; width: 2px;
+  background: rgb(243 215 75 / 70%); }
+.said { border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  transition: background-color 0.2s; }
+.part.note .said { cursor: pointer; }
+.said.lit { background: rgb(243 215 75 / 22%); }
 .part .tag { position: absolute; right: calc(100% + 18px); top: 5px; width: 96px; text-align: right;
   font-size: 13px; line-height: 1.35; color: var(--dim); }
 .part .tag.from { background: none; border: 0; cursor: pointer; color: var(--mark);
@@ -65,6 +69,10 @@ mark { color: inherit; -webkit-box-decoration-break: clone; box-decoration-break
 .calc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 4px; }
 .calc > math { max-width: 100%; overflow-x: auto; }
 .calc .eq { color: var(--dim); }
+.check .options { margin-top: 16px; font-size: 17px; }
+.check button.option { width: 100%; text-align: left; font: inherit; color: inherit; background: none; }
+.check button.option[disabled] { cursor: default; }
+.check button.option.right { color: var(--ground); background: var(--chalk); }
 .calc b { font-weight: 500; font-size: 24px; font-variant-numeric: tabular-nums; }
 .verdict { font-size: 16px; color: var(--dim); }
 .verdict.differs { color: var(--mark-ink); background: var(--mark); padding: 10px 14px; border-radius: 8px; }

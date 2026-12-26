@@ -649,7 +649,7 @@ def test_a_lesson_being_written_shows_what_it_has_so_far(client, doc_id, monkeyp
     monkeypatch.setattr(studio, "lesson", slow)
     url = f"/api/docs/{doc_id}/topics/0"
     found = wait_for(lambda: client.get(url).json(), lambda r: r.get("draft"))
-    assert (found["state"], found["draft"]) == ("making", ["İlk cümle hazır."])
+    assert (found["state"], found["draft"]) == ("making", [["İlk cümle hazır."]])
     release.set()
     found = wait_for(lambda: client.get(url).json(), lambda r: r["state"] == "ready")
     assert "draft" not in found

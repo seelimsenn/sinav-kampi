@@ -14,11 +14,39 @@ export function groups(sentences) {
   return found;
 }
 
-export function prose(sentences, onPage) {
+/** Text the server has cut into strings and formula trees, ready to be put in an element. */
+export const drawParts = (parts) => parts.map((part) => (typeof part === "string" ? part : math(part)));
+
+/** `item[key]`, with its formulas drawn where the server found any. */
+export const rich = (item, key = "text") => (item[`${key}_parts`] ? drawParts(item[`${key}_parts`]) : item[key]);
+
+/**
+ * `onPage(page, rects)` shows where a paragraph comes from; `onPoint(sentence, tapped)` is told
+ * which sentence is pointed at, and null when it no longer is.
+ */
+export function prose(sentences, { onPage, onPoint } = {}) {
   let note = 0;
+  const pointed = (sentence) => ({
+    class: "said",
+    on: {
+      mouseenter: (event) => {
+        event.currentTarget.classList.add("lit");
+        onPoint?.(sentence);
+      },
+      mouseleave: (event) => {
+        event.currentTarget.classList.remove("lit");
+        onPoint?.(null);
+      },
+      click: (event) => {
+        event.currentTarget.classList.add("lit");
+        onPoint?.(sentence, true);
+      },
+    },
+  });
   return groups(sentences).map((group) => {
     const fromNote = group.page !== null;
-    const text = group.sentences.flatMap((s) => [h(fromNote ? "mark" : "span", {}, s.text), " "]);
+    const text = group.sentences.flatMap((s) => [h("span", fromNote ? pointed(s) : {}, rich(s)), " "]);
+    const rects = group.sentences.flatMap((s) => s.rects ?? []);
     const tag = fromNote
       ? h(
           "button",
@@ -26,7 +54,7 @@ export function prose(sentences, onPage) {
             class: "tag from",
             type: "button",
             title: t("showLine", group.page),
-            on: { click: () => onPage?.(group.page) },
+            on: { click: () => onPage?.(group.page, rects) },
           },
           t("fromPage", group.page),
         )
@@ -40,12 +68,12 @@ export function prose(sentences, onPage) {
   });
 }
 
-export function formulaList(list) {
+export function formulaList(list, { titled = true } = {}) {
   if (!list?.length) return null;
   return h(
     "section",
     { class: "formulas" },
-    h("h2", {}, t("formulas")),
+    titled && h("h2", {}, t("formulas")),
     list.map((item) =>
       h(
         "div",
@@ -72,7 +100,7 @@ export function steps(list, wrong = -1) {
       h(
         "li",
         { class: i === wrong ? "bad" : null },
-        step.say && h("p", {}, step.say),
+        step.say && h("p", {}, rich(step, "say")),
         h("div", { class: "calc" }, math(step.tree), h("span", { class: "eq" }, "="), h("b", {}, step.value)),
       ),
     ),
@@ -91,7 +119,7 @@ export function solutionBlock(solution) {
     "section",
     { class: "worked" },
     h("h2", {}, t("worked")),
-    solution.problem && h("p", { class: "problem" }, solution.problem),
+    solution.problem && h("p", { class: "problem" }, rich(solution, "problem")),
     steps(solution.steps),
     h("p", { class: `verdict ${solution.status}` }, verdicts[solution.status]?.() ?? ""),
     !solution.agreed && h("p", { class: "verdict differs" }, t("agreedNot")),
