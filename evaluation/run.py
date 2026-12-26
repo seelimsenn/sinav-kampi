@@ -1,10 +1,15 @@
-"""Measure the app on its sample note.
+"""Measure the app.
 
     uv run python evaluation/run.py retrieval
+    uv run python evaluation/run.py lessons [--resume]
+    uv run python evaluation/run.py tutor
+    uv run python evaluation/run.py exams [--resume]
     uv run python evaluation/run.py report
 
-`retrieval` needs Ollama and writes evaluation/results/<name>.json. `report` needs no model: it
-prints the README tables and draws docs/figures/.
+The first four need Ollama and write evaluation/results/<name>.json. `lessons`, `tutor` and
+`exams` drive the app through its own web interface on the document named in heldout.json.
+`report` needs no model: it counts the results with the hand verdicts in results/verdicts.json,
+by the rules in criteria.md.
 """
 
 import argparse
@@ -17,13 +22,16 @@ from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
+from time import perf_counter, sleep
 
 import figures
 import metrics
 import pypdfium2
+from fastapi.testclient import TestClient
 from metrics import Rate
 
 import sinavkampi
+from sinavkampi import server
 from sinavkampi.config import load_settings
 from sinavkampi.library import Library
 from sinavkampi.ollama import ModelUnavailable, Ollama
@@ -32,6 +40,7 @@ from sinavkampi.types import Page
 
 ROOT = Path(__file__).parents[1]
 QUESTIONS = ROOT / "evaluation" / "questions.json"
+HELD_OUT = ROOT / "evaluation" / "heldout.json"
 RESULTS = ROOT / "evaluation" / "results"
 FIGURES = ROOT / "docs" / "figures"
 
@@ -176,37 +185,212 @@ def retrieval(args: argparse.Namespace, questions: dict, sample: Path) -> None:
         save(args.out or RESULTS / "retrieval.json", known, rows, summary)
 
 
-def require_models(model: str | None, *needed: str) -> None:
+def require_models(*needed: str) -> None:
     settings = load_settings()
-    status = Ollama(
-        settings.ollama_url, model or settings.chat_model, settings.embed_model
-    ).status()
+    status = Ollama(settings.ollama_url, settings.chat_model, settings.embed_model).status()
     if missing := [name for name in needed if not status[name]]:
         raise SystemExit(f"Ollama is not ready ({', '.join(missing)}); nothing was measured")
 
 
-def warm_up(llm: Ollama, *, embed: bool = True) -> None:
-    """Load the models first, so that loading is not counted as the first answer's time."""
-    if embed:
-        llm.embed_query("hazır mısın")
-    try:
-        list(llm.stream_json("Return JSON.", "{}", {"type": "object"}, max_tokens=2))
-    except ModelUnavailable as error:
-        if error.reason != "bad_output":  # two tokens are meant to cut the reply off
-            raise
+@contextmanager
+def app(sample: Path) -> Iterator[tuple[TestClient, str]]:
+    """The app itself on a fresh data directory, with nothing written before it is asked for."""
+    require_models("chat_ready", "embed_ready")
+    with tempfile.TemporaryDirectory() as folder:
+        settings = replace(load_settings(), data_dir=Path(folder))
+        client = TestClient(server.create_app(settings, prepare=False), base_url="http://127.0.0.1")
+        with sample.open("rb") as file:
+            doc_id = client.post("/api/docs", files={"file": (sample.name, file)}).json()["id"]
+        wait(client, "/api/docs", lambda docs: docs[0]["status"] != "preparing")
+        yield client, doc_id
+
+
+def wait(client: TestClient, url: str, done, seconds: float = 3600):
+    deadline = perf_counter() + seconds
+    while perf_counter() < deadline:
+        value = client.get(url).json()
+        if done(value):
+            return value
+        sleep(0.5)
+    raise SystemExit(f"gave up waiting for {url}")
+
+
+def _known(sample: Path, **more) -> dict:
+    settings = load_settings()
+    return facts(sample, chat_model=settings.chat_model, embed_model=settings.embed_model, **more)
+
+
+def lessons(args: argparse.Namespace, held: dict, sample: Path) -> None:
+    out = args.out or RESULTS / "lessons.json"
+    known = _known(sample)
+    done = finished_rows(out, known, "topic") if args.resume else {}
+    with app(sample) as (client, doc_id):
+        topics = client.get(f"/api/docs/{doc_id}").json()["topics"]
+        for number in held["lesson_topics"]:
+            if number in done:
+                continue
+            url = f"/api/docs/{doc_id}/topics/{number}"
+            started = perf_counter()
+            found = wait(client, url, lambda reply: reply["state"] != "making")
+            done[number] = {
+                "topic": number,
+                "title": topics[number]["title"],
+                "pages": topics[number]["pages"],
+                "seconds": round(perf_counter() - started, 1),
+                **found,
+            }
+            print(f"{topics[number]['title']}: {found['state']}, {done[number]['seconds']} s")
+            rows = [done[key] for key in sorted(done)]
+            save(out, known, rows, {}, complete=set(held["lesson_topics"]) <= set(done))
+
+
+def tutor(args: argparse.Namespace, held: dict, sample: Path) -> None:
+    out = args.out or RESULTS / "tutor.json"
+    with app(sample) as (client, doc_id):
+        rows = []
+        for question in held["tutor"]:
+            started = perf_counter()
+            reply = client.post(f"/api/docs/{doc_id}/ask", json={"question": question})
+            events = [json.loads(line) for line in reply.text.splitlines()]
+            turns = client.get(f"/api/docs/{doc_id}/turns").json()
+            saved = turns[-1] if turns and turns[-1]["question"] == question else None
+            rows.append(
+                {
+                    "question": question,
+                    "seconds": round(perf_counter() - started, 1),
+                    "events": [event["type"] for event in events],
+                    "turn": saved,
+                }
+            )
+            print(f"{question}: {events[-1].get('status', events[-1])}, {rows[-1]['seconds']} s")
+        save(out, _known(sample), rows, {}, complete=True)
+
+
+def exams(args: argparse.Namespace, held: dict, sample: Path) -> None:
+    out = args.out or RESULTS / "exams.json"
+    known = _known(sample, asked=held["exam_size"])
+    done = finished_rows(out, known, "level") if args.resume else {}
+    with app(sample) as (client, doc_id):
+        for level in ("medium", "hard"):
+            if level in done:
+                continue
+            body = {"count": held["exam_size"], "level": level}
+            started = perf_counter()
+            exam_id = client.post(f"/api/docs/{doc_id}/exams", json=body).json()["id"]
+            url = f"/api/exams/{exam_id}"
+            wait(client, url, lambda exam: exam["status"] != "making", 7200)
+            client.post(f"{url}/finish")
+            exam = client.get(url).json()
+            done[level] = {
+                "level": level,
+                "seconds": round(perf_counter() - started, 1),
+                "rejected": exam["rejected_by"],
+                "questions": exam["questions"],
+            }
+            print(
+                f"{level}: {len(exam['questions'])}/{held['exam_size']}, {done[level]['seconds']} s"
+            )
+            save(out, known, list(done.values()), {}, complete=len(done) == 2)
 
 
 # Report
 
 
-def report(args: argparse.Namespace, questions: dict, sample: Path) -> None:
-    found = {name: _load(name, sample) for name in ("retrieval",)}
+def report(args: argparse.Namespace, held: dict, sample: Path) -> None:
     parts = []
-    if rows := found["retrieval"]:
-        summary = metrics.summarise_retrieval(rows["rows"])
-        parts.append(search_table(rows, summary))
+    if found := _load("retrieval", ROOT / json.loads(QUESTIONS.read_text("utf-8"))["document"]):
+        summary = metrics.summarise_retrieval(found["rows"])
+        parts.append(search_table(found, summary))
         _draw("search-modes.svg", figures.search_figure(summary))
+    verdicts_file = RESULTS / "verdicts.json"
+    verdicts = json.loads(verdicts_file.read_text("utf-8")) if verdicts_file.exists() else {}
+    for name, table in (("lessons", lessons_table), ("tutor", tutor_table), ("exams", exams_table)):
+        if found := _load(name, sample):
+            judged = verdicts.get(name, {})
+            if judged.get("of") != _sha256(RESULTS / f"{name}.json"):
+                print(f"warning: no hand verdicts for this {name}.json", file=sys.stderr)
+                judged = {}
+            parts.append(table(found, judged.get("rows", {})))
     print("\n\n".join(parts) if parts else "No results yet.")
+
+
+def lessons_table(saved: dict, verdicts: dict) -> str:
+    rows = [
+        [
+            row["title"],
+            f"{row['seconds']:.0f}",
+            verdicts.get(str(row["topic"]), {}).get("verdict", "not judged"),
+            verdicts.get(str(row["topic"]), {}).get("note", ""),
+        ]
+        for row in saved["rows"]
+    ]
+    flawless = sum(row[2] == "flawless" for row in rows)
+    return "\n\n".join(
+        (
+            f"### Lessons ({saved['chat_model']}, {saved['date'][:10]})",
+            f"{flawless} of {len(rows)} lessons are flawless by the rules in criteria.md.",
+            _table(["Topic", "Seconds", "Verdict", "Why"], rows),
+        )
+    )
+
+
+def tutor_table(saved: dict, verdicts: dict) -> str:
+    rows = [
+        [
+            row["question"],
+            f"{row['seconds']:.0f}",
+            verdicts.get(str(i), {}).get("verdict", "not judged"),
+            verdicts.get(str(i), {}).get("note", ""),
+        ]
+        for i, row in enumerate(saved["rows"])
+    ]
+    passed = sum(row[2] == "pass" for row in rows)
+    return "\n\n".join(
+        (
+            f"### Questions to the tutor ({saved['chat_model']}, {saved['date'][:10]})",
+            f"{passed} of {len(rows)} pass. They were asked in this order in one conversation.",
+            _table(["Question", "Seconds", "Verdict", "Why"], rows),
+        )
+    )
+
+
+def exams_table(saved: dict, verdicts: dict) -> str:
+    rows = []
+    for exam in saved["rows"]:
+        marks = [verdicts.get(f"{exam['level']}:{q['position']}", {}) for q in exam["questions"]]
+        counts = [
+            sum(m.get("verdict") == v for m in marks) for v in ("flawless", "flawed", "wrong")
+        ]
+        rows.append(
+            [
+                exam["level"],
+                f"{len(exam['questions'])}/{saved['asked']}",
+                *counts,
+                len(marks) - sum(counts),
+                sum(exam["rejected"].values()),
+                f"{exam['seconds'] / 60:.0f}",
+            ]
+        )
+    return "\n\n".join(
+        (
+            f"### Exams ({saved['chat_model']}, {saved['date'][:10]})",
+            "Every delivered question was solved by hand. Targets: at least 9 of 10 delivered "
+            "and at least 85 % of them flawless.",
+            _table(
+                [
+                    "Level",
+                    "Delivered",
+                    "Flawless",
+                    "Flawed",
+                    "Wrong",
+                    "Not judged",
+                    "Rejected drafts",
+                    "Minutes",
+                ],
+                rows,
+            ),
+        )
+    )
 
 
 def _load(name: str, sample: Path) -> dict | None:
@@ -274,17 +458,26 @@ def search_table(saved: dict, summary: dict) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Measure the app on its sample note.")
+    parser = argparse.ArgumentParser(description="Measure the app.")
     commands = parser.add_subparsers(dest="command", required=True)
-    for command in (retrieval, report):
+    for command in (retrieval, lessons, tutor, exams, report):
         sub = commands.add_parser(command.__name__)
         sub.set_defaults(run=command)
         if command is not report:
             sub.add_argument("--out", type=Path, help="result file, for trial runs")
+        if command in (lessons, exams):
+            sub.add_argument("--resume", action="store_true", help="go on with an earlier run")
+        if command in (lessons, tutor, exams):
+            sub.add_argument("--heldout", type=Path, default=HELD_OUT, help="what to measure")
     args = parser.parse_args()
-    questions = json.loads(QUESTIONS.read_text(encoding="utf-8"))
+    if args.command == "retrieval":
+        data = json.loads(QUESTIONS.read_text(encoding="utf-8"))
+    else:
+        path = getattr(args, "heldout", HELD_OUT)
+        data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    sample = ROOT / data["document"] if data else ROOT / "sample" / "missing.pdf"
     try:
-        args.run(args, questions, ROOT / questions["document"])
+        args.run(args, data, sample)
     except ModelUnavailable as error:
         raise SystemExit(f"stopped: {error}. Finished rows are saved; use --resume.") from error
 
