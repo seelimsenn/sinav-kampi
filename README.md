@@ -88,7 +88,7 @@ PDF ─ pages with character positions ─ topics from the headings ─ (formula
 
 - **A quote on the page is not the same as a true sentence.** The code proves the words are there; whether they back the sentence is judged by the same model that wrote it. "Added explanation" is not checked against anything. Read the highlighted line.
 - **A computed number can answer the wrong question.** The arithmetic is right by construction; whether it is the arithmetic the question asks for rests on two solutions by one model agreeing.
-- **It is slow on a laptop.** See the times above. The first lesson of a new document shows its sentences as they are written; the rest is prepared in the background.
+- **It is slow on a laptop.** See the times above. The first lesson of a new document shows its sentences as they are written; the rest is prepared in the background. While an exam is being written, a lesson that is not ready yet waits for it.
 - **Formulas of slides come from a picture reading** by the model, which can misread a symbol.
 - **No OCR for scanned pages.** They are reported and left out.
 - **One user, one computer.** There are no accounts. Anyone who can open programs on your computer can read `data/`.
