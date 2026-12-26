@@ -219,6 +219,24 @@ def _draw(node: ast.expr, need: int = 0) -> list:
     return _fenced(drawn) if _binding(node) < need else drawn
 
 
+class _Filled(ast.NodeTransformer):
+    """Puts the value of an earlier step where an expression names it."""
+
+    def __init__(self, values: Mapping[str, float]) -> None:
+        self.values = values
+
+    def visit_Name(self, node: ast.Name) -> ast.expr:
+        if node.id not in self.values:
+            return node
+        value = self.values[node.id]
+        number = ast.Constant(abs(value))
+        return ast.UnaryOp(ast.USub(), number) if value < 0 else number
+
+    def visit_Call(self, node: ast.Call) -> ast.expr:
+        node.args = [self.visit(a) for a in node.args]  # the function's name is not a value
+        return node
+
+
 def _name(name: str) -> list:
     base, _, sub = name.partition("_")
     letter = _element("mi", base)
@@ -271,6 +289,10 @@ def _call(name: str, args: list[ast.expr]) -> list:
     return _row(_element("mi", name), _op("("), *inner, _op(")"))
 
 
-def to_tree(expression: str) -> list:
-    """The expression as a MathML tree of [tag, attributes, children or text]."""
-    return _element("math", [_row(_draw(parse(expression)))], display="block")
+def to_tree(expression: str, values: Mapping[str, float] | None = None) -> list:
+    """The expression as a MathML tree of [tag, attributes, children or text]. A name found in
+    `values` is drawn as its number."""
+    tree = parse(expression)
+    if values:
+        tree = _Filled({name_of(k): v for k, v in values.items()}).visit(tree)
+    return _element("math", [_row(_draw(tree))], display="block")

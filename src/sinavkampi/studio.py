@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from sinavkampi.library import Library
 from sinavkampi.ollama import ModelUnavailable, Ollama
 from sinavkampi.outline import Topic, outline, text_of
-from sinavkampi.quiz import make
+from sinavkampi.quiz import check_question, make, materials
 from sinavkampi.quotes import numbers
 from sinavkampi.reading import page_ratios, render_page
 from sinavkampi.store import Store
@@ -268,6 +268,23 @@ class Studio:
         finally:
             with self._cond:
                 self._drafts.pop((doc_id, topic_id), None)
+        # The lesson can be read now; a checked calculation takes the place of the question
+        # about the idea when the topic has numbers to work with.
+        if check := self._checked_question(doc_id, topics, topic_id, llm):
+            self.store.save_lesson(doc_id, topic_id, {**made, "check": check}, llm.chat_model)
+
+    def _checked_question(
+        self, doc_id: str, topics: list[Topic], topic_id: int, llm: Ollama
+    ) -> dict | None:
+        found = materials(
+            topics,
+            self.library.pages(doc_id),
+            self.store.get_readings(doc_id),
+            self.language(doc_id),
+        )[topic_id]
+        if len(numbers(found.note)) < 3:
+            return None
+        return check_question(found, llm)
 
     def read_pages(self, doc_id: str, numbers_wanted: list[int], llm: Ollama) -> None:
         """Read the formulas of pages from their pictures: the text of a PDF loses fractions."""

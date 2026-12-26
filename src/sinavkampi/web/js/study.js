@@ -4,7 +4,7 @@ import { announce, h, icon, redraw } from "./dom.js";
 import { errorText, listPages, t } from "./i18n.js";
 import { math } from "./math.js";
 import { fly, glide, play } from "./motion.js";
-import { formulaList, groups, prose, solutionBlock } from "./parts.js";
+import { formulaList, groups, prose, solutionBlock, steps } from "./parts.js";
 import { loaded, pageImage, sheet } from "./sheet.js";
 
 const POLL = 1500;
@@ -321,7 +321,8 @@ export class StudyView {
   lessonBody(lesson) {
     const answer = h("div", { class: "answer", hidden: true });
     if (lesson.check) {
-      if (lesson.check.tree) answer.append(math(lesson.check.tree), " = ");
+      if (lesson.check.steps) answer.append(steps(lesson.check.steps));
+      if (lesson.check.tree) answer.append(math(lesson.check.tree), " = "); // older lessons
       answer.append(h("b", {}, lesson.check.answer));
     }
     return [

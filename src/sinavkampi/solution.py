@@ -50,11 +50,16 @@ def solve(steps: Sequence[object]) -> list[dict] | None:
 
 
 def drawn(solved: Iterable[dict]) -> list[dict]:
-    """Each step as the page shows it: the sentence, the formula tree and the computed value."""
-    return [
-        {"say": step["say"], "tree": to_tree(step["expression"]), "value": show(step["value"])}
-        for step in solved
-    ]
+    """Each step as the page shows it: the sentence, the formula with the numbers of earlier
+    steps filled in, and the computed value."""
+    known: dict[str, float] = {}
+    shown = []
+    for step in solved:
+        tree = to_tree(step["expression"], known)
+        shown.append({"say": step["say"], "tree": tree, "value": show(step["value"])})
+        if step["name"]:
+            known[name_of(step["name"])] = step["value"]
+    return shown
 
 
 def printed_results(text: str) -> list[tuple[str, Decimal]]:

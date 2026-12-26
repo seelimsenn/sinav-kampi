@@ -113,3 +113,16 @@ def test_a_reading_with_numbers_the_page_does_not_have_is_not_kept(parts, monkey
     monkeypatch.setattr(module, "render_page", lambda *a: b"")
     studio.read_pages(doc_id, [page.number], Reader())
     assert store.get_readings(doc_id) == {page.number: ""}
+
+
+def test_a_checked_calculation_replaces_the_question_of_a_topic_with_numbers(parts, monkeypatch):
+    studio, store, doc_id = parts
+    checked = {"question": "Kaç eder?", "answer": "4", "tree": None, "steps": []}
+    monkeypatch.setattr(module, "lesson", writer([]))
+    monkeypatch.setattr(module, "check_question", lambda material, llm: checked)
+    monkeypatch.setattr(module, "numbers", lambda text: {1, 2, 3} if "Geri" in text else set())
+    studio.prepare(doc_id)
+    wait_for(lambda: len(store.lesson_topics(doc_id)) == 3)
+    wait_for(lambda: "check" in store.get_lesson(doc_id, 1))
+    assert store.get_lesson(doc_id, 1)["check"] == checked
+    assert "check" not in store.get_lesson(doc_id, 0)

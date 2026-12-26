@@ -10,6 +10,7 @@ from sinavkampi.quiz import (
     _attempt,
     _check_wording,
     _Rejected,
+    check_question,
     make,
     materials,
     plan,
@@ -175,3 +176,14 @@ def test_a_question_that_asks_two_things_is_rejected(prompt):
     with pytest.raises(_Rejected) as rejected:
         _check_wording(prompt, [])
     assert rejected.value.reason == "two_questions"
+
+
+def test_the_question_under_a_lesson_is_a_checked_calculation():
+    found = materials((EXAMPLE,), PAGES, {}, "Turkish")[0]
+    check = check_question(found, FakeModel(CALC, SECOND))
+    assert (check["question"], check["answer"]) == (PROMPT, "0,5311")
+    assert [step["value"] for step in check["steps"]] == ["0,25", "0,2231", "0,5311"]
+    # A later step is shown with the numbers of the earlier ones, not with their names.
+    assert "lambda" not in str(check["steps"]) and "'0,25'" in str(check["steps"][1]["tree"])
+    other = {"steps": [{"say": "", "name": "", "expression": "1/4"}]}
+    assert check_question(found, FakeModel(CALC, other, other, CALC, other, other)) is None

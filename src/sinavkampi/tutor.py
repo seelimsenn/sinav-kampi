@@ -68,9 +68,9 @@ what is asked and which idea solves it, and then the steps.
 "problem": if you give steps, one or two sentences with the whole task they solve and its \
 numbers, else "".
 "mistake": one mistake students often make with this topic, and why it is wrong.
-"question": one short question by which the student can check that they understood.
-"expression": if the answer of that question is a number, the arithmetic that gives it, else "".
-"answer": the answer in words."""
+"question": one short question without any numbers by which the student can check that they \
+understood the idea: why something is so, or which of two things applies.
+"answer": the answer in one or two sentences."""
 
 _REPLY = """Answer the student's QUESTION with 3 to 9 sentences that teach, not just state.
 "found": false only if the NOTE does not deal with what the question is about. A question about \
@@ -115,7 +115,6 @@ _LESSON_SCHEMA = _obj(
     steps=_list(STEP),
     mistake=TEXT,
     question=TEXT,
-    expression=TEXT,
     answer=TEXT,
 )
 _REPLY_SCHEMA = _obj(
@@ -410,17 +409,13 @@ def lesson(
 
 
 def _check(reply: dict) -> dict | None:
+    """A question about the idea. One with numbers in it would need its answer computed and
+    checked, which is done for calculations only (quiz.check_question)."""
     question = " ".join(str(reply.get("question") or "").split())
     answer = " ".join(str(reply.get("answer") or "").split())
-    if not question:
+    if not question or not answer or any(c.isdigit() for c in question):
         return None
-    if expression := str(reply.get("expression") or "").strip():
-        solved = solve([{"say": "", "name": "", "expression": expression}])
-        if solved is None:
-            return None  # a number that cannot be checked is not offered as the answer
-        step = drawn(solved)[0]
-        return {"question": question, "answer": step["value"], "tree": step["tree"]}
-    return {"question": question, "answer": answer, "tree": None} if answer else None
+    return {"question": question, "answer": answer, "tree": None}
 
 
 def reply(

@@ -254,6 +254,24 @@ def make(
     yield {"type": "done", "made": fresh, "asked": count}
 
 
+def check_question(material: Material, llm: Ollama, *, seed: int = 0) -> dict | None:
+    """The "test yourself" question under a lesson: a calculation that passed the same checks as
+    one of an exam, or None."""
+    for attempt in range(2):
+        try:
+            made = _calculation(material, llm, "medium", [], seed + attempt)
+        except _Rejected:
+            continue
+        steps = drawn(made.steps)
+        return {
+            "question": made.prompt,
+            "answer": steps[-1]["value"],
+            "tree": None,
+            "steps": steps,
+        }
+    return None
+
+
 def _attempt(material, sort, llm, level, have, rng, seed) -> Question:
     if sort == "choice":
         return _choice(material, llm, level, have, rng, seed)
