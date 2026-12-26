@@ -40,3 +40,15 @@ def test_anything_else_goes_to_the_search():
 
 def test_without_a_history_a_follow_up_is_searched_for():
     assert route("daha ayrıntılı açıkla", TOPICS, None, []).topics == ()
+
+
+def test_part_of_the_open_topics_title_keeps_the_question_there():
+    topics = [
+        topic(0, "Olasılık aksiyomları", 3),
+        topic(1, "Toplam olasılık ve Bayes teoremi", 7),
+    ]
+    hits = [Hit(Chunk(0, 3, 0, 50, "metin"), 1.0), Hit(Chunk(1, 7, 0, 50, "metin"), 0.9)]
+    found = route("toplam olasılık kuralı ne işe yarar", topics, 1, hits)
+    assert (found.topics, found.named) == ((1,), True)
+    # A question about something else still searches, with the open topic first among equals.
+    assert route("arıza kaç kez olur", topics, 1, hits).topics == (1, 0)

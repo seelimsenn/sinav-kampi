@@ -51,9 +51,15 @@ def route(question: str, topics: Sequence[Topic], last: int | None, hits: Sequen
     titled = _by_title(folded, topics)
     if titled is not None and not (follow_up and titled.id != last and last is not None):
         return Route((titled.id,), follow_up=follow_up and titled.id == last, named=True)
+    # Part of the title of the topic being read is enough: the question was asked beside it.
+    if last is not None and len(_title_terms(topics[last]) & set(search_terms(folded))) >= 2:
+        return Route((last,), follow_up=False, named=True)
     if last is not None and (follow_up or not _subject(folded)):
         return Route((last,), follow_up=True, named=True)
-    return Route(_by_hits(topics, hits), follow_up=False, named=False)
+    found = _by_hits(topics, hits)
+    if last in found:
+        found = (last, *(t for t in found if t != last))
+    return Route(found, follow_up=False, named=False)
 
 
 def _by_number(folded: str, topics: Sequence[Topic]) -> Topic | None:
@@ -68,12 +74,17 @@ def _by_number(folded: str, topics: Sequence[Topic]) -> Topic | None:
     return next((topic for topic in topics if wanted.search(fold(topic.title))), None)
 
 
+def _title_terms(topic: Topic) -> set[str]:
+    """The words of a title, without its number."""
+    return set(search_terms(re.sub(r"^[\d. ]+", "", topic.title)))
+
+
 def _by_title(folded: str, topics: Sequence[Topic]) -> Topic | None:
     """The topic whose title the question contains best; concepts before examples."""
     asked = set(search_terms(folded))
     best, score = None, (0.0, 0)
     for topic in topics:
-        terms = set(search_terms(re.sub(r"^[\d. ]+", "", topic.title)))
+        terms = _title_terms(topic)
         if not terms:
             continue
         common = len(terms & asked)
