@@ -46,7 +46,7 @@ _NUMERALS = {*NUMBER_WORDS, *_TENS.split()} - {"bir", "one"}
 _PARAGRAPH = re.compile(r"\n\n+")
 _SENTENCE_GAP = re.compile(r"(?<=[.!?…])\s+(?=\S)")
 # A full stop after these does not end a sentence: "3. Aksiyom", "bkz. P(A)".
-_ABBREVIATION = re.compile(r"(?:(?<!\S)\d{1,2}|\b(?:bkz|vb|vs|örn))\.$", re.IGNORECASE)
+_ABBREVIATION = re.compile(r"(?:(?<![^\s(\[])\d{1,2}|\b(?:bkz|vb|vs|örn))\.$", re.IGNORECASE)
 
 
 class _Token(NamedTuple):
@@ -214,14 +214,27 @@ def _changes_meaning(token: str) -> bool:
 
 
 def _content(text: str) -> list[_Token]:
-    """Tokens without punctuation. A dash stays only where it can be a minus sign."""
+    """Tokens without punctuation. A dash stays only where it can be a minus sign, a prime only
+    where it can mark a complement."""
     tokens = _tokens(text)
     return [
         token
         for i, token in enumerate(tokens)
-        if token.text not in _PUNCTUATION
+        if (token.text not in _PUNCTUATION or _is_complement(tokens, i))
         and (token.text != "-" or _is_minus(tokens[i + 1 : i + 2]))
     ]
+
+
+def _is_complement(tokens: Sequence[_Token], i: int) -> bool:
+    """The prime in A′ or (A ∪ B)′, not the apostrophe in B'nin or a closing quote mark."""
+    prime = tokens[i]
+    if prime.text != "'" or i == 0 or tokens[i - 1].end != prime.start:
+        return False
+    before = tokens[i - 1].text
+    opened = i > 1 and tokens[i - 2].text == "'" and tokens[i - 2].end == tokens[i - 1].start
+    after = tokens[i + 1] if i + 1 < len(tokens) else None
+    suffix = after is not None and after.start == prime.end and after.text.isalpha()
+    return not suffix and (before == ")" or (len(before) == 1 and before.isalpha() and not opened))
 
 
 def _is_minus(following: Sequence[_Token]) -> bool:

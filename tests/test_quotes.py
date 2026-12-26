@@ -222,6 +222,11 @@ def test_a_power_mark_is_part_of_the_quote():
         ("Tek cümle burada durur. ", "cümle burada durur.", "Tek cümle burada durur."),
         # a full stop after a small number or an abbreviation does not end the sentence
         (
+            "Bu sonuç (3. Aksiyom) ile tutarlı değildir.",
+            "Bu sonuç (3",
+            "Bu sonuç (3. Aksiyom) ile tutarlı değildir.",
+        ),
+        (
             "Bu sonuç 3. Aksiyom ile tutarlı değildir.",
             "Bu sonuç 3",
             "Bu sonuç 3. Aksiyom ile tutarlı değildir.",
@@ -263,3 +268,27 @@ def test_a_repair_never_skips_a_negation(skipped):
     line = "Bu örnekte önbellekten atılan blok ana belleğe geri {}biçimde kabul edilir sonra"
     assert found(line.format(""), line.format("güzel ")) is not None  # other words may be skipped
     assert found(line.format(""), line.format(f"{skipped} ")) is None
+
+
+@pytest.mark.parametrize(
+    ("page", "quote"),
+    [
+        ("A olayının olasılığı P(A) = 0,3 olarak verilir.", "olasılığı P(A′) = 0,3 olarak verilir"),
+        ("Burada A′ olayının olasılığı 0,7 olarak bulunur.", "A olayının olasılığı 0,7 olarak"),
+        ("Burada (A ∪ B)′ olayının olasılığı bulunur.", "(A ∪ B) olayının olasılığı bulunur"),
+    ],
+)
+def test_a_repair_never_adds_or_drops_a_complement_mark(page, quote):
+    assert locate([Page(1, page, "text")], quote, [1]) is None
+
+
+@pytest.mark.parametrize(
+    ("page", "quote"),
+    [
+        ("Buna “başarı” denir ve p ile yazılır.", "Buna başarı denir ve p ile yazılır"),
+        ("Burada, B’nin olasılığı ayrıca hesaplanır.", "Burada B'nin olasılığı ayrıca hesaplanır"),
+        ("Burada ‘S’ örnek uzayı gösterir her zaman.", "Burada S örnek uzayı gösterir her zaman"),
+    ],
+)
+def test_quote_marks_and_suffix_apostrophes_are_still_ignored(page, quote):
+    assert locate([Page(1, page, "text")], quote, [1]) is not None
