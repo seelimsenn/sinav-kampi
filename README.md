@@ -1,6 +1,6 @@
 # Sınav kampı
 
-A study app for lecture PDFs that runs entirely on your own computer. It teaches the note topic by topic, answers when you say you did not understand, sets an exam with worked solutions and keeps what you got wrong. What comes from your note is marked with its page; what the model added is marked as added.
+A study app for lecture PDFs that runs entirely on your own computer. It teaches the note topic by topic, answers when you say you did not understand, sets an exam with worked solutions and keeps what you got wrong. What comes from your note carries a line in the margin and its page; what the model added is marked as added.
 
 ![A page of the note; opening its topic sends the highlighted lines to their place in the lesson](docs/images/open-topic.gif)
 
@@ -8,7 +8,7 @@ A study app for lecture PDFs that runs entirely on your own computer. It teaches
 
 | A lesson, beside the page | A follow-up question |
 |---|---|
-| ![A lesson with sentences marked "from the note" or "added", formulas and a solved example](docs/images/lesson.png) | ![The app explains again with another example](docs/images/ask.png) |
+| ![A lesson; the sentence under the pointer and the place of the page it comes from are lit](docs/images/lesson.png) | ![The app explains again with another example](docs/images/ask.png) |
 
 | One exam question, checked | On a phone |
 |---|---|
@@ -17,9 +17,10 @@ A study app for lecture PDFs that runs entirely on your own computer. It teaches
 ## What it does
 
 - **Reads PDFs** with page numbers, joined hyphenated words, repaired Turkish letters and marked powers. A page with formulas is also read from its picture, because the text of a PDF loses fractions. Scanned pages are reported, not silently skipped.
-- **Teaches each topic**, in the note's order: what it is and what it is for, the formulas with every symbol, the worked example step by step, a common mistake and a question to check yourself (if it is a calculation, it has passed the same checks as an exam question). It remembers where you were. Lessons are written in the background after a PDF is opened, and the one you open goes first.
-- **Marks the source of every sentence.** "From the note, p. 7" is shown only when the quote is found on that page and a second reading agrees that the quote says it. Everything else is marked as added explanation, and a sentence that says the opposite of its quote is not shown at all.
-- **Remembers the conversation.** "I did not get it", "explain more" and "one more example" refer to the last answer, and "example 5" finds that heading and gives the model its whole pages.
+- **Teaches each topic**, in the note's order, one part for each idea or method it teaches: first why it is needed, then what it says, the formulas with every symbol, how it is used, and a worked example step by step. Then a common mistake and a question to check yourself, which has passed the same checks as an exam question; if none passes, there is none. Lessons are written in the background after a PDF is opened, and the one you open goes first.
+- **Opens where you were.** The first screen shows how many topics you have read and takes you back to yours.
+- **Marks the source of every sentence.** "From the note, p. 7" is shown only when the quote is found on that page and a second reading agrees that the quote says it. Point at the sentence and that place of the page lights up. Everything else is marked as added explanation, and a sentence that says the opposite of its quote is not shown at all.
+- **Remembers the conversation.** "I did not get it", "explain more" and "one more example" refer to the last answer, and "example 5" finds that heading and gives the model its whole pages. About an example whose lesson is written, the answer shows the calculation already checked there.
 - **Sets exams** on three levels: easy (recall), medium (calculations with new numbers, telling ideas apart) and hard (several steps, "which step is wrong", "what would change"). Every delivered question has a solution. When fewer questions can be made than asked, it says how many and why.
 - **Lets code decide the arithmetic.** The model writes expressions; the app computes them with its own parser (no `eval`), draws them as formulas, and drops a calculation question unless a second solution from the question alone gives the same number. Wrong options come from typical mistakes such as using λ for 1/λ.
 - **Keeps your mistakes** with their solutions, until you get them right.
@@ -67,7 +68,7 @@ PDF ─ pages with character positions ─ topics from the headings ─ (formula
    sentences + quotes             topics found by heading or search    a new situation + solution
           │                                    │                             │
    quote on the page?                 same checks, streamed          code computes, second solver
-   does it say that?                                                  must reach the same number
+   does it say that?                  as it is written                must reach the same number
 ```
 
 | File | Job |
@@ -88,7 +89,7 @@ PDF ─ pages with character positions ─ topics from the headings ─ (formula
 
 - **A quote on the page is not the same as a true sentence.** The code proves the words are there; whether they back the sentence is judged by the same model that wrote it. "Added explanation" is not checked against anything. Read the highlighted line.
 - **A computed number can answer the wrong question.** The arithmetic is right by construction; whether it is the arithmetic the question asks for rests on two solutions by one model agreeing.
-- **It is slow on a laptop.** See the times above. The first lesson of a new document shows its sentences as they are written; the rest is prepared in the background. While an exam is being written, a lesson that is not ready yet waits for it.
+- **It is slow on a laptop.** See the times above. The first lesson of a new document shows its sentences as they are written, before they are checked; the rest is prepared in the background. While an exam is being written, a lesson that is not ready yet waits for it.
 - **Formulas of slides come from a picture reading** by the model, which can misread a symbol.
 - **No OCR for scanned pages.** They are reported and left out.
 - **One user, one computer.** There are no accounts. Anyone who can open programs on your computer can read `data/`.
