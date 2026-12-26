@@ -91,6 +91,7 @@ export function solutionBlock(solution) {
     "section",
     { class: "worked" },
     h("h2", {}, t("worked")),
+    solution.problem && h("p", { class: "problem" }, solution.problem),
     steps(solution.steps),
     h("p", { class: `verdict ${solution.status}` }, verdicts[solution.status]?.() ?? ""),
     !solution.agreed && h("p", { class: "verdict differs" }, t("agreedNot")),

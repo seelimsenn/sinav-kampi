@@ -3,7 +3,7 @@ from fakes import FakeModel, sample_pages
 
 from sinavkampi.ollama import ModelUnavailable
 from sinavkampi.outline import Segment, Topic
-from sinavkampi.tutor import Material, lesson, reply
+from sinavkampi.tutor import _WORKED_EXAMPLE, Material, lesson, reply
 from sinavkampi.types import Page
 
 PAGES = sample_pages()
@@ -140,3 +140,10 @@ def test_not_in_the_note_only_when_nothing_points_at_the_topic():
     model = FakeModel(chat(found=False, sentences=[]))
     events = list(reply("Fransa'nın başkenti", material(), model, named=False))
     assert events == [{"type": "done", "status": "not_in_document"}]
+
+
+@pytest.mark.parametrize(
+    ("text", "found"), [("Örnek 3 (simit). Bir fırın", True), ("örneğin 3 kez", False)]
+)
+def test_a_topic_with_a_worked_example_is_one_with_a_numbered_example(text, found):
+    assert bool(_WORKED_EXAMPLE.search(text)) is found

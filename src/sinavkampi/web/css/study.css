@@ -140,3 +140,5 @@ p.wrong { color: var(--wrong); }
 }
 
 .draft p { max-width: 62ch; margin: 0 0 1rem; line-height: 1.7; color: var(--dim); }
+
+.worked .problem { max-width: 62ch; margin: 0 0 1rem; line-height: 1.7; }

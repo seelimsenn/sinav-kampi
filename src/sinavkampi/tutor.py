@@ -24,6 +24,7 @@ from sinavkampi.types import Evidence, Page
 MAX_SOURCE_CHARS = 7000
 CONTEXT_BEFORE_QUOTE = 250
 REPEATED = 0.8  # share of common terms from which two sentences say the same thing
+_WORKED_EXAMPLE = re.compile(r"\b(?:Örnek|ÖRNEK|Example|EXAMPLE)\s*\d")
 
 
 def _obj(**properties: dict) -> dict:
@@ -53,9 +54,9 @@ quote says what the quote says and no more, in easier words; put what you add in
 its own. Use the NOTE's own terms and never swap one for another.
 "formulas": the formulas that matter here, each as LaTeX in "latex", one sentence in "meaning", \
 and in "symbols" every symbol of the formula with what it stands for.
-"steps": only when there is something to calculate, such as a worked example: solve it \
-completely. Each step has "say" (what is done and why, without any result), "name" (a short \
-ascii name for the result) and "expression" (arithmetic only: numbers, names of earlier steps, \
+"steps": only when there is something to calculate. If the NOTE of the topic has a worked \
+example, solve one of them completely. Each step has "say" (what is done and why, without any \
+result), "name" (a short ascii name for the result) and "expression" (arithmetic only: numbers, names of earlier steps, \
 + - * / ^, exp(), ln(), comb(n,k); decimal point). The computer calculates the values, so never \
 write a result yourself. The last step is the answer that was asked for."""
 
@@ -63,6 +64,8 @@ _LESSON = """Write the lesson for this topic.
 For a general topic give 8 to 12 sentences: what it is, what it is for, how it works, and an \
 everyday comparison or small case of your own. For a worked example give 3 to 6 sentences about \
 what is asked and which idea solves it, and then the steps.
+"problem": if you give steps, one or two sentences with the whole task they solve and its \
+numbers, else "".
 "mistake": one mistake students often make with this topic, and why it is wrong.
 "question": one short question by which the student can check that they understood.
 "expression": if the answer of that question is a number, the arithmetic that gives it, else "".
@@ -100,6 +103,7 @@ _SUPPORT_SCHEMA = _obj(problem={"type": "string", "maxLength": 80}, supported={"
 _LESSON_SCHEMA = _obj(
     sentences=_list(SENTENCE, 3, 12),
     formulas=_list(FORMULA, 0, 4),
+    problem=TEXT,
     steps=_list(STEP),
     mistake=TEXT,
     question=TEXT,
@@ -360,7 +364,11 @@ def lesson(
     if not isinstance(reply, dict):
         raise ModelUnavailable("bad_output", "expected a JSON object")
     worked, values = solution(
-        reply.get("steps"), material, llm, needs_one=topic.kind == "example", seed=seed
+        reply.get("steps"),
+        material,
+        llm,
+        needs_one=topic.kind == "example" or bool(_WORKED_EXAMPLE.search(material.note)),
+        seed=seed,
     )
     checker = Checker(material, values)
     sentences = [
@@ -371,6 +379,9 @@ def lesson(
     if not sentences:
         raise ModelUnavailable("bad_output", "the lesson has no usable sentence")
     mistake = " ".join(str(reply.get("mistake") or "").split())
+    problem = " ".join(str(reply.get("problem") or "").split())
+    if worked:
+        worked["problem"] = "" if checker.invented(problem) else problem
     return {
         "topic": topic.id,
         "title": topic.title,
