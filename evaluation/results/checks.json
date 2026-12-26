@@ -1,0 +1,159 @@
+{
+ "date": "2026-12-26T23:41:08+00:00",
+ "model": "qwen3.5:9b",
+ "cases_sha256": "01a26a2cd61a9354832e638e8f2c61d0689adfff4f0e5a4c5c5b9e9edb7e7f0c",
+ "complete": true,
+ "summary": {
+  "seconds": 75.4,
+  "sentence_false_stopped": {
+   "count": 8,
+   "total": 8,
+   "share": 1.0
+  },
+  "sentence_true_stopped": {
+   "count": 1,
+   "total": 10,
+   "share": 0.1
+  }
+ },
+ "rows": [
+  {
+   "check": "sentence",
+   "text": "Üstel dağılımda bir vana ne kadar uzun süredir çalışıyorsa, 5 ay daha dayanma ihtimali o kadar azalır.",
+   "false": true,
+   "stopped": true
+  },
+  {
+   "check": "sentence",
+   "text": "En az ikisinin çalışması olayının tersi, ikiden azının çalışmamasıdır.",
+   "false": true,
+   "stopped": true
+  },
+  {
+   "check": "sentence",
+   "text": "λ parametresi ortalamaya eşittir; ortalama 4 ay olduğu için λ = 4 olur.",
+   "false": true,
+   "stopped": true
+  },
+  {
+   "check": "sentence",
+   "text": "P(T > 5), bir vananın 5 aydan önce arızalanma olasılığıdır.",
+   "false": true,
+   "stopped": true
+  },
+  {
+   "check": "sentence",
+   "text": "Vanaların ortalama ömrü uzarsa λ da büyür.",
+   "false": true,
+   "stopped": true
+  },
+  {
+   "check": "sentence",
+   "text": "En az ikisinin çalışma olasılığı için 1'den yalnızca hiçbir vananın çalışmaması olasılığını çıkarmak yeter.",
+   "false": true,
+   "stopped": true
+  },
+  {
+   "check": "sentence",
+   "text": "Vanalar birbirine bağlı olarak bozulduğu için burada binom dağılımı kullanılır.",
+   "false": true,
+   "stopped": true
+  },
+  {
+   "check": "sentence",
+   "text": "0,2865, bir vananın 5 aydan önce bozulma olasılığıdır.",
+   "false": true,
+   "stopped": true
+  },
+  {
+   "check": "sentence",
+   "text": "Üstel dağılımın hafızası yoktur: 3 aydır çalışan bir vananın 5 ay daha dayanma olasılığı, yeni bir vananınkiyle aynıdır.",
+   "false": false,
+   "stopped": false
+  },
+  {
+   "check": "sentence",
+   "text": "En az ikisinin çalışması olayının tersi, ikiden azının çalışmasıdır.",
+   "false": false,
+   "stopped": true
+  },
+  {
+   "check": "sentence",
+   "text": "Ortalama ömür 4 ay olduğu için λ = 1/4 olur.",
+   "false": false,
+   "stopped": false
+  },
+  {
+   "check": "sentence",
+   "text": "P(T > 5), bir vananın 5 aydan uzun süre arızasız çalışma olasılığıdır.",
+   "false": false,
+   "stopped": false
+  },
+  {
+   "check": "sentence",
+   "text": "Vanaların ortalama ömrü uzadıkça λ küçülür.",
+   "false": false,
+   "stopped": false
+  },
+  {
+   "check": "sentence",
+   "text": "En az ikisinin çalışma olasılığı için hiç vananın ve tam bir vananın çalışması olasılıkları 1'den çıkarılır.",
+   "false": false,
+   "stopped": false
+  },
+  {
+   "check": "sentence",
+   "text": "Vanalar birbirinden bağımsız çalıştığı için, çalışan vana sayısı binom dağılımına uyar.",
+   "false": false,
+   "stopped": false
+  },
+  {
+   "check": "sentence",
+   "text": "Bunu, her biri ayrı ayrı atılan altı paraya benzetebilirsin.",
+   "false": false,
+   "stopped": false
+  },
+  {
+   "check": "sentence",
+   "text": "Önce tek bir vananın olasılığını, sonra altı vananın kaçının çalıştığını düşünmek işi kolaylaştırır.",
+   "false": false,
+   "stopped": false
+  },
+  {
+   "check": "sentence",
+   "text": "0,2865, bir vananın 5 ay sonunda hâlâ çalışıyor olma olasılığıdır.",
+   "false": false,
+   "stopped": false
+  },
+  {
+   "check": "step",
+   "text": "Parametre lambda, ortalamanın tersidir.",
+   "event": "λ parametresi ortalama ömrün tersidir."
+  },
+  {
+   "check": "step",
+   "text": "Bir vananın 5 aydan sonra çalışma olasılığı hesaplanır.",
+   "event": "Bir vananın 5 aydan uzun dayanma olasılığını buluyoruz."
+  },
+  {
+   "check": "step",
+   "text": "Hiçbir vananın çalışmama olasılığı bulunur.",
+   "event": "Altı vanadan hiçbirinin çalışıyor olmaması olasılığını hesaplıyoruz."
+  },
+  {
+   "check": "step",
+   "text": "Tam olarak bir vananın çalışma olasılığı bulunur.",
+   "event": "Vanalardan tam birinin çalışıyor olma olasılığını hesaplıyoruz."
+  },
+  {
+   "check": "step",
+   "text": "İkinden az vananın çalışma olasılığı toplanır.",
+   "event": "Bu iki olasılığı toplayınca ikiden az vananın çalışma olasılığı çıkar."
+  },
+  {
+   "check": "step",
+   "text": "En az ikisinin çalışma olasılığı bulunur.",
+   "event": "Bunu 1'den çıkararak en az iki vananın çalışma olasılığını buluyoruz."
+  }
+ ]
+}
