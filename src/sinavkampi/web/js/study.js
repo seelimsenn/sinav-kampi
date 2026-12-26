@@ -595,7 +595,7 @@ export class StudyView {
           if (event.id === at) this.page = event.pages[0];
         } else if (event.type === "sentence") {
           turn.reply.sentences[event.i] = { text: event.text, text_parts: event.text_parts, page: null };
-          turn.waiting = t("unchecked");
+          turn.waiting = t("notYetChecked");
         } else if (event.type === "source") {
           const { type, i, ...source } = event;
           turn.reply.sentences[i] = source;
