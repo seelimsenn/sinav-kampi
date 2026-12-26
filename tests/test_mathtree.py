@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from sinavkampi.mathtree import from_latex
+from sinavkampi.mathtree import from_latex, inline
 
 
 def test_a_fraction_in_an_exponent():
@@ -36,3 +36,9 @@ def test_links_and_styles_are_dropped(latex):
     found = json.dumps(from_latex(latex))
     assert "href" not in found
     assert "color" not in found
+
+
+def test_a_bare_command_in_a_sentence_is_shown_as_its_sign():
+    parts = inline("Sonuç 0,2 \\cdot 0,7 olur ve $B_1$ \\dots sürer.")
+    assert parts[0] == "Sonuç 0,2 · 0,7 olur ve " and parts[-1] == " … sürer."
+    assert inline("Sadece \\cdot var.") == ["Sadece · var."]

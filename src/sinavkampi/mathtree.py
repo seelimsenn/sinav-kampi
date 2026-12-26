@@ -40,6 +40,24 @@ _IN_TEXT = re.compile(
 _PLAIN = str.maketrans({"|": r" \mid ", "λ": r"\lambda ", "≤": r"\le ", "≥": r"\ge "})
 
 
+# Signs a model writes as LaTeX commands in the middle of a sentence, without dollar signs.
+_BARE = re.compile(r"\\(cdot|times|dots|ldots|mid|le|ge|approx)(?![a-z])")
+_SIGNS = {
+    "cdot": "·",
+    "times": "×",
+    "dots": "…",
+    "ldots": "…",
+    "mid": "|",
+    "le": "≤",
+    "ge": "≥",
+    "approx": "≈",
+}
+
+
+def _words(text: str) -> str:
+    return _BARE.sub(lambda found: _SIGNS[found[1]], text)
+
+
 def inline(text: str) -> list | None:
     """The sentence as strings and formula trees in reading order, or None if it has no
     formula."""
@@ -55,12 +73,12 @@ def inline(text: str) -> list | None:
         tree = from_latex(source, display="inline")
         if tree is None and not found["latex"]:
             continue
-        parts.append(text[end : found.start()])
+        parts.append(_words(text[end : found.start()]))
         parts.append(tree if tree is not None else found["latex"])
         end = found.end()
-    if not end:
+    if not end and not _BARE.search(text):
         return None
-    parts.append(text[end:])
+    parts.append(_words(text[end:]))
     return [part for part in parts if part != ""]
 
 
