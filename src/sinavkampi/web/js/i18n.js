@@ -62,7 +62,7 @@ const TEXT = {
     allScanned: "Bu belgenin bütün sayfaları taranmış görüntü. Metin içeren bir PDF aç.",
 
     writingLesson: "Anlatım yazılıyor",
-    writingMore: "Cümleler yazıldıkça aşağıda belirir. Hepsi bitince notla karşılaştırılır; formüller ve çözüm o zaman gelir. Bir konu birkaç dakika sürebilir.",
+    writingMore: "Cümleler yazıldıkça aşağıda belirir. Hepsi bitince denetlenir: yanlış bulunan cümle kaldırılır, formüller ve çözüm o zaman gelir. Bir konu birkaç dakika sürebilir.",
     lessonFailed: "Bu konunun anlatımı yazılamadı.",
     tryAgain: "Yeniden dene",
     writeAgain: "Baştan yazdır",
@@ -97,6 +97,7 @@ const TEXT = {
     quick: ["Daha ayrıntılı açıkla", "Bunu anlamadım, daha basit anlat", "Bir örnek daha ver"],
     searching: "Notta yeri aranıyor",
     thinking: (title) => `${title} okunuyor, cevap yazılıyor`,
+    unchecked: "Henüz denetlenmedi: yanlış bulunan cümle birazdan kaldırılır",
     stopped: "Durduruldu.",
     notInDocument: "Bu konu notta geçmiyor.",
     unverified: "Güvenilir bir cevap çıkmadı. Soruyu biraz daha açık sorar mısın?",
@@ -255,7 +256,7 @@ const TEXT = {
     allScanned: "Every page of this document is a scanned image. Open a PDF that holds text.",
 
     writingLesson: "Writing the lesson",
-    writingMore: "Sentences appear below as they are written. Then they are checked against the note, and the formulas and the solution arrive. A topic can take a few minutes.",
+    writingMore: "Sentences appear below as they are written. Then they are checked: a sentence found wrong is taken away, and the formulas and the solution arrive. A topic can take a few minutes.",
     lessonFailed: "The lesson of this topic could not be written.",
     tryAgain: "Try again",
     writeAgain: "Write it again",
@@ -290,6 +291,7 @@ const TEXT = {
     quick: ["Explain in more detail", "I did not get it, make it simpler", "Give one more example"],
     searching: "Finding the place in the note",
     thinking: (title) => `Reading ${title} and writing the answer`,
+    unchecked: "Not checked yet: a sentence found wrong will be taken away",
     stopped: "Stopped.",
     notInDocument: "The note does not cover this.",
     unverified: "No answer that could be trusted came out. Could you ask more specifically?",

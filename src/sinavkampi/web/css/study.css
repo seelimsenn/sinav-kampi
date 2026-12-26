@@ -91,6 +91,7 @@
 .turn h2 { font-size: 19px; margin-top: 26px; }
 .turn .remove { font-size: 13px; }
 .turn .waiting { margin: 8px 0; }
+.turn.unchecked .part p { color: var(--dim); }
 p.wrong { color: var(--wrong); }
 .ask { position: sticky; bottom: 0; z-index: 5; padding: 14px 0 18px; background:
   linear-gradient(transparent, var(--ground) 18px); }

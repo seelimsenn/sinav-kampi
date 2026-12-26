@@ -537,7 +537,7 @@ export class StudyView {
     const messages = { not_in_document: t("notInDocument"), unverified: t("unverified"), stopped: t("stopped") };
     return h(
       "div",
-      { class: "turn" },
+      { class: turn.waiting && reply.sentences.length ? "turn unchecked" : "turn" },
       h("p", { class: "question" }, turn.question),
       elsewhere &&
         h("p", { class: "quiet" }, h("a", { href: `#/d/${this.docId}/t/${turn.topic}` }, elsewhere.title)),
@@ -595,6 +595,7 @@ export class StudyView {
           if (event.id === at) this.page = event.pages[0];
         } else if (event.type === "sentence") {
           turn.reply.sentences[event.i] = { text: event.text, text_parts: event.text_parts, page: null };
+          turn.waiting = t("unchecked");
         } else if (event.type === "source") {
           const { type, i, ...source } = event;
           turn.reply.sentences[i] = source;
