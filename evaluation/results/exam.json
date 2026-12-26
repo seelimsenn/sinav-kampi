@@ -1,8 +1,8 @@
 {
- "date": "2026-12-25T20:58:16+00:00",
+ "date": "2026-12-26T11:42:40+00:00",
  "document": "sample/olasiligin-temelleri.pdf",
  "document_sha256": "05ef54c829ada87af1b7ebf2c9169b8b032f91bfe8ac520729a6742f171cbd49",
- "code_sha256": "2aff4d476f0c21692986d12b575d2866674a33883a2ccd7ee8a764dc38d841fe",
+ "code_sha256": "c070ed844016cd699d0879d40b3de340c6e8bcc5e088ecb2784ad60e63990950",
  "chat_model": "qwen3.5:4b",
  "questions_per_exam": 5,
  "complete": true,
@@ -16,45 +16,44 @@
   },
   "accepted": {
    "count": 15,
-   "total": 31,
-   "share": 0.4839
+   "total": 27,
+   "share": 0.5556
   },
   "by_kind": {
    "choice": 8,
    "short": 7
   },
   "rejected": {
-   "not_supported": 6,
+   "not_supported": 4,
    "refers_to_source": 3,
-   "solver_disagrees": 2,
-   "several_correct": 2,
+   "quote_not_found": 2,
    "answer_in_prompt": 1,
-   "bad_options": 1,
-   "bad_output": 1
+   "solver_disagrees": 1,
+   "several_correct": 1
   },
   "quotes_confirmed": {
    "count": 15,
    "total": 15,
    "share": 1.0
   },
-  "seconds_per_accepted": 23.906666666666663
+  "seconds_per_accepted": 10.4
  },
  "rows": [
   {
    "seed": 1,
    "asked": 5,
-   "seconds": 160.7,
+   "seconds": 58.0,
    "questions": [
     {
      "kind": "choice",
-     "prompt": "Bir kesikli X değişkeninin beklenen değeri nasıl bulunur ve hangi sembolle gösterilir?",
+     "prompt": "Kesikli bir X değişkeninin beklenen değeri nasıl bulunur?",
      "options": [
-      "Ortalama değerlerinin karesinin toplamı ile bulunur ve V(X) ile gösterilir",
-      "Alabileceği değerlerin olasılıklarıyla çarpılıp toplanmasıyla bulunur ve E(X) ile gösterilir",
-      "Merkez eğilimi ve dispersiyonun birleşimi ile bulunur ve E(X) ile gösterilir",
-      "Değerlerin ortalaması alınır ve bu sonuç V(X) sembolüyle ifade edilir"
+      "merkezi anlatır",
+      "alabileceği değerlerin olasılıklarıyla çarpılıp toplanmasıyla bulunur",
+      "yayılımını anlatır",
+      "E(X) ile gösterilmez"
      ],
-     "answer": "Alabileceği değerlerin olasılıklarıyla çarpılıp toplanmasıyla bulunur ve E(X) ile gösterilir",
+     "answer": "alabileceği değerlerin olasılıklarıyla çarpılıp toplanmasıyla bulunur",
      "evidence": {
       "page": 9,
       "start": 790,
@@ -62,131 +61,116 @@
       "quote": "Kesikli bir X değişkeninin beklenen değeri, alabileceği değerlerin olasılıklarıyla çarpılıp toplanmasıyla bulunur ve E(X) ile gösterilir:"
      },
      "quote_confirmed": true,
-     "seconds": 20.9
-    },
-    {
-     "kind": "choice",
-     "prompt": "Kesikli bir rastgele değişkenin olasılık fonksiyonu ile ilgili olarak, olasılık değerlerinin toplamının olması gereken değeri nedir?",
-     "options": [
-      "1",
-      "-1",
-      "10",
-      "0"
-     ],
-     "answer": "1",
-     "evidence": {
-      "page": 8,
-      "start": 2060,
-      "end": 2128,
-      "quote": "Olasılık fonksiyonunun değerleri negatif olamaz ve toplamları 1’dir."
-     },
-     "quote_confirmed": true,
-     "seconds": 12.8
+     "seconds": 7.4
     },
     {
      "kind": "short",
-     "prompt": "Permutasyon sayısını bulmak için hangi matematiksel ifade kullanılır?",
+     "prompt": "Bu formülde A olayının toplam olasılığını hesaplamak için hangi iki olasılık çarpılarak ve toplanarak bulunur?",
      "options": [],
-     "answer": "n! / (n − k)!",
+     "answer": "P(Bi) · P(A | Bi)",
      "evidence": {
-      "page": 4,
-      "start": 1030,
-      "end": 1135,
-      "quote": "Dizilişlerin sayısı, n ile başlayıp birer azalan k çarpanın çarpımıdır ve n! / (n − k)! değerine eşittir."
+      "page": 7,
+      "start": 1485,
+      "end": 1555,
+      "quote": "P(A) = P(B1) · P(A | B1) + P(B2) · P(A | B2) + ... + P(Bn) · P(A | Bn)"
      },
      "quote_confirmed": true,
-     "seconds": 10.1
+     "seconds": 6.5
     },
     {
      "kind": "choice",
-     "prompt": "Beklenen değer toplama kuralını uygulamak için rastgele değişkenlerin bağımsız olması şart mı?",
+     "prompt": "Rastgele seçilen bir öğrencinin kütüphane kaynaklarından en az birini kullanma olasılığı nedir?",
      "options": [
-      "Gerekmez",
-      "Her zaman gerekir",
-      "Şarttır",
-      "Sabit sayılar için gereksizdir"
+      "0,75",
+      "0,375",
+      "0,70",
+      "0,25"
      ],
-     "answer": "Gerekmez",
+     "answer": "0,75",
      "evidence": {
-      "page": 9,
-      "start": 1939,
-      "end": 2007,
-      "quote": "Toplam kuralı için X ile Y değişkenlerinin bağımsız olması gerekmez."
+      "page": 3,
+      "start": 1610,
+      "end": 1724,
+      "quote": "Rastgele seçilen bir öğrencinin bunlardan en az birini kullanma olasılığı (44 + 30 − 14) / 80 = 60/80 = 0,75 olur."
      },
      "quote_confirmed": true,
-     "seconds": 12.9
+     "seconds": 7.6
+    },
+    {
+     "kind": "choice",
+     "prompt": "Üç olayın bağımsız sayılması için hangi iki koşulun sağlanması gerekir?",
+     "options": [
+      "Çarpım eşitliğinin her ikilinin kesişiminde ve üçünün kesişiminde sağlanması",
+      "Sadece üç olayın kesişiminde sağlanan çarpım eşitliği",
+      "İki olayın bağımsız sayılması için tek başına yeterli olan bağımsızlık",
+      "Her olayın tek başına bağımsız olması yeterlidir"
+     ],
+     "answer": "Çarpım eşitliğinin her ikilinin kesişiminde ve üçünün kesişiminde sağlanması",
+     "evidence": {
+      "page": 7,
+      "start": 19,
+      "end": 138,
+      "quote": "Üç olayın bağımsız sayılması için çarpım eşitliği hem her ikilinin kesişiminde hem de üçünün kesişiminde sağlanmalıdır."
+     },
+     "quote_confirmed": true,
+     "seconds": 10.3
     },
     {
      "kind": "short",
-     "prompt": "Bir rastgele değişkenin sabit çarpılabildiğinde varyansı nasıl değişir?",
+     "prompt": "Olasılık sembolleri hangi harfle gösterilir?",
      "options": [],
-     "answer": "9 katına çıkar",
+     "answer": "P",
      "evidence": {
-      "page": 13,
-      "start": 41,
-      "end": 104,
-      "quote": "E(3 · X) = 3 · E(X) doğrudur, ama Var(3 · X) = 9 · Var(X) olur."
+      "page": 1,
+      "start": 404,
+      "end": 464,
+      "quote": "Olayları büyük harflerle, olasılığı P harfiyle gösteriyoruz."
      },
      "quote_confirmed": true,
-     "seconds": 8.1
+     "seconds": 4.6
     }
    ],
    "rejected": [
     {
      "reason": "refers_to_source",
-     "prompt": "Şekil 1'deki iki eğrinin dışında kalan seansların hangi matematiksel olayı oluşturduğu nedir?",
-     "seconds": 12.6
+     "prompt": "Şekil 1'deki iki eğrinin dışında kalan seanslar hangi matematiksel olayı oluşturur?",
+     "seconds": 4.7
     },
     {
      "reason": "answer_in_prompt",
      "prompt": "Bu iki olasılık ifadesi neden birbirine eşit değildir?",
-     "seconds": 5.8
+     "seconds": 3.0
     },
     {
      "reason": "not_supported",
-     "prompt": "Bir tepside 6 sade ve 4 kakaolu kurabiyenin toplam sayısı kaçtır?",
-     "seconds": 5.5
-    },
-    {
-     "reason": "not_supported",
-     "prompt": "Bu formülün temel işlevi nedir?",
-     "seconds": 10.4
-    },
-    {
-     "reason": "bad_options",
-     "prompt": "Rastgele seçilen bir öğrencinin kütüphane kaynaklarından en az birini kullanma olasılığı nedir?",
-     "seconds": 10.6
+     "prompt": "Bir tepside 6 sade ve 4 kakaolu kurabiyenin toplam kaç tanesi vardır?",
+     "seconds": 2.5
     },
     {
      "reason": "not_supported",
      "prompt": "Bir menüde 5 sıcak ve 3 soğuk içecekten yalnızca birinin seçileceği durumda, kaç farklı biçimde seçim yapılabilir?",
-     "seconds": 6.4
-    },
-    {
-     "reason": "bad_output",
-     "prompt": "",
-     "seconds": 25.4
-    },
-    {
-     "reason": "solver_disagrees",
-     "prompt": "Üç olayın bağımsız sayılması için hangi iki koşulun sağlanması gerekir?",
-     "seconds": 11.8
+     "seconds": 2.9
     },
     {
      "reason": "refers_to_source",
-     "prompt": "Bu notta olasılığı hangi harfle gösterildiği belirtilmektedir?",
-     "seconds": 7.6
+     "prompt": "Kesikli bir rastgele değişkenin olasılık fonksiyonu ile ilgili aşağıdaki özelliklerden hangisi doğrudur?",
+     "seconds": 4.5
+    },
+    {
+     "reason": "quote_not_found",
+     "prompt": "Başarı olasılığı 0,5 olan bağımsız denemelerde göreli sıklığın standart sapmasının 0,05 olması için kaç deneme gerekir?",
+     "seconds": 3.9
     }
    ]
   },
   {
    "seed": 2,
    "asked": 5,
-   "seconds": 71.1,
+   "seconds": 38.2,
    "questions": [
     {
      "kind": "choice",
-     "prompt": "Olasılık kuramında, herhangi bir A olayının olasılığının alabileceği en düşük değer nedir?",
+     "prompt": "Bir olasılık fonksiyonu için, herhangi bir A olayının olasılığının alabileceği en düşük değer nedir?",
      "options": [
       "0",
       "-1",
@@ -201,11 +185,11 @@
       "quote": "1. Hiçbir olayın olasılığı negatif değildir: Her A olayı için P(A) ≥ 0."
      },
      "quote_confirmed": true,
-     "seconds": 12.5
+     "seconds": 6.7
     },
     {
      "kind": "short",
-     "prompt": "Aranan durum nadirsen az görülen yanlış alarmlar gerçek alarmlardan sayıca fazla olabilir mi?",
+     "prompt": "Aranan durum nadirsen az görülen yanlış alarmların sayısının gerçek alarmlardan fazla olması mümkün müdür?",
      "options": [],
      "answer": "Evet",
      "evidence": {
@@ -215,7 +199,7 @@
       "quote": "Aranan durum nadirse, az görülen yanlış alarmlar bile gerçek alarmlardan sayıca fazla olabilir."
      },
      "quote_confirmed": true,
-     "seconds": 11.2
+     "seconds": 5.8
     },
     {
      "kind": "short",
@@ -229,7 +213,7 @@
       "quote": "İki öğrencinin de sağlam kopya alma olasılığı 3/5 · 2/4 = 6/20 = 0,3 olur."
      },
      "quote_confirmed": true,
-     "seconds": 8.8
+     "seconds": 4.6
     },
     {
      "kind": "choice",
@@ -248,44 +232,44 @@
       "quote": "Geometrik dağılımın beklenen değeri 1/p, varyansı (1 − p) / p^2 olur."
      },
      "quote_confirmed": true,
-     "seconds": 13.6
+     "seconds": 6.7
     },
     {
      "kind": "short",
-     "prompt": "Kütüphane çalışan öğrencilerden hiçbiri kullanmadığı durumun olasılığı nedir?",
+     "prompt": "Kütüphane çalışan öğrencilerden rastgele seçildiğinde, en az birini kullanan bir öğrencinin bulunma olasılığı nedir?",
      "options": [],
-     "answer": "0,25",
+     "answer": "0,75",
      "evidence": {
       "page": 3,
-      "start": 1725,
-      "end": 1799,
-      "quote": "Hiçbirini kullanmama olasılığı tümleyen kuralıyla 1 − 0,75 = 0,25 bulunur."
+      "start": 1610,
+      "end": 1724,
+      "quote": "Rastgele seçilen bir öğrencinin bunlardan en az birini kullanma olasılığı (44 + 30 − 14) / 80 = 60/80 = 0,75 olur."
      },
      "quote_confirmed": true,
-     "seconds": 8.8
+     "seconds": 6.1
     }
    ],
    "rejected": [
     {
      "reason": "not_supported",
      "prompt": "Bir rastgele değişkenin varyansını nasıl etkiler?",
-     "seconds": 16.3
+     "seconds": 8.2
     }
    ]
   },
   {
    "seed": 3,
    "asked": 5,
-   "seconds": 126.8,
+   "seconds": 59.8,
    "questions": [
     {
      "kind": "choice",
      "prompt": "Rastgele deneyin tanımında belirtilen üç temel özelliği nedir?",
      "options": [
-      "Farklı koşullarda gerçekleşen ve sonuçları tamamen bilinmeyen süreç",
+      "Koşulları değişen ve sonuçları tamamen tahmin edilemeyen süreç",
       "Aynı koşullarda tekrarlanabilen, olası sonuçlarının tamamı bilinen, her tekrarda sonucu önceden bilinmeyen süreç",
-      "Tekrar edemeyen ve sonuçları önceden tahmin edilebilen süreç",
-      "Sadece tek bir sonucu olan ve sonuçları önceden bilinen süreç"
+      "Sadece bir sonuç çıkabilen ve her tekrarda aynı sonuç veren süreç",
+      "Sadece tek bir sonucu olan ve önceden bilinen süreç"
      ],
      "answer": "Aynı koşullarda tekrarlanabilen, olası sonuçlarının tamamı bilinen, her tekrarda sonucu önceden bilinmeyen süreç",
      "evidence": {
@@ -295,7 +279,7 @@
       "quote": "Aynı koşullarda tekrarlanabilen, olası sonuçlarının tamamı bilinen, ama her tekrarda hangi sonucun çıkacağı önceden bilinmeyen sürece rastgele deney denir."
      },
      "quote_confirmed": true,
-     "seconds": 17.5
+     "seconds": 9.2
     },
     {
      "kind": "short",
@@ -309,14 +293,14 @@
       "quote": "Müşterinin simit ya da açma alma olasılığı 0,45 + 0,15 = 0,60, bir ürün alma olasılığı ise 1 − 0,10 = 0,90 olur."
      },
      "quote_confirmed": true,
-     "seconds": 10.0
+     "seconds": 5.6
     },
     {
      "kind": "choice",
-     "prompt": "Kesikli bir X değişkeninin beklenen değeri nasıl hesaplanır?",
+     "prompt": "Kesikli bir X değişkeninin beklenen değeri nasıl bulunur?",
      "options": [
       "ortalamasının hesaplanmasıyla bulunur",
-      "merkezini anlatmak için hesaplanır",
+      "merkezini anlatan bir formülle bulunur",
       "variance ile çarpılıp toplanmasıyla bulunur",
       "alabileceği değerlerin olasılıklarıyla çarpılıp toplanmasıyla bulunur"
      ],
@@ -328,7 +312,7 @@
       "quote": "E(X) = Σ x · P(X = x)"
      },
      "quote_confirmed": true,
-     "seconds": 13.5
+     "seconds": 7.1
     },
     {
      "kind": "short",
@@ -342,58 +326,53 @@
       "quote": "Alabileceği değerler sonlu ya da sayılabilir sonsuz çoklukta olan rastgele değişkene kesikli rastgele değişken denir."
      },
      "quote_confirmed": true,
-     "seconds": 11.6
+     "seconds": 6.1
     },
     {
      "kind": "choice",
-     "prompt": "Bir olayın diğer bir olayın sonucu seti içinde olması durumunda olasılıkları arasındaki ilişki nedir?",
+     "prompt": "Bir olayın göreli sıklığı nasıl hesaplanır?",
      "options": [
-      "P(A) > P(B)",
-      "P(A) = P(B)",
-      "P(A) ≥ P(B)",
-      "P(A) ≤ P(B)"
+      "Olayın gerçekleşme sayısının toplam deneme sayısına çarpımından elde edilir",
+      "Deneme sayısının toplam olay sayısına bölümü olarak tanımlanır",
+      "Olayın gerçekleşme sayısının deneme sayısına bölümüdür",
+      "Deneme sayısının olayın gerçekleşme sayısına bölümüdür"
      ],
-     "answer": "P(A) ≤ P(B)",
+     "answer": "Olayın gerçekleşme sayısının deneme sayısına bölümüdür",
      "evidence": {
-      "page": 3,
-      "start": 1080,
-      "end": 1148,
-      "quote": "A olayının bütün sonuçları B olayının da içindeyse P(A) ≤ P(B) olur."
+      "page": 11,
+      "start": 2061,
+      "end": 2143,
+      "quote": "Bir olayın göreli sıklığı, olayın gerçekleşme sayısının deneme sayısına bölümüdür."
      },
      "quote_confirmed": true,
-     "seconds": 12.5
+     "seconds": 7.7
     }
    ],
    "rejected": [
     {
      "reason": "solver_disagrees",
      "prompt": "8 Kesikli rastgele değişken nedir?",
-     "seconds": 8.1
+     "seconds": 4.2
     },
     {
-     "reason": "not_supported",
+     "reason": "quote_not_found",
      "prompt": "Başarı olasılığı 0,5 olan bağımsız denemelerde göreli sıklığın standart sapmasının 0,05 olması için kaç deneme gerekir?",
-     "seconds": 7.5
+     "seconds": 4.0
     },
     {
      "reason": "refers_to_source",
-     "prompt": "Şekil 1'deki iki eğrinin dışında kalan seanslar hangi matematiksel olayı oluşturur?",
-     "seconds": 11.0
+     "prompt": "Şekil 1'deki iki eğrinin dışında kalan seansların oluşturduğu olay nedir?",
+     "seconds": 5.0
     },
     {
      "reason": "not_supported",
      "prompt": "Sonlu bir örnek uzayında sonuçların eşit olasılıklı olması durumunda bir olayın olasılığı nasıl hesaplanır?",
-     "seconds": 11.8
+     "seconds": 5.2
     },
     {
      "reason": "several_correct",
      "prompt": "Bir kesikli rastgele değişkenin olasılık fonksiyonu için değerlerin toplamının olması gereken değeri nedir?",
-     "seconds": 10.8
-    },
-    {
-     "reason": "several_correct",
-     "prompt": "Bir olayın göreli sıklığı nasıl hesaplanır?",
-     "seconds": 12.5
+     "seconds": 5.6
     }
    ]
   }

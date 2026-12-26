@@ -1,8 +1,8 @@
 {
- "date": "2026-12-25T20:37:14+00:00",
+ "date": "2026-12-26T11:34:49+00:00",
  "document": "sample/olasiligin-temelleri.pdf",
  "document_sha256": "05ef54c829ada87af1b7ebf2c9169b8b032f91bfe8ac520729a6742f171cbd49",
- "code_sha256": "582c9fc75014531e957361507bfdc1cdecc96054f128a39a7da9048a24efe758",
+ "code_sha256": "c070ed844016cd699d0879d40b3de340c6e8bcc5e088ecb2784ad60e63990950",
  "questions_sha256": "9e3afed658aa8e5ce7cf48bbd3a5dfc4febbd8b17f7024e2400ae3c0213bc6e4",
  "embed_model": "qwen3-embedding:0.6b",
  "passages": 64,

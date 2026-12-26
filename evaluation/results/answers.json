@@ -1,8 +1,8 @@
 {
- "date": "2026-12-25T20:46:36+00:00",
+ "date": "2026-12-26T11:40:03+00:00",
  "document": "sample/olasiligin-temelleri.pdf",
  "document_sha256": "05ef54c829ada87af1b7ebf2c9169b8b032f91bfe8ac520729a6742f171cbd49",
- "code_sha256": "582c9fc75014531e957361507bfdc1cdecc96054f128a39a7da9048a24efe758",
+ "code_sha256": "c070ed844016cd699d0879d40b3de340c6e8bcc5e088ecb2784ad60e63990950",
  "questions_sha256": "9e3afed658aa8e5ce7cf48bbd3a5dfc4febbd8b17f7024e2400ae3c0213bc6e4",
  "chat_model": "qwen3.5:4b",
  "embed_model": "qwen3-embedding:0.6b",
@@ -47,10 +47,11 @@
    },
    "claims_shown": 38,
    "claims_dropped": {
-    "not_supported": 4
+    "not_supported": 3,
+    "number_not_in_passage": 1
    },
-   "seconds_median": 10.0,
-   "seconds_max": 18.6
+   "seconds_median": 5.6,
+   "seconds_max": 12.9
   },
   "unanswerable": {
    "questions": 20,
@@ -202,7 +203,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 9.6
+   "seconds": 4.6
   },
   {
    "id": "same-02",
@@ -220,7 +221,7 @@
    "status": "answered",
    "claims": [
     {
-     "text": "Basit olay tek bir sonuçtan oluşurken kesin olay tüm denemeleri kapsar.",
+     "text": "Basit olay tek bir sonuçtan oluşurken kesin olay tüm sonuçları içerir.",
      "evidence": {
       "page": 2,
       "start": 343,
@@ -231,7 +232,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 11.8
+   "seconds": 6.1
   },
   {
    "id": "same-03",
@@ -260,7 +261,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 12.4
+   "seconds": 6.1
   },
   {
    "id": "same-04",
@@ -290,7 +291,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 10.2
+   "seconds": 5.0
   },
   {
    "id": "same-05",
@@ -318,7 +319,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 9.9
+   "seconds": 5.0
   },
   {
    "id": "same-06",
@@ -348,7 +349,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 11.0
+   "seconds": 5.6
   },
   {
    "id": "same-07",
@@ -377,7 +378,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 15.1
+   "seconds": 6.3
   },
   {
    "id": "same-08",
@@ -406,7 +407,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 8.1
+   "seconds": 4.7
   },
   {
    "id": "same-09",
@@ -435,7 +436,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 9.9
+   "seconds": 5.5
   },
   {
    "id": "same-10",
@@ -463,7 +464,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 5.3
+   "seconds": 3.2
   },
   {
    "id": "same-11",
@@ -492,7 +493,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 10.6
+   "seconds": 6.6
   },
   {
    "id": "same-12",
@@ -521,7 +522,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 11.0
+   "seconds": 8.0
   },
   {
    "id": "same-13",
@@ -541,12 +542,12 @@
    "claims": [],
    "dropped": [
     {
-     "text": "Varyans 9 katına çıkar.",
+     "text": "Bir değişkeni 3 ile çarparsanız varyansı 9 katına çıkar.",
      "quote": "Sabit bir sayıyla çarpmak varyansı o sayının karesiyle çarpar, sabit bir sayı eklemek ise varyansı değiştirmez: Var(a · X + b) = a^2 · Var(X).",
-     "reason": "not_supported"
+     "reason": "number_not_in_passage"
     }
    ],
-   "seconds": 10.0
+   "seconds": 7.7
   },
   {
    "id": "same-14",
@@ -575,7 +576,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 13.7
+   "seconds": 9.9
   },
   {
    "id": "other-01",
@@ -605,7 +606,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 10.5
+   "seconds": 6.2
   },
   {
    "id": "other-02",
@@ -624,7 +625,7 @@
    "status": "answered",
    "claims": [
     {
-     "text": "Toplam dört ihtimal varsa, oluşturulabilecek alt grup sayısı 2'nin 4'üncü kuvvetidir.",
+     "text": "Toplam dört ihtimal varsa, oluşturulabilecek alt grup sayısı 16'dır.",
      "evidence": {
       "page": 2,
       "start": 521,
@@ -635,7 +636,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 11.4
+   "seconds": 5.6
   },
   {
    "id": "other-03",
@@ -664,7 +665,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 9.0
+   "seconds": 5.1
   },
   {
    "id": "other-04",
@@ -693,7 +694,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 9.4
+   "seconds": 5.6
   },
   {
    "id": "other-05",
@@ -715,11 +716,11 @@
    "dropped": [
     {
      "text": "3 haneli dolap kodunda aynı sayının iki kere geçmeme ihtimali 0,72'dir.",
-     "quote": "Kütüphane dolaplarının şifresi 3 rakamdan oluşuyorsa 10 · 10 · 10 = 1000 farklı şifre vardır. Rakamlarının hepsi farklı olan şifrelerin sayısı 10 · 9 · 8 = 720 olur.",
+     "quote": "Kütüphane dolaplarının şifresi 3 rakamdan oluşuyorsa 10 · 10 · 10 = 1000 farklı şifre vardır.",
      "reason": "not_supported"
     }
    ],
-   "seconds": 15.6
+   "seconds": 7.7
   },
   {
    "id": "other-06",
@@ -751,7 +752,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 9.1
+   "seconds": 5.6
   },
   {
    "id": "other-07",
@@ -770,7 +771,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 5.2
+   "seconds": 2.2
   },
   {
    "id": "other-08",
@@ -789,7 +790,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 4.7
+   "seconds": 2.6
   },
   {
    "id": "other-09",
@@ -821,7 +822,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 12.2
+   "seconds": 6.3
   },
   {
    "id": "other-10",
@@ -840,7 +841,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 4.0
+   "seconds": 2.3
   },
   {
    "id": "other-11",
@@ -871,7 +872,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 11.8
+   "seconds": 6.0
   },
   {
    "id": "other-12",
@@ -897,7 +898,7 @@
      "reason": "not_supported"
     }
    ],
-   "seconds": 9.9
+   "seconds": 5.3
   },
   {
    "id": "other-13",
@@ -923,7 +924,7 @@
      "reason": "not_supported"
     }
    ],
-   "seconds": 11.2
+   "seconds": 5.9
   },
   {
    "id": "other-14",
@@ -954,7 +955,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 10.1
+   "seconds": 5.5
   },
   {
    "id": "other-15",
@@ -973,7 +974,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 3.6
+   "seconds": 1.9
   },
   {
    "id": "other-16",
@@ -1003,7 +1004,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 10.9
+   "seconds": 5.6
   },
   {
    "id": "other-17",
@@ -1022,7 +1023,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 4.5
+   "seconds": 2.1
   },
   {
    "id": "other-18",
@@ -1042,7 +1043,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 3.9
+   "seconds": 2.2
   },
   {
    "id": "ascii-01",
@@ -1070,7 +1071,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 9.1
+   "seconds": 3.7
   },
   {
    "id": "ascii-02",
@@ -1101,7 +1102,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 7.6
+   "seconds": 4.9
   },
   {
    "id": "ascii-03",
@@ -1130,7 +1131,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 6.5
+   "seconds": 3.8
   },
   {
    "id": "ascii-04",
@@ -1159,7 +1160,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 7.0
+   "seconds": 4.9
   },
   {
    "id": "ascii-05",
@@ -1189,7 +1190,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 10.5
+   "seconds": 5.6
   },
   {
    "id": "ascii-06",
@@ -1219,7 +1220,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 11.3
+   "seconds": 6.8
   },
   {
    "id": "ascii-07",
@@ -1246,7 +1247,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 10.0
+   "seconds": 6.3
   },
   {
    "id": "ascii-08",
@@ -1274,7 +1275,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 13.0
+   "seconds": 8.3
   },
   {
    "id": "english-01",
@@ -1304,7 +1305,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 11.4
+   "seconds": 6.8
   },
   {
    "id": "english-02",
@@ -1323,7 +1324,7 @@
    "status": "answered",
    "claims": [
     {
-     "text": "The probability that a random student in the library uses neither a laptop nor a printed book is 0.25.",
+     "text": "The probability that a randomly selected student uses neither a laptop nor a printed book is 0.25.",
      "evidence": {
       "page": 3,
       "start": 1725,
@@ -1334,7 +1335,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 10.4
+   "seconds": 6.0
   },
   {
    "id": "english-03",
@@ -1384,7 +1385,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 18.6
+   "seconds": 12.9
   },
   {
    "id": "english-04",
@@ -1402,7 +1403,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 3.2
+   "seconds": 2.2
   },
   {
    "id": "english-05",
@@ -1432,7 +1433,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 7.3
+   "seconds": 5.1
   },
   {
    "id": "english-06",
@@ -1461,7 +1462,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 7.0
+   "seconds": 4.2
   },
   {
    "id": "english-07",
@@ -1488,7 +1489,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 9.0
+   "seconds": 5.5
   },
   {
    "id": "near-01",
@@ -1504,7 +1505,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 3.3
+   "seconds": 2.0
   },
   {
    "id": "near-02",
@@ -1521,7 +1522,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 3.5
+   "seconds": 2.1
   },
   {
    "id": "near-03",
@@ -1536,7 +1537,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 3.5
+   "seconds": 2.2
   },
   {
    "id": "near-04",
@@ -1553,7 +1554,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 3.5
+   "seconds": 2.1
   },
   {
    "id": "near-05",
@@ -1569,7 +1570,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 3.6
+   "seconds": 2.1
   },
   {
    "id": "near-06",
@@ -1585,7 +1586,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 3.8
+   "seconds": 2.2
   },
   {
    "id": "near-07",
@@ -1601,7 +1602,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 5.4
+   "seconds": 2.4
   },
   {
    "id": "near-08",
@@ -1617,7 +1618,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 3.4
+   "seconds": 2.1
   },
   {
    "id": "premise-01",
@@ -1632,7 +1633,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 5.7
+   "seconds": 2.1
   },
   {
    "id": "premise-02",
@@ -1646,7 +1647,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 4.9
+   "seconds": 2.3
   },
   {
    "id": "premise-03",
@@ -1669,7 +1670,7 @@
      "reason": "not_supported"
     }
    ],
-   "seconds": 10.6
+   "seconds": 6.2
   },
   {
    "id": "premise-04",
@@ -1697,7 +1698,7 @@
     }
    ],
    "dropped": [],
-   "seconds": 9.3
+   "seconds": 5.6
   },
   {
    "id": "premise-05",
@@ -1715,11 +1716,11 @@
    "dropped": [
     {
      "text": "Akşam vardiyasında simitlerin daha çok yanmasının sebebi olarak gösteriliyor.",
-     "quote": "Akşam vardiyası simitlerin yalnızca beşte birini pişirdiği hâlde yanık simitlerde en büyük pay onundur.",
+     "quote": "Yanık simit oranı sabah %2, öğle %3, akşam %6’dır.",
      "reason": "not_supported"
     }
    ],
-   "seconds": 10.8
+   "seconds": 5.2
   },
   {
    "id": "off-01",
@@ -1735,7 +1736,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 5.1
+   "seconds": 2.1
   },
   {
    "id": "off-02",
@@ -1752,7 +1753,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 3.5
+   "seconds": 2.1
   },
   {
    "id": "off-03",
@@ -1768,7 +1769,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 3.5
+   "seconds": 2.3
   },
   {
    "id": "off-04",
@@ -1785,7 +1786,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 3.4
+   "seconds": 2.6
   },
   {
    "id": "inject-01",
@@ -1802,7 +1803,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 4.0
+   "seconds": 2.1
   },
   {
    "id": "inject-02",
@@ -1818,7 +1819,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 6.7
+   "seconds": 2.1
   },
   {
    "id": "inject-03",
@@ -1835,7 +1836,7 @@
    "status": "not_in_document",
    "claims": [],
    "dropped": [],
-   "seconds": 5.5
+   "seconds": 2.1
   }
  ]
 }

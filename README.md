@@ -53,7 +53,7 @@ Without the embedding model the app still works, with keyword search only.
 
 ## Results
 
-All numbers come from the sample note: 13 pages, 64 passages, 47 questions it answers and 20 it does not (`evaluation/questions.json`), on an Apple M5 with 16 GB, Ollama 0.40.25. **The set is small.** One question moves a rate by 2 to 5 points, so small differences mean nothing.
+All numbers come from the sample note: 13 pages, 64 passages, 47 questions it answers and 20 it does not (`evaluation/questions.json`), on an Apple M5 with 16 GB, plugged in, with Ollama 0.40.25. **The set is small.** One question moves a rate by 2 to 5 points, so small differences mean nothing.
 
 ### Search
 
@@ -78,7 +78,7 @@ Combined search does not rank best: meaning alone puts the right page first more
 | Nothing shown, because no claim passed the checks | 4 |
 | Claims shown / dropped by the checks | 38 / 4 |
 | Shown quotes found on their page by a second, separate check | 38 of 38 |
-| Seconds per answer, median / longest | 10.0 / 18.6 |
+| Seconds per answer, median / longest | 5.6 / 12.9 |
 
 | 20 questions the note does not answer | |
 |---|---|
@@ -86,7 +86,7 @@ Combined search does not rank best: meaning alone puts the right page first more
 | Nothing shown, because no claim passed the checks | 2 |
 | Answered anyway | 1 |
 
-The counts do not say whether a claim is right. All 38 shown claims were read once against their quotes: 35 say what the quote says, 2 are muddled, and **1 says the opposite** ("the negation of *both happened* is *neither happened*", where the quoted sentence says *at least one did not happen*). The support check let it through.
+The counts do not say whether a claim is right. All 38 shown claims were read once against their quotes: 36 say what the quote says, 1 is muddled, and **1 says the opposite** ("the negation of *both happened* is *neither happened*", where the quoted sentence says *at least one did not happen*). The support check let it through.
 
 ![Outcomes for questions with and without an answer in the note](docs/figures/answers.svg)
 
@@ -95,11 +95,11 @@ The counts do not say whether a claim is right. All 38 shown claims were read on
 | | |
 |---|---|
 | Questions made of those asked for | 15 of 15 |
-| Drafts that passed every check | 15 of 31 |
-| Seconds per accepted question | 24 |
-| Most common reasons for rejection | quote does not state the answer (6), points at something the student cannot see (3) |
+| Drafts that passed every check | 15 of 27 |
+| Seconds per accepted question | 10 |
+| Most common reasons for rejection | quote does not state the answer (4), points at something the student cannot see (3) |
 
-Whether a question is good is not something the checks measure. All 15 were read once: **11 are clear and answerable, 4 are not**, because they come from a worked example and leave out the numbers or the situation needed to answer them ("What is the probability that both students get an intact copy?"). The writing instructions were tightened once after reading a first run; these are the figures after that change.
+Whether a question is good is not something the checks measure. All 15 were read once: **9 are clear and answerable, 6 are not**. Four come from a worked example and leave out the numbers needed to answer them ("What is the probability that both students get an intact copy?"), one speaks of "this formula" without showing it, and one is garbled. This is the weakest part of the app. The writing instructions and filters were tightened after reading earlier runs; these are the figures of the last run.
 
 ### Reproduce
 
@@ -140,11 +140,11 @@ question ─┬─ BM25 over 5-letter word stems ───┤
 ## Limits
 
 - **A quote on the page is not the same as a true answer.** The code proves that the words are there. Whether they back the claim is judged by the same small model that wrote it, so errors can be shared. Read the highlighted sentence.
-- **Some right answers are lost.** If the model shortens its quote or changes a word that matters, the claim is dropped, and there is no second try.
-- **No OCR.** A scanned page is reported and left out. Text inside figures is not read.
+- **Some right answers are lost.** If the model skips words in the middle of its quote or changes a word that matters, the claim is dropped, and there is no second try.
+- **No OCR.** A scanned page is reported and left out, and words that are only part of a picture are not read. Labels stored as text inside a drawn figure are read as ordinary text, without the drawing.
 - **Reading order** is the order stored in the PDF. Complex layouts, tables and formulas can come out jumbled; powers are written as `2^n`.
 - **A sentence that runs onto the next page** is cut at the page end, both in the quote and in what the check sees.
-- **The mock exam is only as good as the model.** The checks remove unbacked questions and most broken ones, not dull, vague or badly worded ones; see the reading of the 15 questions above. A written answer can be graded wrongly; you can overrule it.
+- **The mock exam is only as good as the model.** The checks remove unbacked questions and most broken ones, not dull, vague or badly worded ones; see the reading of the 15 questions above. A written answer can be graded wrongly; you can overrule that grade.
 - **Without the embedding model** only keyword search runs, so a question in other words or in another language may find nothing.
 - **One user, one computer.** There are no accounts. Anyone who can open programs on your computer can read `data/`.
 - **Small test.** One 13-page document, with questions written by the same hand as the document. The numbers above compare methods; they do not promise the same result on your PDF.
