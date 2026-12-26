@@ -1,7 +1,6 @@
 import random
 
 import pytest
-
 from fakes import FakeModel
 
 from sinavkampi.ollama import ModelUnavailable
