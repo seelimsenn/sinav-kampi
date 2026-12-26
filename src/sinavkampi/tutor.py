@@ -56,8 +56,9 @@ its own. Use the NOTE's own terms and never swap one for another.
 and in "symbols" every symbol of the formula with what it stands for.
 "steps": only when there is something to calculate. If the NOTE of the topic has a worked \
 example, solve one of them completely. Each step has "say" (what is done and why, without any \
-result), "name" (a short ascii name for the result) and "expression" (arithmetic only: numbers, names of earlier steps, \
-+ - * / ^, exp(), ln(), comb(n,k); decimal point). The computer calculates the values, so never \
+result), "name" (a short ascii name for the result) and \
+"expression" (arithmetic only: numbers, names of earlier steps, + - * / ^, exp(), ln(), \
+comb(n,k); decimal point). The computer calculates the values, so never \
 write a result yourself. The last step is the answer that was asked for."""
 
 _LESSON = """Write the lesson for this topic.
