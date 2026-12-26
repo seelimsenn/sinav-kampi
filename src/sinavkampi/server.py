@@ -415,8 +415,6 @@ def _routes(
                 "title": topics[topic].title,
                 "pages": sorted({p for t in chosen for p in t.pages}),
             }
-            for item in chosen:
-                studio.read_pages(doc_id, item.pages, model)
             previous = None
             if found.follow_up and last:
                 said = " ".join(s["text"] for s in last["reply"]["sentences"])

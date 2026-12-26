@@ -1,32 +1,80 @@
 """Writes what the opening page shows: real output of the app on its sample note.
 
-Needs a running Ollama. Nothing here is typed in by hand:
+Needs a running Ollama. The app is asked the way the browser asks it, and nothing here is
+typed in by hand:
     uv run python docs/demo.py [--keep FOLDER]
 
-`--keep` leaves the document and its lesson in FOLDER, to be looked at in the app.
+`--keep` leaves the document, its lesson and its exam in FOLDER, to be looked at in the app.
 """
 
 import argparse
 import json
 import tempfile
-from dataclasses import asdict, replace
+import time
+from dataclasses import replace
 from pathlib import Path
 
+from fastapi.testclient import TestClient
+
+from sinavkampi import server
 from sinavkampi.config import load_settings
-from sinavkampi.library import Library
-from sinavkampi.ollama import Ollama
-from sinavkampi.outline import text_of
-from sinavkampi.quiz import make
-from sinavkampi.reading import highlight_rects, page_ratios, render_page
-from sinavkampi.store import Store
+from sinavkampi.reading import page_ratios, render_page
 from sinavkampi.studio import Studio
-from sinavkampi.tutor import formulas
 
 ROOT = Path(__file__).parents[1]
 SAMPLE = ROOT / "sample" / "olasiligin-temelleri.pdf"
 OUT = ROOT / "src" / "sinavkampi" / "web" / "demo"
 TOPIC = "Toplam olasılık"  # a topic of the sample with formulas and a worked example
+QUESTION = "Toplam olasılık kuralı ne işe yarar?"
+FOLLOW_UP = "daha ayrıntılı açıkla"
 PAGE_WIDTH = 1000
+
+
+def wait(client: TestClient, url: str, done, seconds: float = 1800) -> dict | list:
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        value = client.get(url).json()
+        if done(value):
+            return value
+        time.sleep(1)
+    raise SystemExit(f"gave up waiting for {url}")
+
+
+def ask(client: TestClient, doc_id: str, topic: int, question: str) -> dict:
+    """The reply as the app keeps it, with the sources of its sentences."""
+    response = client.post(f"/api/docs/{doc_id}/ask", json={"question": question, "topic": topic})
+    print(response.text)
+    turns = client.get(f"/api/docs/{doc_id}/turns").json()
+    if not turns or turns[-1]["question"] != question or not turns[-1]["reply"]["sentences"]:
+        raise SystemExit(f"no reply to “{question}”; run it again")
+    return {"question": question, "reply": turns[-1]["reply"]}
+
+
+def exam(client: TestClient, doc_id: str) -> tuple[dict, dict]:
+    """One hard question with its steps, and one whose wrong option names a mistake."""
+    made = client.post(f"/api/docs/{doc_id}/exams", json={"count": 6, "level": "hard"})
+    url = f"/api/exams/{made.json()['id']}"
+    view = wait(client, url, lambda v: v["status"] != "making")
+    for question in view["questions"]:
+        given = question["options"][0] if question["options"] else "0"
+        view = client.post(
+            f"{url}/responses/{question['position']}/check", json={"given": given}
+        ).json()
+    print(json.dumps(view["questions"], ensure_ascii=False, indent=1))
+    solved = [q for q in view["questions"] if q.get("steps") and not q.get("shown")]
+    missed = [
+        (q, option)
+        for q in view["questions"]
+        for option in q["options"]
+        if option != q["answer"] and option in q.get("notes", {})
+    ]
+    if not solved or not missed:
+        raise SystemExit("no solved question, or none with a named mistake; run it again")
+    wrong, picked = next((m for m in missed if m[0] != solved[0]), missed[0])
+    keep = ("prompt", "options", "answer")
+    hard = {key: solved[0][key] for key in (*keep, "steps")}
+    lost = {key: wrong[key] for key in keep} | {"picked": picked, "why": wrong["notes"][picked]}
+    return hard, lost
 
 
 def main() -> None:
@@ -34,88 +82,58 @@ def main() -> None:
     parser.add_argument("--keep", type=Path, help="data folder to leave behind")
     args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
+    # Only what is shown is written: not the lessons of every topic.
+    Studio.prepare = lambda self, doc_id: None
     with tempfile.TemporaryDirectory() as temporary:
-        folder = args.keep or temporary
-        settings = replace(load_settings(), data_dir=Path(folder))
-        llm = Ollama(settings.ollama_url, settings.chat_model, settings.embed_model)
-        store = Store(settings.data_dir / "sinav-kampi.db")
-        library = Library(settings, store, None)
-        doc_id = library.add_pdf(SAMPLE.read_bytes(), SAMPLE.name, "Olasılığın Temelleri")
-        library.prepare(doc_id)
-        studio = Studio(store, library, llm, background=False)
-        topics = studio.topics(doc_id)
-        topic = next(t for t in topics if t.title.startswith(TOPIC))
-        studio.write_lesson(doc_id, topic.id, llm)
-        lesson = store.get_lesson(doc_id, topic.id)
+        folder = Path(args.keep or temporary)
+        settings = replace(load_settings(), data_dir=folder)
+        client = TestClient(server.create_app(settings), base_url="http://127.0.0.1")
+        doc_id = client.post("/api/docs/sample").json()["id"]
+        wait(client, "/api/docs", lambda docs: docs[0]["status"] != "preparing")
+        document = client.get(f"/api/docs/{doc_id}").json()
+        topic = next(t for t in document["topics"] if t["title"].startswith(TOPIC))
+        url = f"/api/docs/{doc_id}/topics/{topic['id']}"
+        found = wait(
+            client,
+            url,
+            lambda r: r["state"] == "failed" or (r["state"] == "ready" and not r["checking"]),
+        )
+        if found["state"] == "failed":
+            raise SystemExit(f"the lesson failed: {found['error']}")
+        lesson = found["lesson"]
         print(json.dumps(lesson, ensure_ascii=False, indent=1))
-        path = library.file_path(doc_id)
-        pages = library.pages(doc_id)
+        asked = ask(client, doc_id, topic["id"], QUESTION)
+        more = ask(client, doc_id, topic["id"], FOLLOW_UP)
+        hard, missed = exam(client, doc_id)
 
-        def picture(number: int) -> str:
+        sentences = [
+            s for section in lesson["sections"] for k in ("why", "what", "how") for s in section[k]
+        ]
+        sentences += asked["reply"]["sentences"] + more["reply"]["sentences"]
+        path = folder / "files" / f"{doc_id}.pdf"
+        sheets = {}
+        for number in sorted({lesson["pages"][0], *(s["page"] for s in sentences if s["page"])}):
             name = f"page-{number}.png"
             (OUT / name).write_bytes(render_page(path, number, PAGE_WIDTH))
-            return f"/demo/{name}"
-
-        def boxes(number: int, start: int, end: int) -> list[dict]:
-            return [asdict(rect) for rect in highlight_rects(path, number, start, end)]
-
-        noted = next(s for s in lesson["sentences"] if s["page"] is not None)
-        added = next(s for s in lesson["sentences"] if s["page"] is None)
-        shown = next((f for f in lesson["formulas"] if f["tree"] and f["symbols"]), None)
-        if shown is None or lesson["solution"] is None:
-            raise SystemExit("this run has no drawable formula or no solution; run it again")
-        question = None
-        for event in make(
-            [topic], pages, store.get_readings(doc_id), llm, count=3, level="medium", seed=1
-        ):
-            print(event)
-            if event["type"] == "question" and event["question"].notes:
-                question = event["question"]
-                break
-        if question is None:
-            raise SystemExit("no question with a named mistake came out; run it again")
-        picked = next(option for option in question.options if option in question.notes)
-        worked = next((p for _, p in text_of(topic, pages) if p.startswith("Örnek")), topic.title)
+            sheets[str(number)] = f"/demo/{name}"
         demo = {
-            "model": llm.chat_model,
-            "title": "Olasılığın Temelleri",
+            "model": settings.chat_model,
+            "title": document["title"],
             "ratio": round(page_ratios(path)[0], 5),
-            "pages": len(pages),
-            "topics": [t.title for t in topics],
-            "page": {"src": picture(topic.pages[0])},
-            "sentence": {
-                "src": picture(noted["page"]),
-                "number": noted["page"],
-                "text": noted["text"],
-                "rects": boxes(noted["page"], noted["start"], noted["end"]),
-            },
-            "added": {"text": added["text"]},
-            "formula": formulas(
-                [
-                    {
-                        **shown,
-                        "symbols": [
-                            {"symbol": s["latex"], "meaning": s["meaning"]}
-                            for s in shown["symbols"]
-                        ],
-                    }
-                ]
-            )[0],
-            "problem": " ".join(worked.split()),
-            "steps": lesson["solution"]["steps"],
-            "question": {
-                "prompt": question.prompt,
-                "options": list(question.options),
-                "answer": question.answer,
-                "picked": picked,
-                "why": question.notes[picked],
-            },
+            "pages": document["page_count"],
+            "topics": [t["title"] for t in document["topics"]],
+            "page": {"src": sheets[str(lesson["pages"][0])]},
+            "sheets": sheets,
+            "lesson": lesson,
+            "ask": asked,
+            "more": more,
+            "hard": hard,
+            "missed": missed,
         }
-        store.close()
     (OUT / "demo.json").write_text(
         json.dumps(demo, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
     )
-    print(f"wrote {OUT / 'demo.json'} with {llm.chat_model}")
+    print(f"wrote {OUT / 'demo.json'} with {demo['model']}")
 
 
 if __name__ == "__main__":
