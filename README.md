@@ -95,11 +95,11 @@ The counts do not say whether a claim is right. All 38 shown claims were read on
 | | |
 |---|---|
 | Questions made of those asked for | 15 of 15 |
-| Drafts that passed every check | 15 of 27 |
-| Seconds per accepted question | 10 |
-| Most common reasons for rejection | quote does not state the answer (4), points at something the student cannot see (3) |
+| Drafts that passed every check | 15 of 31 |
+| Seconds per accepted question | 12 |
+| Most common reasons for rejection | cannot be worked out without data it does not give (6); points at something the student cannot see, second reading disagrees, quote does not state the answer (2 each) |
 
-Whether a question is good is not something the checks measure. All 15 were read once: **9 are clear and answerable, 6 are not**. Four come from a worked example and leave out the numbers needed to answer them ("What is the probability that both students get an intact copy?"), one speaks of "this formula" without showing it, and one is garbled. This is the weakest part of the app. The writing instructions and filters were tightened after reading earlier runs; these are the figures of the last run.
+Whether a question is good is not something the checks measure. All 15 were read once against the note: **9 are clear and correct, 6 are not**. Three still leave out what is needed to answer them (how many pastries are taken from the box, which event `A` is, how many copies are on the shelf). One has a marked answer that says more than the note does ("discrete random variable" where the note only says that a number goes with each outcome), one calls the number of ordered codes a number of "combinations", and one is so open that another answer would also be right. This is the weakest part of the app. The check that reads each question on its own was worded on questions from earlier runs and does not carry over reliably to new ones; in this run it also turned down a question that did state all its numbers. The seeds of these exams had not been used before.
 
 ### Reproduce
 
@@ -144,7 +144,7 @@ question ─┬─ BM25 over 5-letter word stems ───┤
 - **No OCR.** A scanned page is reported and left out, and words that are only part of a picture are not read. Labels stored as text inside a drawn figure are read as ordinary text, without the drawing.
 - **Reading order** is the order stored in the PDF. Complex layouts, tables and formulas can come out jumbled; powers are written as `2^n`.
 - **A sentence that runs onto the next page** is cut at the page end, both in the quote and in what the check sees.
-- **The mock exam is only as good as the model.** The checks remove unbacked questions and most broken ones, not dull, vague or badly worded ones; see the reading of the 15 questions above. A written answer can be graded wrongly; you can overrule that grade.
+- **The mock exam is only as good as the model.** The checks remove many unbacked and broken questions, not all of them: some still lack data or are vaguely worded; see the reading of the 15 questions above. A written answer can be graded wrongly; you can overrule that grade.
 - **Without the embedding model** only keyword search runs, so a question in other words or in another language may find nothing.
 - **One user, one computer.** There are no accounts. Anyone who can open programs on your computer can read `data/`.
 - **Small test.** One 13-page document, with questions written by the same hand as the document. The numbers above compare methods; they do not promise the same result on your PDF.
