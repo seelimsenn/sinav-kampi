@@ -363,7 +363,7 @@ export class StudyView {
     const lesson = this.lessons.get(this.topic)?.lesson;
     const sources = [
       ...(lesson?.sentences ?? []),
-      ...this.turns.filter((turn) => turn.topic === this.topic).flatMap((turn) => turn.reply.sentences),
+      ...this.turns.filter((turn) => this.topicOf(turn) === this.topic).flatMap((turn) => turn.reply.sentences),
     ];
     const marks = this.boxes(lesson?.sentences ?? [], this.page);
     const rects = sources.filter((s) => s.page === this.page).flatMap((s) => s.rects ?? []);
@@ -436,13 +436,22 @@ export class StudyView {
           },
         },
       },
-      this.turns.some((turn) => turn.topic === this.topic) && h("div", { class: "quick" }, quick),
+      this.turns.some((turn) => this.topicOf(turn) === this.topic) && h("div", { class: "quick" }, quick),
       h("div", { class: "row" }, this.input, this.sendButton),
     );
   }
 
+  // An answer saved before there was a conversation has no topic: it goes to the topic of
+  // the page it quotes, or to the first one.
+  topicOf(turn) {
+    if (turn.topic !== null) return turn.topic;
+    const page = turn.reply.sentences.find((sentence) => sentence.page)?.page;
+    const found = this.doc.topics.findIndex((topic) => topic.pages.includes(page));
+    return Math.max(found, 0);
+  }
+
   drawTalk() {
-    const turns = this.turns.filter((turn) => turn.topic === this.topic || turn.live);
+    const turns = this.turns.filter((turn) => this.topicOf(turn) === this.topic || turn.live);
     redraw(
       this.talk,
       turns.length === 0 && h("h2", {}, t("askTitle")),
