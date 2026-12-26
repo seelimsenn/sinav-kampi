@@ -180,10 +180,17 @@ def test_a_question_that_asks_two_things_is_rejected(prompt):
 
 def test_the_question_under_a_lesson_is_a_checked_calculation():
     found = materials((EXAMPLE,), PAGES, {}, "Turkish")[0]
-    check = check_question(found, FakeModel(CALC, SECOND))
-    assert (check["question"], check["answer"]) == (PROMPT, "0,5311")
+    check = check_question(found, FakeModel(CALC, SECOND), computed=True)
+    assert (check["question"], check["answer"], check["options"]) == (PROMPT, "0,5311", None)
     assert [step["value"] for step in check["steps"]] == ["0,25", "0,2231", "0,5311"]
     # A later step is shown with the numbers of the earlier ones, not with their names.
     assert "lambda" not in str(check["steps"]) and "'0,25'" in str(check["steps"][1]["tree"])
-    other = {"steps": [{"say": "", "name": "", "expression": "1/4"}]}
-    assert check_question(found, FakeModel(CALC, other, other, CALC, other, other)) is None
+
+
+def test_a_topic_without_numbers_gets_a_checked_question_about_the_idea_or_none():
+    found = materials((CONCEPT,), PAGES, {}, "Turkish")[1]
+    check = check_question(found, FakeModel(CHOICE, picks), computed=False)
+    assert check["answer"] in check["options"] and len(check["options"]) == 4
+    assert check["why"] and check["steps"] is None
+    nothing = [ModelUnavailable("bad_output")] * 8
+    assert check_question(found, FakeModel(*nothing), computed=False) is None

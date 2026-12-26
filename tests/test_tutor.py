@@ -10,8 +10,21 @@ from sinavkampi.types import Page
 
 PAGES = sample_pages()
 QUOTE = "İşlemci bir veriyi önce önbellekte arar."
-YES = {"problem": "", "supported": True}
-NO = {"problem": "hızlı", "supported": False}
+
+
+def checks(*verdicts):
+    """The model's verdicts on the quoted sentences, in the order they are asked."""
+    found = {
+        "yes": {"problem": "", "contradicts": False, "supported": True},
+        "no": {"problem": "hızlı", "contradicts": False, "supported": False},
+        "against": {"problem": "ana bellek", "contradicts": True, "supported": False},
+    }
+    return {"checks": [{"n": n, **found[v]} for n, v in enumerate(verdicts, start=1)]}
+
+
+YES = checks("yes")
+NO = checks("no")
+PLAN = {"ideas": [{"title": "Önbellek"}], "mistake": "Isabet ile ıskayı karıştırmak."}
 
 
 def material(kind="concept", pages=(1,)):
@@ -19,70 +32,78 @@ def material(kind="concept", pages=(1,)):
     return Material([Topic(0, "Önbellek", kind, segments)], PAGES, {}, "Turkish")
 
 
-def body(**changes):
+def part(**changes):
+    """One idea's part of a lesson, as the model writes it."""
     found = {
-        "sentences": [
-            {"text": "İşlemci veriyi önce önbellekte arar.", "quote": QUOTE},
+        "why": [
             {
                 "text": "Bunu masanın üstüne sık kullandığın kitabı koymaya benzetebilirsin.",
                 "quote": "",
-            },
+            }
         ],
+        "what": [{"text": "İşlemci veriyi önce önbellekte arar.", "quote": QUOTE}],
         "formulas": [],
+        "how": [{"text": "Aranan veri orada değilse ana belleğe gidilir.", "quote": ""}],
+        "problem": "",
         "steps": [],
-        "mistake": "Isabet ile ıskayı karıştırmak.",
-        "question": "Veri önbellekte yoksa buna ne denir?",
-        "expression": "",
-        "answer": "Iska",
     }
     return found | changes
 
 
+def only(*sentences, **changes):
+    return part(why=[], what=list(sentences), how=[], **changes)
+
+
+def said(made):
+    return [s for section in made["sections"] for k in ("why", "what", "how") for s in section[k]]
+
+
 def test_note_sentences_keep_their_page_and_others_are_added_explanation():
-    made = lesson(material(), FakeModel(body(), YES))
-    assert [(s["page"], s["text"][:6]) for s in made["sentences"]] == [
-        (1, "İşlemc"),
-        (None, "Bunu m"),
-    ]
-    assert made["check"]["answer"] == "Iska"
-    assert made["solution"] is None
+    model = FakeModel(PLAN, part(), YES)
+    made = lesson(material(), model)
+    (section,) = made["sections"]
+    assert section["title"] == "Önbellek"
+    assert [s["page"] for s in said(made)] == [None, 1, None]
+    assert (made["mistake"], made["check"], section["solution"]) == (PLAN["mistake"], None, None)
+    # Only the sentence with a quote is judged, and all of them in one call.
+    assert len(model.prompts) == 3 and "Item 1" in model.prompts[2][1]
+
+
+def test_each_idea_gets_its_own_part_and_sees_what_came_before():
+    plan = {"ideas": [{"title": "Arama"}, {"title": "Iska"}], "mistake": ""}
+    second = only({"text": "Iska olunca blok ana bellekten getirilir.", "quote": ""})
+    model = FakeModel(plan, part(), second, YES)
+    made = lesson(material(), model)
+    assert [section["title"] for section in made["sections"]] == ["Arama", "Iska"]
+    assert "EARLIER" not in model.prompts[1][1] and "Arama" in model.prompts[2][1]
 
 
 def test_a_sentence_the_quote_does_not_back_loses_its_page():
-    made = lesson(material(), FakeModel(body(), NO))
-    assert [s["page"] for s in made["sentences"]] == [None, None]
-    assert made["sentences"][0]["quote"] == ""
+    made = lesson(material(), FakeModel(PLAN, part(), NO))
+    assert [s["page"] for s in said(made)] == [None, None, None]
+    assert said(made)[1]["quote"] == ""
 
 
 def test_a_quote_that_is_not_on_the_page_is_not_a_source():
-    wrong = body(
-        sentences=[
-            {"text": "Önbellek çok hızlıdır ve pahalıdır.", "quote": "Uydurma cümle burada."}
-        ]
-    )
-    made = lesson(material(), FakeModel(wrong))
-    assert made["sentences"][0]["page"] is None
+    wrong = only({"text": "Önbellek çok hızlıdır ve pahalıdır.", "quote": "Uydurma cümle burada."})
+    assert said(lesson(material(), FakeModel(PLAN, wrong)))[0]["page"] is None
 
 
 def test_a_number_from_nowhere_removes_the_sentence():
-    wrong = body(
-        sentences=[
-            {"text": "Ortalama süre 37 çevrimdir.", "quote": ""},
-            {"text": "Blok boyutu 64 bayttır.", "quote": ""},
-        ]
+    wrong = only(
+        {"text": "Ortalama süre 37 çevrimdir.", "quote": ""},
+        {"text": "Blok boyutu 64 bayttır.", "quote": ""},
     )
-    made = lesson(material(), FakeModel(wrong))
-    assert [s["text"] for s in made["sentences"]] == ["Blok boyutu 64 bayttır."]
+    made = lesson(material(), FakeModel(PLAN, wrong))
+    assert [s["text"] for s in said(made)] == ["Blok boyutu 64 bayttır."]
 
 
 def test_the_same_thing_is_not_said_twice():
-    twice = body(
-        sentences=[
-            {"text": "Veri önbellekte aranır ve bulunursa isabet olur.", "quote": ""},
-            {"text": "Veri önbellekte aranır, bulunursa isabet olur.", "quote": ""},
-        ]
+    twice = only(
+        {"text": "Veri önbellekte aranır ve bulunursa isabet olur.", "quote": ""},
+        {"text": "Veri önbellekte aranır, bulunursa isabet olur.", "quote": ""},
     )
-    assert len(lesson(material(), FakeModel(twice))["sentences"]) == 1
+    assert len(said(lesson(material(), FakeModel(PLAN, twice)))) == 1
 
 
 STEPS = [
@@ -91,38 +112,46 @@ STEPS = [
 ]
 
 
+def worked(made):
+    return made["sections"][-1]["solution"]
+
+
 def test_a_result_the_note_prints_needs_no_second_solution():
     text = "Örnek 1\n\nIska oranı %5, ceza 200, isabet 4 çevrimdir.\n\nt = 4 + 0,05 · 200 = 14,0"
     pages = [Page(1, text, "text")]
     topic = Topic(0, "Örnek 1", "example", (Segment(1, 0, len(text)),))
-    model = FakeModel(
-        body(steps=STEPS, sentences=[{"text": "Ortalama süre aranıyor.", "quote": ""}])
+    written = only(
+        {"text": "Ortalama süre aranıyor.", "quote": ""}, steps=STEPS, problem="Süre kaçtır?"
     )
-    worked = lesson(Material([topic], pages, {}, "Turkish"), model)["solution"]
-    assert [s["value"] for s in worked["steps"]] == ["0,05", "14"]
-    assert (worked["status"], worked["note"], worked["agreed"]) == ("matches", "14,0", True)
-    assert len(model.prompts) == 1
+    model = FakeModel(PLAN, written)
+    found = worked(lesson(Material([topic], pages, {}, "Turkish"), model))
+    assert [s["value"] for s in found["steps"]] == ["0,05", "14"]
+    assert (found["status"], found["note"], found["agreed"]) == ("matches", "14,0", True)
+    assert (found["problem"], len(model.prompts)) == ("Süre kaçtır?", 2)
 
 
 def test_two_solutions_that_agree_confirm_a_result_the_note_does_not_print():
-    model = FakeModel(body(steps=STEPS), {"steps": STEPS}, YES)
-    worked = lesson(material("example"), model)["solution"]
-    assert (worked["status"], worked["agreed"]) == ("unchecked", True)
+    model = FakeModel(PLAN, part(steps=STEPS, problem="Süre?"), {"steps": STEPS}, YES)
+    found = worked(lesson(material("example"), model))
+    assert (found["status"], found["agreed"]) == ("unchecked", True)
+    # The second reading is told which task to solve.
+    assert "Süre?" in model.prompts[2][1]
 
 
 def test_a_result_no_two_solutions_share_is_marked():
     others = [{"steps": [{"say": "", "name": "", "expression": e}]} for e in ("200*5/100", "4*5")]
-    model = FakeModel(body(steps=STEPS), *others, YES)
-    assert lesson(material("example"), model)["solution"]["agreed"] is False
+    model = FakeModel(PLAN, part(steps=STEPS), *others, YES)
+    assert worked(lesson(material("example"), model))["agreed"] is False
 
 
 def test_a_lesson_with_nothing_usable_is_an_error():
     with pytest.raises(ModelUnavailable):
-        lesson(material(), FakeModel(body(sentences=[])))
+        lesson(material(), FakeModel(PLAN, only()))
 
 
 def chat(found=True, **changes):
-    return {"found": found, "sentences": body()["sentences"], "formulas": [], "steps": []} | changes
+    sentences = [*part()["what"], *part()["why"]]
+    return {"found": found, "sentences": sentences, "formulas": [], "steps": []} | changes
 
 
 def test_sentences_arrive_before_their_sources_are_checked():
@@ -154,13 +183,11 @@ def test_a_topic_with_a_worked_example_is_one_with_a_numbered_example(text, foun
 def test_a_sentence_the_note_contradicts_is_not_shown():
     wrong = {"text": "İşlemci bir veriyi önce ana bellekte arar.", "quote": QUOTE}
     right = {"text": "Veri aramasına önbellekten başlanır.", "quote": QUOTE}
-    lesson_reply = {"sentences": [wrong, right], "formulas": [], "steps": []}
-    no = {"problem": "ana bellek", "contradicts": True, "supported": False}
-    made = lesson(material(), FakeModel(lesson_reply, no, YES))
-    assert [s["text"] for s in made["sentences"]] == [right["text"]]
-    events = list(
-        reply("Nerede aranır?", material(), FakeModel({"found": True, **lesson_reply}, no, YES))
-    )
+    judged = checks("against", "yes")
+    made = lesson(material(), FakeModel(PLAN, only(wrong, right), judged))
+    assert [s["text"] for s in said(made)] == [right["text"]]
+    answer = {"found": True, "sentences": [wrong, right], "formulas": [], "steps": []}
+    events = list(reply("Nerede aranır?", material(), FakeModel(answer, judged)))
     assert [e["i"] for e in events if e["type"] == "drop"] == [0]
     assert [e["i"] for e in events if e["type"] == "source"] == [1]
 
@@ -171,8 +198,8 @@ def test_sentences_written_before_the_length_limit_are_kept():
     events = list(reply("Nerede aranır?", material(), FakeModel(CutOff(half), YES)))
     assert [e["type"] for e in events] == ["sentence", "source", "done"]
     assert events[-1]["status"] == "answered"
-    made = lesson(material(), FakeModel(CutOff(half), YES))
-    assert [s["text"] for s in made["sentences"]] == [right["text"]]
-    assert (made["solution"], made["formulas"], made["check"]) == (None, [], None)
+    made = lesson(material(), FakeModel(PLAN, CutOff(half), YES))
+    assert [s["text"] for s in said(made)] == [right["text"]]
+    assert (worked(made), made["sections"][0]["formulas"]) == (None, [])
     with pytest.raises(ModelUnavailable):
         list(reply("Nerede?", material(), FakeModel(CutOff('{"found": true, "sent'))))

@@ -189,6 +189,11 @@ def test_deleting_a_document_removes_its_file(client, doc_id, tmp_path):
 # lessons
 
 
+@pytest.fixture(autouse=True)
+def no_question_under_lessons(monkeypatch):
+    monkeypatch.setattr(studio, "check_question", lambda *a, **k: None)
+
+
 def lesson_stub(material, llm, seed=0, show=None):
     quote = "Veri oradaysa buna isabet denir."
     source = evidence_for(material.pages, quote)
@@ -196,18 +201,24 @@ def lesson_stub(material, llm, seed=0, show=None):
         "topic": 0,
         "title": material.topics[0].title,
         "pages": material.topics[0].pages,
-        "sentences": [
+        "sections": [
             {
-                "text": "Buna isabet denir.",
-                "page": 1,
-                "quote": quote,
-                "start": source.start,
-                "end": source.end,
-            },
-            {"text": "Ek açıklama.", "page": None},
+                "title": "İsabet",
+                "why": [{"text": "Ek açıklama.", "page": None}],
+                "what": [
+                    {
+                        "text": "Buna isabet denir.",
+                        "page": 1,
+                        "quote": quote,
+                        "start": source.start,
+                        "end": source.end,
+                    }
+                ],
+                "formulas": [],
+                "how": [{"text": "Oran $P(B \\mid A)$ ile, B1 parçasında.", "page": None}],
+                "solution": None,
+            }
         ],
-        "formulas": [],
-        "solution": None,
         "mistake": "",
         "check": None,
     }
@@ -218,13 +229,28 @@ def test_a_lesson_is_written_when_it_is_opened_and_kept(client, doc_id, monkeypa
     monkeypatch.setattr(studio, "lesson", lambda *a, **k: calls.append(1) or lesson_stub(*a))
     url = f"/api/docs/{doc_id}/topics/0"
     found = wait_for(lambda: client.get(url).json(), lambda r: r["state"] == "ready")
-    noted, added = found["lesson"]["sentences"]
+    (section,) = found["lesson"]["sections"]
+    (added,), (noted,), (with_formula,) = section["why"], section["what"], section["how"]
     assert noted["rects"] and noted["page"] == 1
     assert added == {"text": "Ek açıklama.", "page": None}
+    # A formula in a sentence arrives as a tree among the words.
+    kinds = [type(part).__name__ for part in with_formula["text_parts"]]
+    assert kinds == ["str", "list", "str", "list", "str"]
     assert client.get(url).json() == found and calls == [1]
     doc = client.get(f"/api/docs/{doc_id}").json()
     assert (doc["place"], doc["topics"][0]["written"]) == (0, True)
     assert client.get(f"/api/docs/{doc_id}/topics/9").status_code == 404
+
+
+def test_reading_progress_counts_opened_topics_but_not_a_look(client, doc_id, monkeypatch):
+    monkeypatch.setattr(studio, "lesson", lesson_stub)
+    url = f"/api/docs/{doc_id}/topics/1"
+    wait_for(lambda: client.get(f"{url}?peek=true").json(), lambda r: r["state"] == "ready")
+    reading = client.get("/api/docs").json()[0]["reading"]
+    assert (reading["read"], reading["started"], reading["topics"]) == (0, False, 2)
+    client.get(url)
+    reading = client.get("/api/docs").json()[0]["reading"]
+    assert (reading["read"], reading["started"], reading["topic"]) == (1, True, 1)
 
 
 def test_a_lesson_that_fails_says_why_and_can_be_tried_again(client, doc_id, monkeypatch):

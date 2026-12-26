@@ -44,6 +44,7 @@ def parts(tmp_path, monkeypatch):
     doc_id = library.add_pdf(typst_pdf(tmp_path, BODY).read_bytes(), "not.pdf")
     library.prepare(doc_id)
     monkeypatch.setattr(module, "make", lambda *a, **k: iter(()))
+    monkeypatch.setattr(module, "check_question", lambda *a, **k: None)
     studio = Studio(store, library, Model())
     yield studio, store, doc_id
     studio.close()
@@ -115,21 +116,23 @@ def test_a_reading_with_numbers_the_page_does_not_have_is_not_kept(parts, monkey
     assert store.get_readings(doc_id) == {page.number: ""}
 
 
-def test_a_checked_calculation_replaces_the_question_of_a_topic_with_numbers(parts, monkeypatch):
+def test_the_question_under_a_lesson_is_written_after_it_and_said_to_be(parts, monkeypatch):
     studio, store, doc_id = parts
-    checked = {"question": "Kaç eder?", "answer": "4", "tree": None, "steps": []}
-    monkeypatch.setattr(module, "lesson", writer([]))
+    checked = {"question": "Kaç eder?", "answer": "4", "options": None, "steps": []}
     seen = []
 
-    def check(material, llm):
-        seen.append(studio.checking(doc_id, 1))
-        return checked
+    def check(material, llm, *, computed):
+        saved = store.get_lesson(doc_id, material.topic.id)
+        seen.append((computed, studio.checking(doc_id, material.topic.id), saved is not None))
+        return checked if material.topic.id == 1 else None
 
+    monkeypatch.setattr(module, "lesson", writer([]))
     monkeypatch.setattr(module, "check_question", check)
     monkeypatch.setattr(module, "numbers", lambda text: {1, 2, 3} if "Geri" in text else set())
     studio.prepare(doc_id)
-    wait_for(lambda: len(store.lesson_topics(doc_id)) == 3)
-    wait_for(lambda: "check" in store.get_lesson(doc_id, 1))
+    wait_for(lambda: len(seen) == 3)
+    wait_for(lambda: not studio.checking(doc_id, 2))
+    # The lesson can be read while its question is written; only topics with numbers compute.
+    assert sorted(seen) == [(False, True, True), (False, True, True), (True, True, True)]
     assert store.get_lesson(doc_id, 1)["check"] == checked
-    assert seen == [True] and not studio.checking(doc_id, 1)
     assert "check" not in store.get_lesson(doc_id, 0)

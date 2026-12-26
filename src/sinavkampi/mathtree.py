@@ -7,6 +7,7 @@ only known elements and attributes survive into a tree of [tag, attributes, chil
 
 # ruff: noqa: SIM905  (long name lists read better as one string)
 
+import re
 from xml.etree import ElementTree  # the input is the converter's own output, without a DTD
 
 from latex2mathml.converter import convert
@@ -29,14 +30,50 @@ class _Refused(ValueError):
     pass
 
 
-def from_latex(latex: str) -> list | None:
+# What a sentence holds that should be typeset: $...$, and the plain forms a model or a note
+# writes without the signs: P(B | A), E(X), B1, Bn.
+_IN_TEXT = re.compile(
+    r"\$(?P<latex>[^$]{1,200})\$"
+    r"|(?<![\w\\])(?P<call>(?:P|E|F|Var)\([^()$]{1,60}\))"
+    r"|(?<![\w\\])(?P<base>[A-Z])_?(?P<sub>\d{1,2}|n)(?!\w)"
+)
+_PLAIN = str.maketrans({"|": r" \mid ", "λ": r"\lambda ", "≤": r"\le ", "≥": r"\ge "})
+
+
+def inline(text: str) -> list | None:
+    """The sentence as strings and formula trees in reading order, or None if it has no
+    formula."""
+    parts: list = []
+    end = 0
+    for found in _IN_TEXT.finditer(text):
+        if latex := found["latex"]:
+            source = latex
+        elif call := found["call"]:
+            source = call.translate(_PLAIN).replace("Var(", r"\mathrm{Var}(")
+        else:
+            source = f"{found['base']}_{{{found['sub']}}}"
+        tree = from_latex(source, display="inline")
+        if tree is None and not found["latex"]:
+            continue
+        parts.append(text[end : found.start()])
+        parts.append(tree if tree is not None else found["latex"])
+        end = found.end()
+    if not end:
+        return None
+    parts.append(text[end:])
+    return [part for part in parts if part != ""]
+
+
+def from_latex(latex: str, display: str = "block") -> list | None:
     """The tree of a formula, or None when it cannot be drawn safely: show it as text then."""
     latex = latex.strip().strip("$").strip()
     if not latex or len(latex) > MAX_LATEX:
         return None
     try:
         root = ElementTree.fromstring(convert(latex, display="block"))
-        return _tree(root, [MAX_NODES])
+        tree = _tree(root, [MAX_NODES])
+        tree[1]["display"] = display
+        return tree
     except Exception:  # the converter fails in many ways on a malformed formula
         return None
 

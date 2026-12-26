@@ -1,6 +1,7 @@
 """The local web server: a JSON API and the static interface, on 127.0.0.1 only."""
 
 import asyncio
+import copy
 import json
 import threading
 from collections.abc import AsyncIterator, Iterator
@@ -19,6 +20,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from sinavkampi.config import LOOPBACK_HOSTS, Settings, is_cloud_name
 from sinavkampi.examroom import ExamRoom, WrongState, question_view
 from sinavkampi.library import Library
+from sinavkampi.mathtree import inline
 from sinavkampi.ollama import ModelUnavailable, Ollama
 from sinavkampi.reading import UnreadablePdf, highlight_rects, page_ratios, render_page
 from sinavkampi.route import route
@@ -171,6 +173,34 @@ def _routes(
     def with_sources(doc_id: str, sentences: list[dict]) -> list[dict]:
         return [s if s["page"] is None else with_rects(doc_id, s) for s in sentences]
 
+    def typeset(item: dict | None, *keys: str) -> dict | None:
+        """Where a text holds a formula, add it in parts that can be drawn: "<key>_parts"."""
+        for key in keys if item else ():
+            value = item.get(key)
+            if isinstance(value, str) and (parts := inline(value)):
+                item[f"{key}_parts"] = parts
+        return item
+
+    def shown_solution(solution: dict | None) -> dict | None:
+        for step in solution["steps"] if solution else ():
+            typeset(step, "say")
+        return typeset(solution, "problem")
+
+    def shown_lesson(doc_id: str, lesson: dict) -> dict:
+        for section in lesson["sections"]:
+            typeset(section, "title")
+            for name in ("why", "what", "how"):
+                section[name] = [typeset(s, "text") for s in with_sources(doc_id, section[name])]
+            shown_solution(section["solution"])
+        typeset(lesson, "mistake")
+        if check := lesson["check"]:
+            typeset(check, "question", "answer", "why")
+            if check["options"]:
+                check["options_parts"] = [inline(o) or [o] for o in check["options"]]
+            for step in check["steps"] or ():
+                typeset(step, "say")
+        return lesson
+
     def exam_view(exam_id: int) -> dict:
         view = exams.view(exam_id)
         for question in view["questions"]:
@@ -181,7 +211,27 @@ def _routes(
     def summary(document: Document) -> dict:
         finished = (e for e in store.list_exams(document.id) if e.status == "finished")
         last = next(finished, None)
-        return {**asdict(document), "last_exam": exams.score(last) if last else None}
+        return {
+            **asdict(document),
+            "last_exam": exams.score(last) if last else None,
+            "reading": reading_of(document.id) if document.status == "ready" else None,
+        }
+
+    def reading_of(doc_id: str) -> dict | None:
+        """How far the student has come: topics opened, and the one to go on with."""
+        topics = studio.topics(doc_id)
+        if not topics:
+            return None
+        place = store.get_setting(f"place:{doc_id}")
+        at = place if place is not None and 0 <= place < len(topics) else 0
+        opened = [t for t in store.get_setting(f"read:{doc_id}", []) if t < len(topics)]
+        return {
+            "topics": len(topics),
+            "read": len(opened),
+            "started": place is not None,
+            "topic": at,
+            "title": topics[at].title,
+        }
 
     def add(source: bytes, file_name: str, title: str | None = None) -> dict:
         doc_id = library.add_pdf(source, file_name, title)
@@ -291,17 +341,25 @@ def _routes(
         if lesson is None:
             draft = studio.draft(doc_id, topic)
             return {"state": state, "error": studio.failure(doc_id, topic), "draft": draft}
-        lesson["sentences"] = with_sources(doc_id, lesson["sentences"])
-        return {"state": "ready", "lesson": lesson, "checking": studio.checking(doc_id, topic)}
+        checking = studio.checking(doc_id, topic)
+        return {"state": "ready", "lesson": shown_lesson(doc_id, lesson), "checking": checking}
 
     @api.get("/docs/{doc_id}/topics/{topic}")
-    def read_lesson(doc_id: str, topic: int) -> dict:
-        """The lesson, asking for it first if it is not written yet; poll until "ready"."""
+    def read_lesson(doc_id: str, topic: int, peek: bool = False) -> dict:
+        """The lesson, asking for it first if it is not written yet; poll until "ready".
+
+        `peek` is for showing where the student is, without counting as reading it.
+        """
         known_topic(doc_id, topic)
-        store.set_setting(f"place:{doc_id}", topic)
+        if not peek:
+            store.set_setting(f"place:{doc_id}", topic)
         if store.get_lesson(doc_id, topic) is None:
             need_model()
-        return lesson_view(doc_id, topic, studio.want_lesson(doc_id, topic))
+        view = lesson_view(doc_id, topic, studio.want_lesson(doc_id, topic))
+        if view["state"] == "ready" and not peek:
+            opened = set(store.get_setting(f"read:{doc_id}", [])) | {topic}
+            store.set_setting(f"read:{doc_id}", sorted(opened))
+        return view
 
     @api.post("/docs/{doc_id}/topics/{topic}/again")
     def write_again(doc_id: str, topic: int) -> dict:
@@ -370,17 +428,22 @@ def _routes(
                     case "sentence":
                         sentence = {"text": event["text"], "page": None}
                         reply["sentences"].append(sentence)
-                        yield event
+                        yield typeset({**event}, "text")
                     case "source":
                         source = with_rects(doc_id, {k: v for k, v in event.items() if k != "type"})
                         source.pop("i")
                         reply["sentences"][event["i"]] = source
-                        yield {**source, "type": "source", "i": event["i"]}
+                        yield typeset({**source, "type": "source", "i": event["i"]}, "text")
                     case "drop":
                         reply["sentences"][event["i"]] = None
                         yield event
                     case "formulas" | "solution":
                         reply[event["type"]] = event[event["type"]]
+                        if event["type"] == "solution":
+                            event = {
+                                **event,
+                                "solution": shown_solution(copy.deepcopy(event["solution"])),
+                            }
                         yield event
                     case "done":
                         reply["status"] = event["status"]
@@ -396,7 +459,11 @@ def _routes(
         ready_document(doc_id)
         found = store.list_turns(doc_id)
         for turn in found:
-            turn["reply"]["sentences"] = with_sources(doc_id, turn["reply"]["sentences"])
+            reply = turn["reply"]
+            reply["sentences"] = [
+                typeset(s, "text") for s in with_sources(doc_id, reply["sentences"])
+            ]
+            shown_solution(reply.get("solution"))
         return found
 
     @api.delete("/turns/{turn_id}", status_code=204)
