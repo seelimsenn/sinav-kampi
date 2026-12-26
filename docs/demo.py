@@ -40,6 +40,7 @@ def main() -> None:
         topic = next(t for t in topics if t.title.startswith(TOPIC))
         studio.write_lesson(doc_id, topic.id, llm)
         lesson = store.get_lesson(doc_id, topic.id)
+        print(json.dumps(lesson, ensure_ascii=False, indent=1))
         path = library.file_path(doc_id)
         pages = library.pages(doc_id)
 

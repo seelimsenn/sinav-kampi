@@ -8,8 +8,8 @@ from sinavkampi.types import Page
 
 PAGES = sample_pages()
 QUOTE = "İşlemci bir veriyi önce önbellekte arar."
-YES = {"added": "", "supported": True}
-NO = {"added": "hızlı", "supported": False}
+YES = {"problem": "", "supported": True}
+NO = {"problem": "hızlı", "supported": False}
 
 
 def material(kind="concept", pages=(1,)):
