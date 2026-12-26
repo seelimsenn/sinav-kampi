@@ -66,10 +66,12 @@ def main() -> None:
             raise SystemExit("this run has no drawable formula or no solution; run it again")
         question = None
         for event in make(
-            [topic], pages, store.get_readings(doc_id), llm, count=1, level="medium", seed=1
+            [topic], pages, store.get_readings(doc_id), llm, count=3, level="medium", seed=1
         ):
+            print(event)
             if event["type"] == "question" and event["question"].notes:
                 question = event["question"]
+                break
         if question is None:
             raise SystemExit("no question with a named mistake came out; run it again")
         picked = next(option for option in question.options if option in question.notes)
