@@ -44,7 +44,7 @@ class FakeModel:
 
     def _nothing_wrong(self, schema: dict) -> str | None:
         """The second readings find nothing unless a test prepares their reply."""
-        for key, verdict in (("reviews", {"false": False}), ("wordings", {"agrees": True})):
+        for key, verdict in (("reviews", {"false": False}), ("wordings", {})):
             if key not in schema.get("properties", {}):
                 continue
             if self.replies and isinstance(self.replies[0], dict) and key in self.replies[0]:

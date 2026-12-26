@@ -4,10 +4,13 @@
     uv run python evaluation/run.py lessons [--resume]
     uv run python evaluation/run.py tutor
     uv run python evaluation/run.py exams [--resume]
+    uv run python evaluation/run.py checks
     uv run python evaluation/run.py report
 
 The first four need Ollama and write evaluation/results/<name>.json. `lessons`, `tutor` and
 `exams` drive the app through its own web interface on the document named in heldout.json.
+`checks` hands the two second readings the cases of review_cases.json: labelled sentences, which
+it counts, and formulas, whose new sentences are read by hand against the right ones.
 `report` needs no model: it counts the results with the hand verdicts in results/verdicts.json,
 by the rules in criteria.md.
 """
@@ -35,12 +38,16 @@ from sinavkampi import server
 from sinavkampi.config import load_settings
 from sinavkampi.library import Library
 from sinavkampi.ollama import ModelUnavailable, Ollama
+from sinavkampi.outline import Segment, Topic
+from sinavkampi.solution import solve
 from sinavkampi.store import Store
+from sinavkampi.tutor import Material, review, reword
 from sinavkampi.types import Page
 
 ROOT = Path(__file__).parents[1]
 QUESTIONS = ROOT / "evaluation" / "questions.json"
 HELD_OUT = ROOT / "evaluation" / "heldout.json"
+CASES = ROOT / "evaluation" / "review_cases.json"
 RESULTS = ROOT / "evaluation" / "results"
 FIGURES = ROOT / "docs" / "figures"
 
@@ -398,6 +405,48 @@ def exams_table(saved: dict, verdicts: dict) -> str:
     )
 
 
+def checks(args: argparse.Namespace, cases: dict, sample: Path) -> None:
+    """How often the two second readings catch a false sentence, and drop a true one."""
+    note = cases["note"]
+    topic = Topic(0, cases["title"], "concept", (Segment(1, 0, len(note)),))
+    material = Material([topic], [Page(1, note, "text")], {}, "Turkish")
+    settings = load_settings()
+    llm = Ollama(settings.ollama_url, settings.chat_model, settings.embed_model)
+
+    started = perf_counter()
+    dropped = review([c["text"] for c in cases["sentences"]], material.prompt(), llm)
+    rows = [
+        {"check": "sentence", "text": c["text"], "false": c["false"], "stopped": stopped}
+        for c, stopped in zip(cases["sentences"], dropped, strict=True)
+    ]
+    steps = solve(
+        [
+            {"say": s["wrong"], "name": s["name"], "expression": s["expression"]}
+            for s in cases["steps"]
+        ]
+    )
+    reworded = reword(steps, material.prompt(), material.language, llm)
+    rows += [
+        {"check": "step", "text": new["say"], "event": case["right"]}
+        for case, new in zip(cases["steps"], reworded, strict=True)
+    ]
+    seconds = round(perf_counter() - started, 1)
+
+    summary = {"seconds": seconds}
+    for false, name in ((True, "false_stopped"), (False, "true_stopped")):
+        chosen = [r["stopped"] for r in rows if r["check"] == "sentence" and r["false"] is false]
+        summary[f"sentence_{name}"] = Rate(sum(chosen), len(chosen))
+    out = args.out or RESULTS / "checks.json"
+    known = {"model": settings.chat_model, "cases_sha256": _sha256(CASES)}
+    save(out, known, rows, summary)
+    for row in rows:
+        if row["check"] == "step":
+            print("step, to read by hand:", row["event"], "->", row["text"])
+        elif row["stopped"] is not row["false"]:
+            print("missed " if row["false"] else "stopped though true ", row["text"])
+    print(json.dumps(summary, default=_plain))
+
+
 def _load(name: str, sample: Path) -> dict | None:
     path = RESULTS / f"{name}.json"
     if not path.exists():
@@ -465,7 +514,7 @@ def search_table(saved: dict, summary: dict) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Measure the app.")
     commands = parser.add_subparsers(dest="command", required=True)
-    for command in (retrieval, lessons, tutor, exams, report):
+    for command in (retrieval, lessons, tutor, exams, checks, report):
         sub = commands.add_parser(command.__name__)
         sub.set_defaults(run=command)
         if command is not report:
@@ -475,12 +524,12 @@ def main() -> None:
         if command in (lessons, tutor, exams):
             sub.add_argument("--heldout", type=Path, default=HELD_OUT, help="what to measure")
     args = parser.parse_args()
-    if args.command == "retrieval":
-        data = json.loads(QUESTIONS.read_text(encoding="utf-8"))
+    if args.command in ("retrieval", "checks"):
+        data = json.loads((QUESTIONS if args.command == "retrieval" else CASES).read_text("utf-8"))
     else:
         path = getattr(args, "heldout", HELD_OUT)
         data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    sample = ROOT / data["document"] if data else ROOT / "sample" / "missing.pdf"
+    sample = ROOT / data.get("document", "sample/missing.pdf")
     try:
         args.run(args, data, sample)
     except ModelUnavailable as error:

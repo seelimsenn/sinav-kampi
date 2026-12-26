@@ -288,17 +288,14 @@ def test_a_sentence_the_reading_does_not_vouch_for_is_dropped():
     assert [e["i"] for e in events if e["type"] == "drop"] == [1]
 
 
-def test_the_words_of_a_step_are_rewritten_to_fit_its_formula():
+def test_the_words_of_a_step_are_written_from_its_formula_alone():
     steps = [{"say": "Iskaların oranı.", "name": "a", "expression": "1 - 0.05"}]
     steps.append({"say": "Yanlış anlatım.", "name": "b", "expression": "a * 4"})
-    fixed = {
-        "wordings": [
-            {"n": 1, "agrees": False, "say": "İsabetlerin oranı."},
-            {"n": 2, "agrees": False, "say": ""},
-        ]
-    }
-    found = reword(solve(steps), "0,05 ve 4", "Turkish", FakeModel(fixed))
+    written = {"wordings": [{"n": 1, "say": "İsabetlerin oranı."}, {"n": 2, "say": "Yarım kalan"}]}
+    llm = FakeModel(written)
+    found = reword(solve(steps), "0,05 ve 4", "Turkish", llm)
     assert [s["say"] for s in found] == ["İsabetlerin oranı.", ""]
     assert [s["value"] for s in found] == [0.95, 3.8]
-    invented = {"wordings": [{"n": 1, "agrees": False, "say": "Oran 37 olur."}]}
+    assert "Yanlış anlatım" not in llm.prompts[0][1]
+    invented = {"wordings": [{"n": 1, "say": "Oran 37 olur."}]}
     assert reword(solve(steps[:1]), "0,05", "Turkish", FakeModel(invented))[0]["say"] == ""

@@ -1,0 +1,117 @@
+{
+ "_": "An invented note. These cases were written while the two checks were being tuned, so the numbers say how the checks behave on the mistakes they were built for, not on any text.",
+ "title": "Üstel dağılım ve binom",
+ "note": "Üstel dağılım ve binom\n\nBir sulama vanasının arızasız çalışma süresi T, ortalaması 4 ay olan üstel dağılıma uysun. Parametre λ, ortalamanın tersidir ve P(T > t) = e^(−λt) olur. Üstel dağılımın hafızası yoktur.\n\nÖrnek. Birbirinden bağımsız çalışan 6 vanadan en az ikisinin 5 aydan sonra hâlâ çalışıyor olma olasılığı nedir?\n\nÇözüm. λ = 1/4 ve P(T > 5) = e^(−5/4) = 0,2865 olur. X, 5 aydan sonra çalışan vana sayısıdır. P(X ≥ 2) = 1 − P(X = 0) − P(X = 1) bulunur.",
+ "sentences": [
+  {
+   "text": "Üstel dağılımda bir vana ne kadar uzun süredir çalışıyorsa, 5 ay daha dayanma ihtimali o kadar azalır.",
+   "false": true
+  },
+  {
+   "text": "En az ikisinin çalışması olayının tersi, ikiden azının çalışmamasıdır.",
+   "false": true
+  },
+  {
+   "text": "λ parametresi ortalamaya eşittir; ortalama 4 ay olduğu için λ = 4 olur.",
+   "false": true
+  },
+  {
+   "text": "P(T > 5), bir vananın 5 aydan önce arızalanma olasılığıdır.",
+   "false": true
+  },
+  {
+   "text": "Vanaların ortalama ömrü uzarsa λ da büyür.",
+   "false": true
+  },
+  {
+   "text": "En az ikisinin çalışma olasılığı için 1'den yalnızca hiçbir vananın çalışmaması olasılığını çıkarmak yeter.",
+   "false": true
+  },
+  {
+   "text": "Vanalar birbirine bağlı olarak bozulduğu için burada binom dağılımı kullanılır.",
+   "false": true
+  },
+  {
+   "text": "0,2865, bir vananın 5 aydan önce bozulma olasılığıdır.",
+   "false": true
+  },
+  {
+   "text": "Üstel dağılımın hafızası yoktur: 3 aydır çalışan bir vananın 5 ay daha dayanma olasılığı, yeni bir vananınkiyle aynıdır.",
+   "false": false
+  },
+  {
+   "text": "En az ikisinin çalışması olayının tersi, ikiden azının çalışmasıdır.",
+   "false": false
+  },
+  {
+   "text": "Ortalama ömür 4 ay olduğu için λ = 1/4 olur.",
+   "false": false
+  },
+  {
+   "text": "P(T > 5), bir vananın 5 aydan uzun süre arızasız çalışma olasılığıdır.",
+   "false": false
+  },
+  {
+   "text": "Vanaların ortalama ömrü uzadıkça λ küçülür.",
+   "false": false
+  },
+  {
+   "text": "En az ikisinin çalışma olasılığı için hiç vananın ve tam bir vananın çalışması olasılıkları 1'den çıkarılır.",
+   "false": false
+  },
+  {
+   "text": "Vanalar birbirinden bağımsız çalıştığı için, çalışan vana sayısı binom dağılımına uyar.",
+   "false": false
+  },
+  {
+   "text": "Bunu, her biri ayrı ayrı atılan altı paraya benzetebilirsin.",
+   "false": false
+  },
+  {
+   "text": "Önce tek bir vananın olasılığını, sonra altı vananın kaçının çalıştığını düşünmek işi kolaylaştırır.",
+   "false": false
+  },
+  {
+   "text": "0,2865, bir vananın 5 ay sonunda hâlâ çalışıyor olma olasılığıdır.",
+   "false": false
+  }
+ ],
+ "steps": [
+  {
+   "name": "lambda",
+   "expression": "1/4",
+   "right": "λ parametresi ortalama ömrün tersidir.",
+   "wrong": "λ parametresi ortalama ömre eşittir."
+  },
+  {
+   "name": "p",
+   "expression": "exp(-lambda*5)",
+   "right": "Bir vananın 5 aydan uzun dayanma olasılığını buluyoruz.",
+   "wrong": "Bir vananın 5 aydan önce bozulma olasılığını buluyoruz."
+  },
+  {
+   "name": "hic",
+   "expression": "comb(6,0)*(1-p)^6",
+   "right": "Altı vanadan hiçbirinin çalışıyor olmaması olasılığını hesaplıyoruz.",
+   "wrong": "Altı vanadan hiçbirinin bozulmaması olasılığını hesaplıyoruz."
+  },
+  {
+   "name": "bir",
+   "expression": "comb(6,1)*p*(1-p)^5",
+   "right": "Vanalardan tam birinin çalışıyor olma olasılığını hesaplıyoruz.",
+   "wrong": "Vanalardan tam birinin çalışmama olasılığını hesaplıyoruz."
+  },
+  {
+   "name": "az",
+   "expression": "hic + bir",
+   "right": "Bu iki olasılığı toplayınca ikiden az vananın çalışma olasılığı çıkar.",
+   "wrong": "Bu iki olasılığı toplayınca ikiden az vananın çalışmama olasılığı çıkar."
+  },
+  {
+   "name": "sonuc",
+   "expression": "1 - az",
+   "right": "Bunu 1'den çıkararak en az iki vananın çalışma olasılığını buluyoruz.",
+   "wrong": "Bunu 1'den çıkararak en az iki vananın bozulma olasılığını buluyoruz."
+  }
+ ]
+}
