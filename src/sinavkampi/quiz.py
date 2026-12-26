@@ -19,6 +19,7 @@ from sinavkampi.outline import Topic, text_of
 from sinavkampi.quotes import locate, nearly_same, numbers
 from sinavkampi.solution import drawn, same_result, solve, stray_numbers
 from sinavkampi.textnorm import fold, search_terms, words
+from sinavkampi.tutor import reword
 from sinavkampi.types import Evidence, Page, Question
 
 LEVELS = ("easy", "medium", "hard")
@@ -355,6 +356,7 @@ def _calculation(material, llm, level, have, seed) -> Calculation:
         _solve_again(material, prompt, answer, llm, seed)
     except _Rejected as rejection:
         raise _Rejected(rejection.reason, prompt) from None
+    steps = reword(steps, material.prompt(), material.language, llm, problem=prompt)
     stated = [
         (str(w.get("expression") or ""), " ".join(str(w.get("mistake") or "").split()))
         for w in raw.get("wrong") or []

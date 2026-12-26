@@ -21,8 +21,13 @@ class FakeModel:
         self.prompts: list[tuple[str, str]] = []
         self.schemas: list[dict] = []
         self.images: list[list[bytes]] = []
+        self.readings: list[tuple[str, str]] = []  # second readings answered without a reply
 
     def stream_json(self, system: str, user: str, schema: dict, **options: object) -> Iterator[str]:
+        if (fine := self._nothing_wrong(schema)) is not None:
+            self.readings.append((system, user))
+            yield fine
+            return
         self.prompts.append((system, user))
         self.schemas.append(schema)
         self.images.append(list(options.get("images") or []))
@@ -36,6 +41,18 @@ class FakeModel:
             yield text[i : i + 7]
         if isinstance(reply, CutOff):
             raise ModelUnavailable("bad_output", "cut off")
+
+    def _nothing_wrong(self, schema: dict) -> str | None:
+        """The second readings find nothing unless a test prepares their reply."""
+        for key, verdict in (("reviews", {"false": False}), ("wordings", {"agrees": True})):
+            if key not in schema.get("properties", {}):
+                continue
+            if self.replies and isinstance(self.replies[0], dict) and key in self.replies[0]:
+                return None
+            count = schema["properties"][key]["minItems"]
+            entries = [{"n": n, **verdict} for n in range(1, count + 1)]
+            return json.dumps({key: entries})
+        return None
 
     def chat_json(self, system: str, user: str, schema: dict, **options: object) -> dict:
         return json.loads("".join(self.stream_json(system, user, schema, **options)))

@@ -5,8 +5,9 @@ from fakes import CutOff, FakeModel, sample_pages
 
 from sinavkampi.ollama import ModelUnavailable
 from sinavkampi.outline import Segment, Topic
+from sinavkampi.solution import solve
 from sinavkampi.textnorm import fold
-from sinavkampi.tutor import _WORKED_EXAMPLE, Material, formulas, lesson, reply
+from sinavkampi.tutor import _WORKED_EXAMPLE, Material, formulas, lesson, reply, reword
 from sinavkampi.types import Page
 
 PAGES = sample_pages()
@@ -262,3 +263,42 @@ def test_a_definition_that_is_dropped_is_replaced_by_the_notes_own_words():
     wrong = {"text": "İşlemci bir veriyi önce ana bellekte arar.", "quote": QUOTE}
     made = lesson(material(), FakeModel(PLAN, only(wrong), checks("against")))
     assert [(s["text"], s["page"]) for s in said(made)] == [(QUOTE, 1)]
+
+
+def test_a_sentence_of_the_tutors_own_that_teaches_something_false_is_not_shown():
+    wrong = {"text": "Önbellekte olmayan veri daha hızlı gelir.", "quote": ""}
+    right = {"text": "Önbellek küçük ama hızlıdır.", "quote": ""}
+    verdicts = {"reviews": [{"n": 1, "false": True}, {"n": 2, "false": False}]}
+    answer = {"found": True, "sentences": [wrong, right], "formulas": [], "steps": []}
+    events = list(reply("Neden hızlı?", material(), FakeModel(answer, verdicts)))
+    assert [e["i"] for e in events if e["type"] == "drop"] == [0]
+    assert events[-1]["status"] == "answered"
+    alone = {"found": True, "sentences": [wrong], "formulas": [], "steps": []}
+    none = {"reviews": [{"n": 1, "false": True}]}
+    events = list(reply("Neden hızlı?", material(), FakeModel(alone, none)))
+    assert events[-1]["status"] == "unverified"
+
+
+def test_a_sentence_the_reading_does_not_vouch_for_is_dropped():
+    one = {"text": "Önbellek küçük ama hızlıdır.", "quote": ""}
+    other = {"text": "Ana bellek büyük ama yavaştır.", "quote": ""}
+    answer = {"found": True, "sentences": [one, other], "formulas": [], "steps": []}
+    half = {"reviews": [{"n": 1, "false": False}]}
+    events = list(reply("Fark ne?", material(), FakeModel(answer, half)))
+    assert [e["i"] for e in events if e["type"] == "drop"] == [1]
+
+
+def test_the_words_of_a_step_are_rewritten_to_fit_its_formula():
+    steps = [{"say": "Iskaların oranı.", "name": "a", "expression": "1 - 0.05"}]
+    steps.append({"say": "Yanlış anlatım.", "name": "b", "expression": "a * 4"})
+    fixed = {
+        "wordings": [
+            {"n": 1, "agrees": False, "say": "İsabetlerin oranı."},
+            {"n": 2, "agrees": False, "say": ""},
+        ]
+    }
+    found = reword(solve(steps), "0,05 ve 4", "Turkish", FakeModel(fixed))
+    assert [s["say"] for s in found] == ["İsabetlerin oranı.", ""]
+    assert [s["value"] for s in found] == [0.95, 3.8]
+    invented = {"wordings": [{"n": 1, "agrees": False, "say": "Oran 37 olur."}]}
+    assert reword(solve(steps[:1]), "0,05", "Turkish", FakeModel(invented))[0]["say"] == ""
