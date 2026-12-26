@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 490" width="760" height="490" role="img" aria-label="Search modes compared" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#22303a">
+<rect width="760" height="490" rx="10" fill="#fdfdfd"/>
+<text x="28.0" y="38.0" font-size="18" font-weight="600">Is a right page among the first passages found?</text>
+<rect x="28" y="54" width="12" height="12" rx="3" fill="#6fc0e4"/>
+<text x="46.0" y="64.0" font-size="13" font-weight="400">Keyword</text>
+<rect x="118.4" y="54" width="12" height="12" rx="3" fill="#e6c229"/>
+<text x="136.4" y="64.0" font-size="13" font-weight="400">Meaning</text>
+<rect x="208.8" y="54" width="12" height="12" rx="3" fill="#6cc79a"/>
+<text x="226.8" y="64.0" font-size="13" font-weight="400">Combined (used by the app)</text>
+<text x="28.0" y="108.0" font-size="13" font-weight="600">All 47 questions</text>
+<text x="28.0" y="146.0" font-size="13" font-weight="400">First passage</text>
+<rect x="28" y="156" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M28 156h168.8q4 0 4 4v6q0 4 -4 4H28z" fill="#6fc0e4"/>
+<text x="326.0" y="167.5" font-size="12" font-weight="400">28/47</text>
+<rect x="28" y="172" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M28 172h224.3q4 0 4 4v6q0 4 -4 4H28z" fill="#e6c229"/>
+<text x="326.0" y="183.5" font-size="12" font-weight="400">37/47</text>
+<rect x="28" y="188" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M28 188h212.0q4 0 4 4v6q0 4 -4 4H28z" fill="#6cc79a"/>
+<text x="326.0" y="199.5" font-size="12" font-weight="400">35/47</text>
+<text x="28.0" y="232.0" font-size="13" font-weight="400">First 3 passages</text>
+<rect x="28" y="242" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M28 242h205.8q4 0 4 4v6q0 4 -4 4H28z" fill="#6fc0e4"/>
+<text x="326.0" y="253.5" font-size="12" font-weight="400">34/47</text>
+<rect x="28" y="258" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M28 258h249.0q4 0 4 4v6q0 4 -4 4H28z" fill="#e6c229"/>
+<text x="326.0" y="269.5" font-size="12" font-weight="400">41/47</text>
+<rect x="28" y="274" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M28 274h255.1q4 0 4 4v6q0 4 -4 4H28z" fill="#6cc79a"/>
+<text x="326.0" y="285.5" font-size="12" font-weight="400">42/47</text>
+<text x="28.0" y="318.0" font-size="13" font-weight="400">First 5 passages</text>
+<rect x="28" y="328" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M28 328h236.6q4 0 4 4v6q0 4 -4 4H28z" fill="#6fc0e4"/>
+<text x="326.0" y="339.5" font-size="12" font-weight="400">39/47</text>
+<rect x="28" y="344" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M28 344h255.1q4 0 4 4v6q0 4 -4 4H28z" fill="#e6c229"/>
+<text x="326.0" y="355.5" font-size="12" font-weight="400">42/47</text>
+<rect x="28" y="360" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M28 360h267.5q4 0 4 4v6q0 4 -4 4H28z" fill="#6cc79a"/>
+<text x="326.0" y="371.5" font-size="12" font-weight="400">44/47</text>
+<text x="394.0" y="108.0" font-size="13" font-weight="600">First passage only, by kind of question</text>
+<text x="394.0" y="146.0" font-size="13" font-weight="400">The note’s own words</text>
+<rect x="394" y="156" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M394 156h223.9q4 0 4 4v6q0 4 -4 4H394z" fill="#6fc0e4"/>
+<text x="692.0" y="167.5" font-size="12" font-weight="400">11/14</text>
+<rect x="394" y="172" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M394 172h286.0q4 0 4 4v6q0 4 -4 4H394z" fill="#e6c229"/>
+<text x="692.0" y="183.5" font-size="12" font-weight="400">14/14</text>
+<rect x="394" y="188" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M394 188h244.6q4 0 4 4v6q0 4 -4 4H394z" fill="#6cc79a"/>
+<text x="692.0" y="199.5" font-size="12" font-weight="400">12/14</text>
+<text x="394.0" y="232.0" font-size="13" font-weight="400">Other words</text>
+<rect x="394" y="242" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M394 242h108.8q4 0 4 4v6q0 4 -4 4H394z" fill="#6fc0e4"/>
+<text x="692.0" y="253.5" font-size="12" font-weight="400">7/18</text>
+<rect x="394" y="258" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M394 258h173.2q4 0 4 4v6q0 4 -4 4H394z" fill="#e6c229"/>
+<text x="692.0" y="269.5" font-size="12" font-weight="400">11/18</text>
+<rect x="394" y="274" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M394 274h173.2q4 0 4 4v6q0 4 -4 4H394z" fill="#6cc79a"/>
+<text x="692.0" y="285.5" font-size="12" font-weight="400">11/18</text>
+<text x="394.0" y="318.0" font-size="13" font-weight="400">Typed without Turkish letters</text>
+<rect x="394" y="328" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M394 328h286.0q4 0 4 4v6q0 4 -4 4H394z" fill="#6fc0e4"/>
+<text x="692.0" y="339.5" font-size="12" font-weight="400">8/8</text>
+<rect x="394" y="344" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M394 344h213.5q4 0 4 4v6q0 4 -4 4H394z" fill="#e6c229"/>
+<text x="692.0" y="355.5" font-size="12" font-weight="400">6/8</text>
+<rect x="394" y="360" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M394 360h249.8q4 0 4 4v6q0 4 -4 4H394z" fill="#6cc79a"/>
+<text x="692.0" y="371.5" font-size="12" font-weight="400">7/8</text>
+<text x="394.0" y="404.0" font-size="13" font-weight="400">Asked in English</text>
+<rect x="394" y="414" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M394 414h78.9q4 0 4 4v6q0 4 -4 4H394z" fill="#6fc0e4"/>
+<text x="692.0" y="425.5" font-size="12" font-weight="400">2/7</text>
+<rect x="394" y="430" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M394 430h244.6q4 0 4 4v6q0 4 -4 4H394z" fill="#e6c229"/>
+<text x="692.0" y="441.5" font-size="12" font-weight="400">6/7</text>
+<rect x="394" y="446" width="290" height="14" rx="4" fill="#eceff1"/>
+<path d="M394 446h203.1q4 0 4 4v6q0 4 -4 4H394z" fill="#6cc79a"/>
+<text x="692.0" y="457.5" font-size="12" font-weight="400">5/7</text>
+</svg>

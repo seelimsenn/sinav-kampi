@@ -1,0 +1,4758 @@
+{
+ "date": "2026-12-25T20:37:14+00:00",
+ "document": "sample/olasiligin-temelleri.pdf",
+ "document_sha256": "05ef54c829ada87af1b7ebf2c9169b8b032f91bfe8ac520729a6742f171cbd49",
+ "code_sha256": "582c9fc75014531e957361507bfdc1cdecc96054f128a39a7da9048a24efe758",
+ "questions_sha256": "9e3afed658aa8e5ce7cf48bbd3a5dfc4febbd8b17f7024e2400ae3c0213bc6e4",
+ "embed_model": "qwen3-embedding:0.6b",
+ "passages": 64,
+ "complete": true,
+ "summary": {
+  "keyword": {
+   "all": {
+    "questions": 47,
+    "hit@1": {
+     "count": 28,
+     "total": 47,
+     "share": 0.5957
+    },
+    "hit@3": {
+     "count": 34,
+     "total": 47,
+     "share": 0.7234
+    },
+    "hit@5": {
+     "count": 39,
+     "total": 47,
+     "share": 0.8298
+    },
+    "hit@6": {
+     "count": 40,
+     "total": 47,
+     "share": 0.8511
+    },
+    "mrr@10": 0.6806737588652483,
+    "evidence@6": {
+     "count": 38,
+     "total": 47,
+     "share": 0.8085
+    }
+   },
+   "same_words": {
+    "questions": 14,
+    "hit@1": {
+     "count": 11,
+     "total": 14,
+     "share": 0.7857
+    },
+    "hit@3": {
+     "count": 14,
+     "total": 14,
+     "share": 1.0
+    },
+    "hit@5": {
+     "count": 14,
+     "total": 14,
+     "share": 1.0
+    },
+    "hit@6": {
+     "count": 14,
+     "total": 14,
+     "share": 1.0
+    },
+    "mrr@10": 0.880952380952381,
+    "evidence@6": {
+     "count": 14,
+     "total": 14,
+     "share": 1.0
+    }
+   },
+   "other_words": {
+    "questions": 18,
+    "hit@1": {
+     "count": 7,
+     "total": 18,
+     "share": 0.3889
+    },
+    "hit@3": {
+     "count": 9,
+     "total": 18,
+     "share": 0.5
+    },
+    "hit@5": {
+     "count": 14,
+     "total": 18,
+     "share": 0.7778
+    },
+    "hit@6": {
+     "count": 15,
+     "total": 18,
+     "share": 0.8333
+    },
+    "mrr@10": 0.5180555555555555,
+    "evidence@6": {
+     "count": 13,
+     "total": 18,
+     "share": 0.7222
+    }
+   },
+   "typed_without_turkish_letters": {
+    "questions": 8,
+    "hit@1": {
+     "count": 8,
+     "total": 8,
+     "share": 1.0
+    },
+    "hit@3": {
+     "count": 8,
+     "total": 8,
+     "share": 1.0
+    },
+    "hit@5": {
+     "count": 8,
+     "total": 8,
+     "share": 1.0
+    },
+    "hit@6": {
+     "count": 8,
+     "total": 8,
+     "share": 1.0
+    },
+    "mrr@10": 1.0,
+    "evidence@6": {
+     "count": 8,
+     "total": 8,
+     "share": 1.0
+    }
+   },
+   "english": {
+    "questions": 7,
+    "hit@1": {
+     "count": 2,
+     "total": 7,
+     "share": 0.2857
+    },
+    "hit@3": {
+     "count": 3,
+     "total": 7,
+     "share": 0.4286
+    },
+    "hit@5": {
+     "count": 3,
+     "total": 7,
+     "share": 0.4286
+    },
+    "hit@6": {
+     "count": 3,
+     "total": 7,
+     "share": 0.4286
+    },
+    "mrr@10": 0.33333333333333337,
+    "evidence@6": {
+     "count": 3,
+     "total": 7,
+     "share": 0.4286
+    }
+   }
+  },
+  "meaning": {
+   "all": {
+    "questions": 47,
+    "hit@1": {
+     "count": 37,
+     "total": 47,
+     "share": 0.7872
+    },
+    "hit@3": {
+     "count": 41,
+     "total": 47,
+     "share": 0.8723
+    },
+    "hit@5": {
+     "count": 42,
+     "total": 47,
+     "share": 0.8936
+    },
+    "hit@6": {
+     "count": 42,
+     "total": 47,
+     "share": 0.8936
+    },
+    "mrr@10": 0.8404255319148937,
+    "evidence@6": {
+     "count": 40,
+     "total": 47,
+     "share": 0.8511
+    }
+   },
+   "same_words": {
+    "questions": 14,
+    "hit@1": {
+     "count": 14,
+     "total": 14,
+     "share": 1.0
+    },
+    "hit@3": {
+     "count": 14,
+     "total": 14,
+     "share": 1.0
+    },
+    "hit@5": {
+     "count": 14,
+     "total": 14,
+     "share": 1.0
+    },
+    "hit@6": {
+     "count": 14,
+     "total": 14,
+     "share": 1.0
+    },
+    "mrr@10": 1.0,
+    "evidence@6": {
+     "count": 14,
+     "total": 14,
+     "share": 1.0
+    }
+   },
+   "other_words": {
+    "questions": 18,
+    "hit@1": {
+     "count": 11,
+     "total": 18,
+     "share": 0.6111
+    },
+    "hit@3": {
+     "count": 14,
+     "total": 18,
+     "share": 0.7778
+    },
+    "hit@5": {
+     "count": 14,
+     "total": 18,
+     "share": 0.7778
+    },
+    "hit@6": {
+     "count": 14,
+     "total": 18,
+     "share": 0.7778
+    },
+    "mrr@10": 0.7083333333333334,
+    "evidence@6": {
+     "count": 13,
+     "total": 18,
+     "share": 0.7222
+    }
+   },
+   "typed_without_turkish_letters": {
+    "questions": 8,
+    "hit@1": {
+     "count": 6,
+     "total": 8,
+     "share": 0.75
+    },
+    "hit@3": {
+     "count": 6,
+     "total": 8,
+     "share": 0.75
+    },
+    "hit@5": {
+     "count": 7,
+     "total": 8,
+     "share": 0.875
+    },
+    "hit@6": {
+     "count": 7,
+     "total": 8,
+     "share": 0.875
+    },
+    "mrr@10": 0.78125,
+    "evidence@6": {
+     "count": 7,
+     "total": 8,
+     "share": 0.875
+    }
+   },
+   "english": {
+    "questions": 7,
+    "hit@1": {
+     "count": 6,
+     "total": 7,
+     "share": 0.8571
+    },
+    "hit@3": {
+     "count": 7,
+     "total": 7,
+     "share": 1.0
+    },
+    "hit@5": {
+     "count": 7,
+     "total": 7,
+     "share": 1.0
+    },
+    "hit@6": {
+     "count": 7,
+     "total": 7,
+     "share": 1.0
+    },
+    "mrr@10": 0.9285714285714286,
+    "evidence@6": {
+     "count": 6,
+     "total": 7,
+     "share": 0.8571
+    }
+   }
+  },
+  "combined": {
+   "all": {
+    "questions": 47,
+    "hit@1": {
+     "count": 35,
+     "total": 47,
+     "share": 0.7447
+    },
+    "hit@3": {
+     "count": 42,
+     "total": 47,
+     "share": 0.8936
+    },
+    "hit@5": {
+     "count": 44,
+     "total": 47,
+     "share": 0.9362
+    },
+    "hit@6": {
+     "count": 45,
+     "total": 47,
+     "share": 0.9574
+    },
+    "mrr@10": 0.8283687943262411,
+    "evidence@6": {
+     "count": 44,
+     "total": 47,
+     "share": 0.9362
+    }
+   },
+   "same_words": {
+    "questions": 14,
+    "hit@1": {
+     "count": 12,
+     "total": 14,
+     "share": 0.8571
+    },
+    "hit@3": {
+     "count": 14,
+     "total": 14,
+     "share": 1.0
+    },
+    "hit@5": {
+     "count": 14,
+     "total": 14,
+     "share": 1.0
+    },
+    "hit@6": {
+     "count": 14,
+     "total": 14,
+     "share": 1.0
+    },
+    "mrr@10": 0.9285714285714286,
+    "evidence@6": {
+     "count": 14,
+     "total": 14,
+     "share": 1.0
+    }
+   },
+   "other_words": {
+    "questions": 18,
+    "hit@1": {
+     "count": 11,
+     "total": 18,
+     "share": 0.6111
+    },
+    "hit@3": {
+     "count": 13,
+     "total": 18,
+     "share": 0.7222
+    },
+    "hit@5": {
+     "count": 15,
+     "total": 18,
+     "share": 0.8333
+    },
+    "hit@6": {
+     "count": 16,
+     "total": 18,
+     "share": 0.8889
+    },
+    "mrr@10": 0.7,
+    "evidence@6": {
+     "count": 16,
+     "total": 18,
+     "share": 0.8889
+    }
+   },
+   "typed_without_turkish_letters": {
+    "questions": 8,
+    "hit@1": {
+     "count": 7,
+     "total": 8,
+     "share": 0.875
+    },
+    "hit@3": {
+     "count": 8,
+     "total": 8,
+     "share": 1.0
+    },
+    "hit@5": {
+     "count": 8,
+     "total": 8,
+     "share": 1.0
+    },
+    "hit@6": {
+     "count": 8,
+     "total": 8,
+     "share": 1.0
+    },
+    "mrr@10": 0.9166666666666666,
+    "evidence@6": {
+     "count": 8,
+     "total": 8,
+     "share": 1.0
+    }
+   },
+   "english": {
+    "questions": 7,
+    "hit@1": {
+     "count": 5,
+     "total": 7,
+     "share": 0.7143
+    },
+    "hit@3": {
+     "count": 7,
+     "total": 7,
+     "share": 1.0
+    },
+    "hit@5": {
+     "count": 7,
+     "total": 7,
+     "share": 1.0
+    },
+    "hit@6": {
+     "count": 7,
+     "total": 7,
+     "share": 1.0
+    },
+    "mrr@10": 0.8571428571428571,
+    "evidence@6": {
+     "count": 6,
+     "total": 7,
+     "share": 0.8571
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "same-01",
+   "question": "Örnek uzay nedir, nasıl tanımlanır?",
+   "tag": "same_words",
+   "expected_pages": [
+    1
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     1,
+     1,
+     7,
+     1,
+     2,
+     8,
+     5,
+     13,
+     3,
+     13
+    ],
+    "meaning": [
+     1,
+     1,
+     2,
+     1,
+     13,
+     7,
+     3,
+     8,
+     2,
+     5
+    ],
+    "combined": [
+     1,
+     1,
+     1,
+     2,
+     7,
+     13,
+     8,
+     3,
+     5,
+     1
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     2,
+     1,
+     31,
+     3,
+     4,
+     37,
+     21,
+     59,
+     12,
+     58
+    ],
+    "meaning": [
+     2,
+     3,
+     4,
+     1,
+     59,
+     31,
+     12,
+     37,
+     6,
+     21
+    ],
+    "combined": [
+     2,
+     1,
+     3,
+     4,
+     31,
+     59,
+     37,
+     12,
+     21,
+     0
+    ]
+   }
+  },
+  {
+   "id": "same-02",
+   "question": "Basit olay ile kesin olay arasındaki fark nedir?",
+   "tag": "same_words",
+   "expected_pages": [
+    2
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     2,
+     11,
+     13,
+     6,
+     2,
+     12,
+     12,
+     4,
+     4,
+     4
+    ],
+    "meaning": [
+     2,
+     2,
+     12,
+     1,
+     6,
+     6,
+     5,
+     3,
+     3,
+     2
+    ],
+    "combined": [
+     2,
+     2,
+     6,
+     12,
+     11,
+     6,
+     12,
+     3,
+     3,
+     1
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     4,
+     53,
+     60,
+     28,
+     5,
+     57,
+     56,
+     15,
+     16,
+     18
+    ],
+    "meaning": [
+     4,
+     5,
+     56,
+     0,
+     28,
+     26,
+     21,
+     12,
+     10,
+     6
+    ],
+    "combined": [
+     4,
+     5,
+     28,
+     56,
+     53,
+     26,
+     57,
+     10,
+     12,
+     0
+    ]
+   }
+  },
+  {
+   "id": "same-03",
+   "question": "Birleşim kuralında kesişimin olasılığı neden çıkarılıyor?",
+   "tag": "same_words",
+   "expected_pages": [
+    3,
+    12
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     3,
+     2,
+     3,
+     2,
+     3,
+     13,
+     7,
+     12,
+     7,
+     3
+    ],
+    "meaning": [
+     3,
+     12,
+     2,
+     5,
+     3,
+     12,
+     3,
+     3,
+     7,
+     5
+    ],
+    "combined": [
+     3,
+     2,
+     12,
+     3,
+     3,
+     2,
+     5,
+     7,
+     7,
+     3
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     10,
+     7,
+     9,
+     5,
+     12,
+     58,
+     29,
+     57,
+     31,
+     8
+    ],
+    "meaning": [
+     10,
+     57,
+     5,
+     22,
+     12,
+     56,
+     11,
+     9,
+     31,
+     23
+    ],
+    "combined": [
+     10,
+     5,
+     57,
+     12,
+     9,
+     7,
+     22,
+     31,
+     29,
+     11
+    ]
+   }
+  },
+  {
+   "id": "same-04",
+   "question": "Permütasyon sayısı kombinasyon sayısının kaç katıdır?",
+   "tag": "same_words",
+   "expected_pages": [
+    4,
+    12
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     4,
+     12,
+     4,
+     4,
+     13,
+     11,
+     13,
+     13,
+     8,
+     1
+    ],
+    "meaning": [
+     4,
+     4,
+     4,
+     12,
+     5,
+     13,
+     4,
+     4,
+     3,
+     10
+    ],
+    "combined": [
+     4,
+     4,
+     12,
+     4,
+     13,
+     11,
+     13,
+     4,
+     1,
+     5
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     17,
+     57,
+     16,
+     15,
+     59,
+     52,
+     60,
+     63,
+     38,
+     3
+    ],
+    "meaning": [
+     17,
+     16,
+     15,
+     57,
+     19,
+     60,
+     14,
+     18,
+     11,
+     48
+    ],
+    "combined": [
+     17,
+     16,
+     57,
+     15,
+     60,
+     52,
+     59,
+     14,
+     3,
+     19
+    ]
+   }
+  },
+  {
+   "id": "same-05",
+   "question": "Koşullu olasılık formülü nedir?",
+   "tag": "same_words",
+   "expected_pages": [
+    5
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 2,
+    "meaning": 2,
+    "combined": 2
+   },
+   "ranked_pages": {
+    "keyword": [
+     5,
+     5,
+     7,
+     5,
+     10,
+     1,
+     7,
+     7,
+     12,
+     2
+    ],
+    "meaning": [
+     5,
+     5,
+     5,
+     7,
+     3,
+     8,
+     10,
+     3,
+     7,
+     7
+    ],
+    "combined": [
+     5,
+     5,
+     5,
+     7,
+     10,
+     7,
+     7,
+     8,
+     3,
+     3
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     22,
+     20,
+     32,
+     21,
+     48,
+     1,
+     31,
+     33,
+     56,
+     5
+    ],
+    "meaning": [
+     21,
+     20,
+     22,
+     32,
+     12,
+     38,
+     48,
+     11,
+     33,
+     31
+    ],
+    "combined": [
+     22,
+     20,
+     21,
+     32,
+     48,
+     31,
+     33,
+     38,
+     12,
+     9
+    ]
+   }
+  },
+  {
+   "id": "same-06",
+   "question": "İki olayın bağımsız olması için hangi eşitliğin sağlanması gerekir?",
+   "tag": "same_words",
+   "expected_pages": [
+    6
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     6,
+     7,
+     9,
+     3,
+     2,
+     13,
+     12,
+     5,
+     6,
+     9
+    ],
+    "meaning": [
+     6,
+     7,
+     6,
+     6,
+     12,
+     9,
+     5,
+     13,
+     3,
+     3
+    ],
+    "combined": [
+     6,
+     7,
+     9,
+     6,
+     12,
+     13,
+     6,
+     12,
+     2,
+     3
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     26,
+     29,
+     42,
+     10,
+     5,
+     63,
+     57,
+     23,
+     28,
+     40
+    ],
+    "meaning": [
+     26,
+     29,
+     27,
+     28,
+     56,
+     42,
+     21,
+     62,
+     12,
+     13
+    ],
+    "combined": [
+     26,
+     29,
+     42,
+     28,
+     56,
+     62,
+     27,
+     57,
+     5,
+     10
+    ]
+   }
+  },
+  {
+   "id": "same-07",
+   "question": "Örnek uzayın parçalanışı ne demek, hangi şartları sağlaması lazım?",
+   "tag": "same_words",
+   "expected_pages": [
+    7
+   ],
+   "first_hit": {
+    "keyword": 2,
+    "meaning": 1,
+    "combined": 2
+   },
+   "first_evidence": {
+    "keyword": 2,
+    "meaning": 1,
+    "combined": 2
+   },
+   "ranked_pages": {
+    "keyword": [
+     1,
+     7,
+     6,
+     2,
+     7,
+     5,
+     1,
+     3,
+     1,
+     5
+    ],
+    "meaning": [
+     7,
+     1,
+     1,
+     7,
+     5,
+     12,
+     3,
+     2,
+     1,
+     2
+    ],
+    "combined": [
+     1,
+     7,
+     1,
+     2,
+     7,
+     5,
+     1,
+     5,
+     7,
+     2
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     2,
+     31,
+     26,
+     4,
+     32,
+     23,
+     3,
+     13,
+     1,
+     21
+    ],
+    "meaning": [
+     31,
+     2,
+     3,
+     29,
+     21,
+     56,
+     12,
+     7,
+     1,
+     5
+    ],
+    "combined": [
+     2,
+     31,
+     3,
+     4,
+     29,
+     21,
+     1,
+     23,
+     32,
+     7
+    ]
+   }
+  },
+  {
+   "id": "same-08",
+   "question": "Olasılık fonksiyonunun değerleri hangi iki şartı sağlar?",
+   "tag": "same_words",
+   "expected_pages": [
+    8
+   ],
+   "first_hit": {
+    "keyword": 2,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 2,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     1,
+     8,
+     9,
+     8,
+     5,
+     6,
+     10,
+     3,
+     2,
+     3
+    ],
+    "meaning": [
+     8,
+     9,
+     5,
+     5,
+     3,
+     3,
+     5,
+     7,
+     10,
+     6
+    ],
+    "combined": [
+     8,
+     9,
+     10,
+     8,
+     3,
+     3,
+     5,
+     1,
+     6,
+     7
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     2,
+     38,
+     39,
+     37,
+     23,
+     26,
+     47,
+     8,
+     5,
+     13
+    ],
+    "meaning": [
+     38,
+     39,
+     21,
+     22,
+     12,
+     9,
+     20,
+     32,
+     47,
+     25
+    ],
+    "combined": [
+     38,
+     39,
+     47,
+     37,
+     13,
+     8,
+     22,
+     2,
+     26,
+     29
+    ]
+   }
+  },
+  {
+   "id": "same-09",
+   "question": "Birikimli dağılım fonksiyonu nedir?",
+   "tag": "same_words",
+   "expected_pages": [
+    9
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     9,
+     10,
+     11,
+     8,
+     10,
+     8,
+     11,
+     10,
+     3,
+     11
+    ],
+    "meaning": [
+     9,
+     8,
+     10,
+     10,
+     11,
+     10,
+     11,
+     8,
+     11,
+     11
+    ],
+    "combined": [
+     9,
+     10,
+     8,
+     10,
+     11,
+     11,
+     8,
+     10,
+     11,
+     11
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     39,
+     47,
+     50,
+     38,
+     46,
+     37,
+     52,
+     48,
+     8,
+     49
+    ],
+    "meaning": [
+     39,
+     38,
+     47,
+     46,
+     52,
+     48,
+     50,
+     37,
+     51,
+     49
+    ],
+    "combined": [
+     39,
+     47,
+     38,
+     46,
+     50,
+     52,
+     37,
+     48,
+     51,
+     49
+    ]
+   }
+  },
+  {
+   "id": "same-10",
+   "question": "Varyans ile standart sapma arasındaki ilişki nedir?",
+   "tag": "same_words",
+   "expected_pages": [
+    10
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     10,
+     12,
+     10,
+     10,
+     13,
+     12,
+     13,
+     11,
+     13,
+     13
+    ],
+    "meaning": [
+     10,
+     10,
+     10,
+     12,
+     13,
+     13,
+     12,
+     13,
+     9,
+     9
+    ],
+    "combined": [
+     10,
+     10,
+     12,
+     10,
+     13,
+     12,
+     13,
+     13,
+     11,
+     9
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     43,
+     54,
+     45,
+     44,
+     62,
+     55,
+     63,
+     53,
+     60,
+     58
+    ],
+    "meaning": [
+     43,
+     44,
+     45,
+     54,
+     58,
+     62,
+     55,
+     63,
+     41,
+     40
+    ],
+    "combined": [
+     43,
+     44,
+     54,
+     45,
+     62,
+     55,
+     58,
+     63,
+     53,
+     40
+    ]
+   }
+  },
+  {
+   "id": "same-11",
+   "question": "Geometrik dağılımın beklenen değeri ve varyansı nedir?",
+   "tag": "same_words",
+   "expected_pages": [
+    11
+   ],
+   "first_hit": {
+    "keyword": 3,
+    "meaning": 1,
+    "combined": 2
+   },
+   "first_evidence": {
+    "keyword": 3,
+    "meaning": 1,
+    "combined": 2
+   },
+   "ranked_pages": {
+    "keyword": [
+     10,
+     10,
+     11,
+     9,
+     11,
+     10,
+     10,
+     11,
+     13,
+     10
+    ],
+    "meaning": [
+     11,
+     9,
+     10,
+     9,
+     10,
+     13,
+     11,
+     10,
+     11,
+     10
+    ],
+    "combined": [
+     10,
+     11,
+     9,
+     10,
+     13,
+     9,
+     11,
+     10,
+     11,
+     11
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     47,
+     48,
+     51,
+     40,
+     49,
+     46,
+     43,
+     50,
+     58,
+     44
+    ],
+    "meaning": [
+     51,
+     40,
+     47,
+     41,
+     48,
+     58,
+     52,
+     44,
+     50,
+     43
+    ],
+    "combined": [
+     47,
+     51,
+     40,
+     48,
+     58,
+     41,
+     49,
+     43,
+     50,
+     52
+    ]
+   }
+  },
+  {
+   "id": "same-12",
+   "question": "Ortalamanın standart sapmasını yarıya indirmek için gözlem sayısı kaç katına çıkarılmalı?",
+   "tag": "same_words",
+   "expected_pages": [
+    12
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     12,
+     12,
+     10,
+     11,
+     13,
+     13,
+     11,
+     10,
+     10,
+     3
+    ],
+    "meaning": [
+     12,
+     12,
+     13,
+     10,
+     10,
+     10,
+     11,
+     9,
+     13,
+     8
+    ],
+    "combined": [
+     12,
+     12,
+     10,
+     13,
+     11,
+     10,
+     10,
+     13,
+     11,
+     9
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     54,
+     55,
+     43,
+     53,
+     63,
+     62,
+     52,
+     45,
+     44,
+     8
+    ],
+    "meaning": [
+     54,
+     55,
+     63,
+     44,
+     43,
+     45,
+     53,
+     41,
+     58,
+     36
+    ],
+    "combined": [
+     54,
+     55,
+     43,
+     63,
+     53,
+     44,
+     45,
+     62,
+     52,
+     41
+    ]
+   }
+  },
+  {
+   "id": "same-13",
+   "question": "Bir değişkeni 3 ile çarparsam varyansı kaç katına çıkar?",
+   "tag": "same_words",
+   "expected_pages": [
+    10,
+    13
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     13,
+     10,
+     12,
+     10,
+     8,
+     11,
+     9,
+     13,
+     5,
+     11
+    ],
+    "meaning": [
+     13,
+     10,
+     12,
+     10,
+     13,
+     10,
+     9,
+     9,
+     7,
+     11
+    ],
+    "combined": [
+     13,
+     10,
+     12,
+     10,
+     13,
+     9,
+     11,
+     9,
+     11,
+     8
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     58,
+     44,
+     54,
+     43,
+     38,
+     51,
+     40,
+     62,
+     23,
+     52
+    ],
+    "meaning": [
+     58,
+     44,
+     54,
+     43,
+     62,
+     45,
+     41,
+     40,
+     29,
+     51
+    ],
+    "combined": [
+     58,
+     44,
+     54,
+     43,
+     62,
+     40,
+     51,
+     41,
+     52,
+     38
+    ]
+   }
+  },
+  {
+   "id": "same-14",
+   "question": "Büyük sayılar yasası ne söylüyor?",
+   "tag": "same_words",
+   "expected_pages": [
+    11
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     11,
+     12,
+     13,
+     11,
+     12,
+     3,
+     10,
+     1,
+     1,
+     9
+    ],
+    "meaning": [
+     11,
+     12,
+     12,
+     11,
+     4,
+     3,
+     4,
+     3,
+     1,
+     3
+    ],
+    "combined": [
+     11,
+     12,
+     12,
+     11,
+     3,
+     1,
+     3,
+     4,
+     1,
+     4
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     53,
+     55,
+     59,
+     52,
+     54,
+     10,
+     47,
+     3,
+     0,
+     39
+    ],
+    "meaning": [
+     53,
+     55,
+     54,
+     52,
+     14,
+     8,
+     15,
+     10,
+     3,
+     9
+    ],
+    "combined": [
+     53,
+     55,
+     54,
+     52,
+     10,
+     3,
+     8,
+     15,
+     0,
+     14
+    ]
+   }
+  },
+  {
+   "id": "other-01",
+   "question": "zar atmak gibi, tekrar tekrar yapabildiğin ama ne geleceğini baştan bilemediğin şeye ne ad veriliyor",
+   "tag": "other_words",
+   "expected_pages": [
+    1
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     1,
+     4,
+     5,
+     8,
+     11,
+     12,
+     5,
+     10,
+     1,
+     13
+    ],
+    "meaning": [
+     1,
+     5,
+     8,
+     8,
+     12,
+     4,
+     8,
+     12,
+     11,
+     11
+    ],
+    "combined": [
+     1,
+     8,
+     4,
+     11,
+     5,
+     1,
+     12,
+     13,
+     10,
+     1
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     1,
+     18,
+     19,
+     36,
+     49,
+     55,
+     20,
+     46,
+     0,
+     58
+    ],
+    "meaning": [
+     1,
+     23,
+     36,
+     35,
+     56,
+     18,
+     37,
+     57,
+     51,
+     52
+    ],
+    "combined": [
+     1,
+     36,
+     18,
+     49,
+     19,
+     3,
+     55,
+     58,
+     46,
+     0
+    ]
+   }
+  },
+  {
+   "id": "other-02",
+   "question": "Toplam dört ihtimal varsa bunlardan kaç değişik alt grup kurulabilir, boş grup da dahil?",
+   "tag": "other_words",
+   "expected_pages": [
+    2
+   ],
+   "first_hit": {
+    "keyword": 4,
+    "meaning": 8,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 4,
+    "meaning": 8,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     11,
+     4,
+     1,
+     2,
+     8,
+     6,
+     11,
+     3,
+     1,
+     3
+    ],
+    "meaning": [
+     12,
+     13,
+     7,
+     4,
+     3,
+     3,
+     3,
+     2,
+     5,
+     13
+    ],
+    "combined": [
+     2,
+     12,
+     3,
+     3,
+     4,
+     11,
+     13,
+     4,
+     1,
+     7
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     52,
+     17,
+     3,
+     4,
+     38,
+     25,
+     51,
+     8,
+     1,
+     13
+    ],
+    "meaning": [
+     57,
+     60,
+     31,
+     14,
+     11,
+     13,
+     12,
+     4,
+     21,
+     59
+    ],
+    "combined": [
+     4,
+     57,
+     13,
+     11,
+     17,
+     52,
+     60,
+     14,
+     3,
+     31
+    ]
+   }
+  },
+  {
+   "id": "other-03",
+   "question": "“İkisi de oldu” demenin tersi ne, hiçbiri olmadı mı?",
+   "tag": "other_words",
+   "expected_pages": [
+    2,
+    3
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     3,
+     3,
+     6,
+     9,
+     7,
+     13,
+     3,
+     7,
+     4,
+     3
+    ],
+    "meaning": [
+     3,
+     7,
+     7,
+     2,
+     6,
+     3,
+     6,
+     6,
+     2,
+     11
+    ],
+    "combined": [
+     3,
+     7,
+     6,
+     7,
+     3,
+     6,
+     2,
+     3,
+     12,
+     3
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     8,
+     11,
+     28,
+     39,
+     29,
+     61,
+     13,
+     30,
+     18,
+     10
+    ],
+    "meaning": [
+     8,
+     29,
+     30,
+     4,
+     26,
+     13,
+     27,
+     28,
+     5,
+     49
+    ],
+    "combined": [
+     8,
+     29,
+     28,
+     30,
+     13,
+     26,
+     4,
+     11,
+     56,
+     9
+    ]
+   }
+  },
+  {
+   "id": "other-04",
+   "question": "Fırına girip eli boş dönenlerin oranı ne kadar?",
+   "tag": "other_words",
+   "expected_pages": [
+    3
+   ],
+   "first_hit": {
+    "keyword": 5,
+    "meaning": 2,
+    "combined": 2
+   },
+   "first_evidence": {
+    "keyword": 5,
+    "meaning": 2,
+    "combined": 2
+   },
+   "ranked_pages": {
+    "keyword": [
+     8,
+     11,
+     1,
+     8,
+     3,
+     11,
+     12,
+     7,
+     2,
+     1
+    ],
+    "meaning": [
+     5,
+     3,
+     7,
+     12,
+     3,
+     8,
+     8,
+     11,
+     6,
+     3
+    ],
+    "combined": [
+     8,
+     3,
+     7,
+     11,
+     11,
+     8,
+     1,
+     2,
+     1,
+     13
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     34,
+     51,
+     3,
+     36,
+     13,
+     52,
+     54,
+     30,
+     4,
+     0
+    ],
+    "meaning": [
+     23,
+     13,
+     30,
+     57,
+     11,
+     34,
+     35,
+     52,
+     24,
+     12
+    ],
+    "combined": [
+     34,
+     13,
+     30,
+     52,
+     51,
+     36,
+     3,
+     4,
+     0,
+     62
+    ]
+   }
+  },
+  {
+   "id": "other-05",
+   "question": "3 haneli dolap kodunda aynı sayının iki kere geçmeme ihtimali kaç?",
+   "tag": "other_words",
+   "expected_pages": [
+    4
+   ],
+   "first_hit": {
+    "keyword": 2,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 2,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     1,
+     4,
+     13,
+     6,
+     1,
+     10,
+     11,
+     6,
+     3,
+     12
+    ],
+    "meaning": [
+     4,
+     12,
+     5,
+     7,
+     11,
+     4,
+     6,
+     7,
+     3,
+     3
+    ],
+    "combined": [
+     4,
+     6,
+     1,
+     5,
+     13,
+     11,
+     7,
+     11,
+     12,
+     4
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     1,
+     18,
+     59,
+     26,
+     3,
+     44,
+     53,
+     27,
+     8,
+     55
+    ],
+    "meaning": [
+     18,
+     57,
+     19,
+     30,
+     52,
+     14,
+     27,
+     29,
+     11,
+     12
+    ],
+    "combined": [
+     18,
+     27,
+     3,
+     19,
+     59,
+     53,
+     29,
+     52,
+     57,
+     14
+    ]
+   }
+  },
+  {
+   "id": "other-06",
+   "question": "Kimin önce kimin sonra alındığı fark etmiyorsa hangi hesabı kullanmam gerekiyor?",
+   "tag": "other_words",
+   "expected_pages": [
+    4,
+    5,
+    12
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": null,
+    "meaning": 2,
+    "combined": 4
+   },
+   "ranked_pages": {
+    "keyword": [
+     4,
+     13,
+     5,
+     12,
+     4,
+     11,
+     3,
+     13,
+     7,
+     6
+    ],
+    "meaning": [
+     12,
+     12,
+     8,
+     8,
+     4,
+     3,
+     6,
+     5,
+     3,
+     5
+    ],
+    "combined": [
+     12,
+     4,
+     5,
+     12,
+     13,
+     3,
+     3,
+     6,
+     4,
+     4
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     14,
+     58,
+     23,
+     56,
+     18,
+     52,
+     8,
+     61,
+     31,
+     24
+    ],
+    "meaning": [
+     56,
+     57,
+     35,
+     36,
+     14,
+     11,
+     27,
+     23,
+     13,
+     21
+    ],
+    "combined": [
+     56,
+     14,
+     23,
+     57,
+     58,
+     11,
+     8,
+     27,
+     18,
+     16
+    ]
+   }
+  },
+  {
+   "id": "other-07",
+   "question": "Beş kitaptan ikisi eskiyse iki arkadaşın ikisine de düzgün olanın denk gelme şansı nedir?",
+   "tag": "other_words",
+   "expected_pages": [
+    5
+   ],
+   "first_hit": {
+    "keyword": 6,
+    "meaning": 8,
+    "combined": 10
+   },
+   "first_evidence": {
+    "keyword": null,
+    "meaning": null,
+    "combined": null
+   },
+   "ranked_pages": {
+    "keyword": [
+     3,
+     8,
+     3,
+     7,
+     12,
+     5,
+     9,
+     7,
+     8,
+     1
+    ],
+    "meaning": [
+     3,
+     12,
+     7,
+     3,
+     3,
+     9,
+     7,
+     5,
+     4,
+     6
+    ],
+    "combined": [
+     3,
+     7,
+     8,
+     9,
+     12,
+     3,
+     12,
+     8,
+     6,
+     5
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     11,
+     35,
+     8,
+     29,
+     56,
+     19,
+     41,
+     33,
+     34,
+     2
+    ],
+    "meaning": [
+     11,
+     57,
+     29,
+     13,
+     12,
+     41,
+     30,
+     21,
+     18,
+     27
+    ],
+    "combined": [
+     11,
+     29,
+     35,
+     41,
+     56,
+     8,
+     57,
+     34,
+     27,
+     19
+    ]
+   }
+  },
+  {
+   "id": "other-08",
+   "question": "Biri olunca öbürü kesinlikle olmuyorsa bu ikisi birbiriyle ilgisiz sayılır mı?",
+   "tag": "other_words",
+   "expected_pages": [
+    6,
+    12
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     6,
+     7,
+     3,
+     4,
+     1,
+     3,
+     2,
+     12,
+     11,
+     11
+    ],
+    "meaning": [
+     6,
+     12,
+     6,
+     6,
+     7,
+     5,
+     2,
+     5,
+     7,
+     12
+    ],
+    "combined": [
+     6,
+     7,
+     3,
+     12,
+     12,
+     6,
+     8,
+     5,
+     2,
+     3
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     28,
+     29,
+     8,
+     15,
+     0,
+     11,
+     4,
+     57,
+     51,
+     53
+    ],
+    "meaning": [
+     28,
+     56,
+     26,
+     27,
+     30,
+     22,
+     5,
+     21,
+     29,
+     57
+    ],
+    "combined": [
+     28,
+     29,
+     8,
+     57,
+     56,
+     27,
+     36,
+     21,
+     4,
+     11
+    ]
+   }
+  },
+  {
+   "id": "other-09",
+   "question": "Üç ocaktan hiç değilse birinin bozulma ihtimali kaç?",
+   "tag": "other_words",
+   "expected_pages": [
+    7,
+    12
+   ],
+   "first_hit": {
+    "keyword": 4,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 4,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     1,
+     3,
+     6,
+     12,
+     13,
+     7,
+     5,
+     11,
+     4,
+     13
+    ],
+    "meaning": [
+     7,
+     12,
+     7,
+     3,
+     11,
+     4,
+     12,
+     5,
+     3,
+     8
+    ],
+    "combined": [
+     12,
+     7,
+     11,
+     5,
+     13,
+     3,
+     3,
+     6,
+     13,
+     11
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     1,
+     8,
+     28,
+     57,
+     60,
+     29,
+     19,
+     52,
+     16,
+     59
+    ],
+    "meaning": [
+     30,
+     57,
+     29,
+     11,
+     52,
+     18,
+     56,
+     19,
+     13,
+     34
+    ],
+    "combined": [
+     57,
+     29,
+     52,
+     19,
+     60,
+     13,
+     8,
+     28,
+     59,
+     49
+    ]
+   }
+  },
+  {
+   "id": "other-10",
+   "question": "Vapur rötar yaptıysa havanın puslu olma ihtimali kaça çıkıyor?",
+   "tag": "other_words",
+   "expected_pages": [
+    7
+   ],
+   "first_hit": {
+    "keyword": 4,
+    "meaning": null,
+    "combined": 4
+   },
+   "first_evidence": {
+    "keyword": 4,
+    "meaning": null,
+    "combined": 4
+   },
+   "ranked_pages": {
+    "keyword": [
+     6,
+     1,
+     3,
+     7,
+     6,
+     7,
+     7,
+     1,
+     6,
+     9
+    ],
+    "meaning": [
+     10,
+     13,
+     10,
+     8,
+     12,
+     1,
+     1,
+     5,
+     12,
+     12
+    ],
+    "combined": [
+     1,
+     13,
+     3,
+     7,
+     6,
+     6,
+     8,
+     7,
+     10,
+     12
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     24,
+     1,
+     13,
+     33,
+     25,
+     29,
+     32,
+     0,
+     28,
+     42
+    ],
+    "meaning": [
+     45,
+     61,
+     44,
+     35,
+     55,
+     1,
+     2,
+     23,
+     54,
+     56
+    ],
+    "combined": [
+     1,
+     61,
+     13,
+     33,
+     25,
+     24,
+     35,
+     29,
+     43,
+     56
+    ]
+   }
+  },
+  {
+   "id": "other-11",
+   "question": "Kapıdaki cihaz öttüyse gerçekten izinsiz bir şey götürülüyor olma ihtimali ne kadar?",
+   "tag": "other_words",
+   "expected_pages": [
+    8,
+    12
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     8,
+     12,
+     6,
+     2,
+     1,
+     3,
+     7,
+     3,
+     11,
+     2
+    ],
+    "meaning": [
+     8,
+     12,
+     5,
+     3,
+     6,
+     6,
+     3,
+     6,
+     8,
+     13
+    ],
+    "combined": [
+     8,
+     12,
+     6,
+     7,
+     2,
+     6,
+     3,
+     13,
+     3,
+     1
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     35,
+     56,
+     28,
+     5,
+     1,
+     12,
+     29,
+     8,
+     52,
+     4
+    ],
+    "meaning": [
+     35,
+     56,
+     23,
+     11,
+     27,
+     26,
+     13,
+     28,
+     34,
+     60
+    ],
+    "combined": [
+     35,
+     56,
+     28,
+     29,
+     4,
+     26,
+     8,
+     60,
+     13,
+     1
+    ]
+   }
+  },
+  {
+   "id": "other-12",
+   "question": "Elime kömürleşmiş bir simit geldiyse en çok günün hangi saatinde pişenlerden şüphelenmeliyim?",
+   "tag": "other_words",
+   "expected_pages": [
+    8
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     8,
+     3,
+     13,
+     6,
+     5,
+     7,
+     11,
+     11
+    ],
+    "meaning": [
+     8,
+     3,
+     6,
+     6,
+     12,
+     12,
+     6,
+     7,
+     8,
+     13
+    ],
+    "combined": [
+     8,
+     3,
+     6,
+     13,
+     7,
+     5,
+     11,
+     11,
+     6,
+     12
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     34,
+     13,
+     61,
+     26,
+     20,
+     33,
+     50,
+     51
+    ],
+    "meaning": [
+     34,
+     13,
+     24,
+     26,
+     55,
+     57,
+     25,
+     30,
+     36,
+     61
+    ],
+    "combined": [
+     34,
+     13,
+     26,
+     61,
+     33,
+     20,
+     50,
+     51,
+     24,
+     55
+    ]
+   }
+  },
+  {
+   "id": "other-13",
+   "question": "çay ocağının piyangosuna girsem ortalamada kaç para içeri girerim",
+   "tag": "other_words",
+   "expected_pages": [
+    9
+   ],
+   "first_hit": {
+    "keyword": 3,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 3,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     8,
+     13,
+     9,
+     4,
+     11,
+     1,
+     1,
+     12,
+     7,
+     10
+    ],
+    "meaning": [
+     9,
+     3,
+     10,
+     8,
+     10,
+     5,
+     4,
+     13,
+     8,
+     7
+    ],
+    "combined": [
+     9,
+     13,
+     4,
+     11,
+     10,
+     7,
+     1,
+     10,
+     8,
+     9
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     38,
+     59,
+     41,
+     14,
+     53,
+     3,
+     0,
+     54,
+     30,
+     46
+    ],
+    "meaning": [
+     41,
+     13,
+     45,
+     34,
+     44,
+     19,
+     14,
+     59,
+     35,
+     30
+    ],
+    "combined": [
+     41,
+     59,
+     14,
+     53,
+     45,
+     30,
+     0,
+     44,
+     38,
+     39
+    ]
+   }
+  },
+  {
+   "id": "other-14",
+   "question": "İki miktarı toplayıp ortalamasını alırken bunların birbirinden etkilenmemesi şart mı?",
+   "tag": "other_words",
+   "expected_pages": [
+    9
+   ],
+   "first_hit": {
+    "keyword": null,
+    "meaning": 1,
+    "combined": 4
+   },
+   "first_evidence": {
+    "keyword": null,
+    "meaning": 1,
+    "combined": 4
+   },
+   "ranked_pages": {
+    "keyword": [
+     1,
+     7,
+     10,
+     5,
+     3,
+     11,
+     12,
+     4,
+     12,
+     3
+    ],
+    "meaning": [
+     9,
+     13,
+     6,
+     12,
+     9,
+     2,
+     7,
+     3,
+     4,
+     6
+    ],
+    "combined": [
+     7,
+     12,
+     3,
+     9,
+     4,
+     13,
+     5,
+     11,
+     9,
+     12
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     2,
+     29,
+     47,
+     23,
+     13,
+     53,
+     56,
+     14,
+     54,
+     11
+    ],
+    "meaning": [
+     42,
+     58,
+     27,
+     56,
+     41,
+     5,
+     29,
+     13,
+     14,
+     28
+    ],
+    "combined": [
+     29,
+     56,
+     13,
+     42,
+     14,
+     58,
+     23,
+     53,
+     41,
+     54
+    ]
+   }
+  },
+  {
+   "id": "other-15",
+   "question": "Bütün verilere aynı miktarı eklersem dağınıklık artar mı?",
+   "tag": "other_words",
+   "expected_pages": [
+    10
+   ],
+   "first_hit": {
+    "keyword": null,
+    "meaning": null,
+    "combined": null
+   },
+   "first_evidence": {
+    "keyword": null,
+    "meaning": null,
+    "combined": null
+   },
+   "ranked_pages": {
+    "keyword": [
+     4,
+     3,
+     1,
+     11,
+     1,
+     7,
+     3,
+     3,
+     9,
+     4
+    ],
+    "meaning": [
+     3,
+     11,
+     12,
+     12,
+     9,
+     12,
+     11,
+     3,
+     7,
+     12
+    ],
+    "combined": [
+     11,
+     3,
+     4,
+     12,
+     13,
+     4,
+     12,
+     1,
+     3,
+     7
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     18,
+     12,
+     1,
+     53,
+     2,
+     33,
+     8,
+     10,
+     40,
+     14
+    ],
+    "meaning": [
+     13,
+     53,
+     57,
+     56,
+     42,
+     54,
+     52,
+     12,
+     31,
+     55
+    ],
+    "combined": [
+     53,
+     12,
+     18,
+     56,
+     58,
+     14,
+     55,
+     2,
+     10,
+     29
+    ]
+   }
+  },
+  {
+   "id": "other-16",
+   "question": "Kütüphanede peş peşe üç kere yer bulamadım, bir dahakine şansım artmış olur mu?",
+   "tag": "other_words",
+   "expected_pages": [
+    11
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 2,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 2,
+    "meaning": 3,
+    "combined": 2
+   },
+   "ranked_pages": {
+    "keyword": [
+     11,
+     11,
+     7,
+     3,
+     12,
+     4,
+     4,
+     1,
+     5,
+     3
+    ],
+    "meaning": [
+     7,
+     11,
+     11,
+     12,
+     3,
+     4,
+     8,
+     5,
+     7,
+     3
+    ],
+    "combined": [
+     11,
+     11,
+     3,
+     12,
+     7,
+     4,
+     8,
+     5,
+     1,
+     1
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     51,
+     52,
+     29,
+     11,
+     57,
+     18,
+     15,
+     0,
+     22,
+     8
+    ],
+    "meaning": [
+     30,
+     51,
+     52,
+     57,
+     11,
+     18,
+     35,
+     19,
+     29,
+     13
+    ],
+    "combined": [
+     51,
+     52,
+     11,
+     57,
+     29,
+     18,
+     35,
+     19,
+     3,
+     0
+    ]
+   }
+  },
+  {
+   "id": "other-17",
+   "question": "İlk on gün hep puslu geçtiyse sonraki günler daha açık olup arayı kapatır mı?",
+   "tag": "other_words",
+   "expected_pages": [
+    12
+   ],
+   "first_hit": {
+    "keyword": 8,
+    "meaning": 1,
+    "combined": 3
+   },
+   "first_evidence": {
+    "keyword": 9,
+    "meaning": 1,
+    "combined": 3
+   },
+   "ranked_pages": {
+    "keyword": [
+     13,
+     11,
+     5,
+     7,
+     6,
+     7,
+     10,
+     12,
+     12,
+     12
+    ],
+    "meaning": [
+     12,
+     13,
+     6,
+     12,
+     8,
+     7,
+     5,
+     12,
+     6,
+     8
+    ],
+    "combined": [
+     13,
+     6,
+     12,
+     7,
+     12,
+     11,
+     7,
+     10,
+     12,
+     7
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     61,
+     52,
+     23,
+     30,
+     24,
+     33,
+     45,
+     54,
+     55,
+     57
+    ],
+    "meaning": [
+     55,
+     61,
+     24,
+     57,
+     34,
+     30,
+     21,
+     56,
+     25,
+     36
+    ],
+    "combined": [
+     61,
+     24,
+     55,
+     30,
+     57,
+     52,
+     33,
+     45,
+     54,
+     29
+    ]
+   }
+  },
+  {
+   "id": "other-18",
+   "question": "En arkadaki soruların cevap anahtarı var mı?",
+   "tag": "other_words",
+   "expected_pages": [
+    1,
+    13
+   ],
+   "first_hit": {
+    "keyword": 4,
+    "meaning": 2,
+    "combined": 6
+   },
+   "first_evidence": {
+    "keyword": 4,
+    "meaning": null,
+    "combined": 6
+   },
+   "ranked_pages": {
+    "keyword": [
+     6,
+     7,
+     3,
+     13,
+     12,
+     12
+    ],
+    "meaning": [
+     7,
+     13,
+     12,
+     8,
+     12,
+     8,
+     6,
+     6,
+     13,
+     3
+    ],
+    "combined": [
+     7,
+     6,
+     12,
+     12,
+     3,
+     13,
+     13,
+     8,
+     8,
+     6
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     27,
+     30,
+     8,
+     58,
+     56,
+     57
+    ],
+    "meaning": [
+     30,
+     59,
+     56,
+     35,
+     57,
+     36,
+     27,
+     28,
+     62,
+     13
+    ],
+    "combined": [
+     30,
+     27,
+     56,
+     57,
+     8,
+     58,
+     59,
+     35,
+     36,
+     28
+    ]
+   }
+  },
+  {
+   "id": "ascii-01",
+   "question": "ayni deney icin birden fazla ornek uzay kurulabilir mi",
+   "tag": "typed_without_turkish_letters",
+   "expected_pages": [
+    1
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     1,
+     1,
+     1,
+     7,
+     7,
+     12,
+     2,
+     8,
+     10,
+     5
+    ],
+    "meaning": [
+     1,
+     1,
+     7,
+     1,
+     2,
+     13,
+     7,
+     12,
+     3,
+     4
+    ],
+    "combined": [
+     1,
+     1,
+     1,
+     7,
+     7,
+     2,
+     12,
+     3,
+     8,
+     13
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     3,
+     2,
+     1,
+     31,
+     29,
+     57,
+     4,
+     36,
+     46,
+     23
+    ],
+    "meaning": [
+     3,
+     2,
+     29,
+     1,
+     4,
+     59,
+     31,
+     57,
+     12,
+     14
+    ],
+    "combined": [
+     3,
+     2,
+     1,
+     29,
+     31,
+     4,
+     57,
+     12,
+     36,
+     59
+    ]
+   }
+  },
+  {
+   "id": "ascii-02",
+   "question": "imkansiz olayin olasiligi kactir",
+   "tag": "typed_without_turkish_letters",
+   "expected_pages": [
+    3
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": null,
+    "combined": 3
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": null,
+    "combined": 3
+   },
+   "ranked_pages": {
+    "keyword": [
+     3,
+     2,
+     13,
+     13,
+     7,
+     3,
+     6,
+     7,
+     7,
+     5
+    ],
+    "meaning": [
+     12,
+     7,
+     2,
+     6,
+     12,
+     11,
+     7,
+     5,
+     8,
+     5
+    ],
+    "combined": [
+     2,
+     7,
+     3,
+     6,
+     12,
+     5,
+     12,
+     11,
+     6,
+     5
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     9,
+     4,
+     59,
+     60,
+     29,
+     10,
+     26,
+     32,
+     31,
+     20
+    ],
+    "meaning": [
+     57,
+     29,
+     4,
+     28,
+     56,
+     52,
+     30,
+     20,
+     34,
+     21
+    ],
+    "combined": [
+     4,
+     29,
+     9,
+     28,
+     56,
+     20,
+     57,
+     52,
+     26,
+     21
+    ]
+   }
+  },
+  {
+   "id": "ascii-03",
+   "question": "sifir faktoriyel kac kabul ediliyor?",
+   "tag": "typed_without_turkish_letters",
+   "expected_pages": [
+    4
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     4,
+     13,
+     13,
+     6,
+     11,
+     13,
+     13,
+     8,
+     6,
+     11
+    ],
+    "meaning": [
+     4,
+     4,
+     11,
+     11,
+     4,
+     12,
+     12,
+     4,
+     9,
+     3
+    ],
+    "combined": [
+     4,
+     11,
+     11,
+     13,
+     13,
+     8,
+     13,
+     6,
+     1,
+     8
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     15,
+     63,
+     61,
+     28,
+     53,
+     60,
+     59,
+     36,
+     26,
+     52
+    ],
+    "meaning": [
+     15,
+     14,
+     53,
+     52,
+     16,
+     57,
+     55,
+     17,
+     39,
+     11
+    ],
+    "combined": [
+     15,
+     53,
+     52,
+     63,
+     60,
+     38,
+     61,
+     28,
+     3,
+     36
+    ]
+   }
+  },
+  {
+   "id": "ascii-04",
+   "question": "zincir kurali ne tur deneylerde kullanilir",
+   "tag": "typed_without_turkish_letters",
+   "expected_pages": [
+    5
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     5,
+     1,
+     12,
+     5,
+     3,
+     3,
+     6,
+     4,
+     13,
+     1
+    ],
+    "meaning": [
+     5,
+     8,
+     5,
+     8,
+     3,
+     11,
+     10,
+     13,
+     1,
+     3
+    ],
+    "combined": [
+     5,
+     5,
+     1,
+     3,
+     8,
+     3,
+     12,
+     3,
+     1,
+     10
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     23,
+     1,
+     56,
+     22,
+     11,
+     8,
+     25,
+     14,
+     58,
+     2
+    ],
+    "meaning": [
+     23,
+     36,
+     22,
+     35,
+     8,
+     53,
+     46,
+     63,
+     1,
+     10
+    ],
+    "combined": [
+     23,
+     22,
+     1,
+     8,
+     36,
+     11,
+     56,
+     10,
+     2,
+     46
+    ]
+   }
+  },
+  {
+   "id": "ascii-05",
+   "question": "sisli bir sabahta ilk vapurun gecikme olasiligi kac",
+   "tag": "typed_without_turkish_letters",
+   "expected_pages": [
+    6
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     6,
+     7,
+     7,
+     6,
+     1,
+     12,
+     11,
+     1,
+     12,
+     13
+    ],
+    "meaning": [
+     6,
+     6,
+     12,
+     12,
+     11,
+     8,
+     13,
+     7,
+     13,
+     8
+    ],
+    "combined": [
+     6,
+     6,
+     12,
+     7,
+     11,
+     8,
+     1,
+     12,
+     12,
+     7
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     24,
+     33,
+     32,
+     25,
+     1,
+     55,
+     52,
+     2,
+     54,
+     62
+    ],
+    "meaning": [
+     24,
+     25,
+     55,
+     57,
+     52,
+     36,
+     61,
+     33,
+     63,
+     35
+    ],
+    "combined": [
+     24,
+     25,
+     55,
+     33,
+     52,
+     36,
+     1,
+     57,
+     54,
+     32
+    ]
+   }
+  },
+  {
+   "id": "ascii-06",
+   "question": "onsel olasilik ile sonsal olasilik arasindaki fark ne",
+   "tag": "typed_without_turkish_letters",
+   "expected_pages": [
+    7
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 4,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 4,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     7,
+     8,
+     13,
+     11,
+     9,
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
+    "meaning": [
+     5,
+     3,
+     5,
+     7,
+     3,
+     5,
+     8,
+     11,
+     1,
+     12
+    ],
+    "combined": [
+     7,
+     8,
+     3,
+     11,
+     5,
+     3,
+     12,
+     5,
+     12,
+     4
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     33,
+     36,
+     60,
+     53,
+     39,
+     18,
+     14,
+     15,
+     16,
+     17
+    ],
+    "meaning": [
+     21,
+     12,
+     20,
+     33,
+     9,
+     22,
+     36,
+     52,
+     0,
+     57
+    ],
+    "combined": [
+     33,
+     36,
+     9,
+     53,
+     20,
+     12,
+     56,
+     22,
+     57,
+     14
+    ]
+   }
+  },
+  {
+   "id": "ascii-07",
+   "question": "bernoulli dagiliminin varyansi p kacken en buyuk olur?",
+   "tag": "typed_without_turkish_letters",
+   "expected_pages": [
+    10
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     10,
+     10,
+     10,
+     11,
+     11,
+     11,
+     9,
+     9,
+     11,
+     11
+    ],
+    "meaning": [
+     10,
+     10,
+     10,
+     11,
+     11,
+     12,
+     11,
+     11,
+     11,
+     9
+    ],
+    "combined": [
+     10,
+     10,
+     10,
+     11,
+     11,
+     11,
+     11,
+     12,
+     11,
+     9
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     47,
+     48,
+     46,
+     50,
+     49,
+     51,
+     40,
+     39,
+     52,
+     53
+    ],
+    "meaning": [
+     47,
+     48,
+     46,
+     53,
+     49,
+     54,
+     51,
+     52,
+     50,
+     41
+    ],
+    "combined": [
+     47,
+     48,
+     46,
+     49,
+     50,
+     51,
+     53,
+     54,
+     52,
+     39
+    ]
+   }
+  },
+  {
+   "id": "ascii-08",
+   "question": "binom modelini kullanmadan once kontrol edilecek dort sey neydi",
+   "tag": "typed_without_turkish_letters",
+   "expected_pages": [
+    11
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     11,
+     12,
+     11,
+     10,
+     10,
+     10,
+     13,
+     11,
+     3,
+     3
+    ],
+    "meaning": [
+     11,
+     10,
+     10,
+     10,
+     11,
+     11,
+     8,
+     5,
+     12,
+     12
+    ],
+    "combined": [
+     11,
+     10,
+     10,
+     11,
+     10,
+     12,
+     11,
+     3,
+     5,
+     3
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     49,
+     56,
+     50,
+     47,
+     48,
+     46,
+     58,
+     52,
+     11,
+     13
+    ],
+    "meaning": [
+     49,
+     47,
+     48,
+     46,
+     50,
+     52,
+     36,
+     21,
+     56,
+     57
+    ],
+    "combined": [
+     49,
+     47,
+     48,
+     50,
+     46,
+     56,
+     52,
+     13,
+     21,
+     11
+    ]
+   }
+  },
+  {
+   "id": "english-01",
+   "question": "Which sessions have both the student discount and the school team priority?",
+   "tag": "english",
+   "expected_pages": [
+    2
+   ],
+   "first_hit": {
+    "keyword": null,
+    "meaning": 2,
+    "combined": 2
+   },
+   "first_evidence": {
+    "keyword": null,
+    "meaning": 10,
+    "combined": 10
+   },
+   "ranked_pages": {
+    "keyword": [],
+    "meaning": [
+     6,
+     2,
+     5,
+     5,
+     3,
+     12,
+     10,
+     4,
+     3,
+     2
+    ],
+    "combined": [
+     6,
+     2,
+     5,
+     5,
+     3,
+     12,
+     10,
+     4,
+     3,
+     2
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [],
+    "meaning": [
+     27,
+     6,
+     21,
+     20,
+     11,
+     57,
+     45,
+     16,
+     12,
+     7
+    ],
+    "combined": [
+     27,
+     6,
+     21,
+     20,
+     11,
+     57,
+     45,
+     16,
+     12,
+     7
+    ]
+   }
+  },
+  {
+   "id": "english-02",
+   "question": "How likely is it that a random student in the library uses neither a laptop nor a printed book?",
+   "tag": "english",
+   "expected_pages": [
+    3
+   ],
+   "first_hit": {
+    "keyword": null,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": null,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [],
+    "meaning": [
+     3,
+     8,
+     6,
+     12,
+     4,
+     3,
+     7,
+     13,
+     13,
+     3
+    ],
+    "combined": [
+     3,
+     8,
+     6,
+     12,
+     4,
+     3,
+     7,
+     13,
+     13,
+     3
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [],
+    "meaning": [
+     11,
+     35,
+     27,
+     57,
+     18,
+     13,
+     30,
+     59,
+     60,
+     12
+    ],
+    "combined": [
+     11,
+     35,
+     27,
+     57,
+     18,
+     13,
+     30,
+     59,
+     60,
+     12
+    ]
+   }
+  },
+  {
+   "id": "english-03",
+   "question": "What is the difference between a permutation and a combination?",
+   "tag": "english",
+   "expected_pages": [
+    4,
+    12
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 3,
+    "meaning": 1,
+    "combined": 2
+   },
+   "ranked_pages": {
+    "keyword": [
+     4,
+     4,
+     4,
+     12
+    ],
+    "meaning": [
+     4,
+     4,
+     4,
+     12,
+     5,
+     13,
+     4,
+     4,
+     2,
+     6
+    ],
+    "combined": [
+     4,
+     4,
+     4,
+     12,
+     5,
+     13,
+     4,
+     4,
+     2,
+     6
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     16,
+     15,
+     17,
+     57
+    ],
+    "meaning": [
+     17,
+     16,
+     15,
+     57,
+     19,
+     60,
+     14,
+     18,
+     6,
+     27
+    ],
+    "combined": [
+     16,
+     17,
+     15,
+     57,
+     19,
+     60,
+     14,
+     18,
+     6,
+     27
+    ]
+   }
+  },
+  {
+   "id": "english-04",
+   "question": "Is pairwise independence enough for three events to be independent?",
+   "tag": "english",
+   "expected_pages": [
+    7
+   ],
+   "first_hit": {
+    "keyword": null,
+    "meaning": 1,
+    "combined": 2
+   },
+   "first_evidence": {
+    "keyword": null,
+    "meaning": 1,
+    "combined": 2
+   },
+   "ranked_pages": {
+    "keyword": [
+     8
+    ],
+    "meaning": [
+     7,
+     6,
+     6,
+     6,
+     13,
+     12,
+     5,
+     5,
+     3,
+     7
+    ],
+    "combined": [
+     8,
+     7,
+     6,
+     6,
+     6,
+     13,
+     12,
+     5,
+     5,
+     3
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     35
+    ],
+    "meaning": [
+     29,
+     27,
+     26,
+     28,
+     62,
+     56,
+     21,
+     22,
+     12,
+     30
+    ],
+    "combined": [
+     35,
+     29,
+     27,
+     26,
+     28,
+     62,
+     56,
+     21,
+     22,
+     12
+    ]
+   }
+  },
+  {
+   "id": "english-05",
+   "question": "what is a fair game",
+   "tag": "english",
+   "expected_pages": [
+    9
+   ],
+   "first_hit": {
+    "keyword": null,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": null,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [],
+    "meaning": [
+     9,
+     11,
+     1,
+     3,
+     8,
+     3,
+     6,
+     6,
+     5,
+     9
+    ],
+    "combined": [
+     9,
+     11,
+     1,
+     3,
+     8,
+     3,
+     6,
+     6,
+     5,
+     9
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [],
+    "meaning": [
+     41,
+     53,
+     2,
+     13,
+     37,
+     12,
+     27,
+     26,
+     23,
+     39
+    ],
+    "combined": [
+     41,
+     53,
+     2,
+     13,
+     37,
+     12,
+     27,
+     26,
+     23,
+     39
+    ]
+   }
+  },
+  {
+   "id": "english-06",
+   "question": "Can the variance ever be negative?",
+   "tag": "english",
+   "expected_pages": [
+    10
+   ],
+   "first_hit": {
+    "keyword": 3,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 3,
+    "meaning": 1,
+    "combined": 1
+   },
+   "ranked_pages": {
+    "keyword": [
+     3,
+     3,
+     10,
+     8
+    ],
+    "meaning": [
+     10,
+     10,
+     13,
+     12,
+     10,
+     13,
+     9,
+     11,
+     9,
+     10
+    ],
+    "combined": [
+     10,
+     3,
+     3,
+     8,
+     10,
+     13,
+     12,
+     10,
+     13,
+     9
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     13,
+     9,
+     43,
+     38
+    ],
+    "meaning": [
+     43,
+     44,
+     58,
+     54,
+     45,
+     62,
+     41,
+     51,
+     40,
+     47
+    ],
+    "combined": [
+     43,
+     13,
+     9,
+     38,
+     44,
+     58,
+     54,
+     45,
+     62,
+     41
+    ]
+   }
+  },
+  {
+   "id": "english-07",
+   "question": "For the geometric distribution, does this note count only the failures or also the trial with the success?",
+   "tag": "english",
+   "expected_pages": [
+    11
+   ],
+   "first_hit": {
+    "keyword": 1,
+    "meaning": 1,
+    "combined": 1
+   },
+   "first_evidence": {
+    "keyword": 4,
+    "meaning": 2,
+    "combined": 3
+   },
+   "ranked_pages": {
+    "keyword": [
+     11,
+     10,
+     11,
+     11,
+     10,
+     10,
+     11
+    ],
+    "meaning": [
+     11,
+     11,
+     10,
+     11,
+     11,
+     10,
+     10,
+     12,
+     1,
+     1
+    ],
+    "combined": [
+     11,
+     10,
+     11,
+     11,
+     11,
+     10,
+     10,
+     12,
+     1,
+     1
+    ]
+   },
+   "ranked_passages": {
+    "keyword": [
+     50,
+     46,
+     52,
+     51,
+     48,
+     47,
+     49
+    ],
+    "meaning": [
+     50,
+     51,
+     46,
+     49,
+     52,
+     48,
+     47,
+     57,
+     3,
+     2
+    ],
+    "combined": [
+     50,
+     46,
+     51,
+     52,
+     49,
+     48,
+     47,
+     57,
+     3,
+     2
+    ]
+   }
+  }
+ ]
+}
