@@ -499,7 +499,7 @@ def main() -> None:
             sub.add_argument("--ids", nargs="+", help="only these questions; needs --out")
         if command is exam:
             sub.add_argument("--count", type=int, default=5, help="questions per exam")
-            sub.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
+            sub.add_argument("--seeds", type=int, nargs="+", default=[21, 22, 23])
     args = parser.parse_args()
     questions = json.loads(QUESTIONS.read_text(encoding="utf-8"))
     try:

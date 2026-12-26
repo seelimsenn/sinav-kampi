@@ -19,7 +19,7 @@ A study app for lecture PDFs that runs entirely on your own computer. Ask a ques
 - **Reads PDFs** with page numbers, joined hyphenated words, repaired Turkish letters and marked powers (`2^n`). Scanned pages are reported instead of silently skipped.
 - **Searches** by keyword (BM25), by meaning (embeddings) and by both combined.
 - **Answers with evidence.** The model has to copy the words it relies on. The code looks for them on the page, shows the whole sentence they belong to, checks the numbers, and drops what it cannot confirm. When the document has no answer, the app says so.
-- **Makes mock exams** with multiple-choice and short-answer questions. A question is kept only if its quote is on the page, its options are sound, the numbers in its answer are in the quote, a second reading of the passage without the marked answer agrees, and the quote backs that answer.
+- **Makes mock exams** with multiple-choice and short-answer questions. A question is kept only if its quote is on the page, its options are sound, the numbers in it are in the passage and those in its answer are in the quote, a second reading of the passage without the marked answer agrees, the quote backs that answer, and the model, shown the question alone, judges that it can be answered as written.
 - **Shows the page.** Clicking a source opens the PDF page with the passage highlighted.
 - Turkish interface, switchable to English. Light and dark. Keyboard and phone friendly.
 
