@@ -19,9 +19,11 @@ class FakeModel:
     def __init__(self, *replies: Reply) -> None:
         self.replies = list(replies)
         self.prompts: list[tuple[str, str]] = []
+        self.schemas: list[dict] = []
 
     def stream_json(self, system: str, user: str, schema: dict, **options: object) -> Iterator[str]:
         self.prompts.append((system, user))
+        self.schemas.append(schema)
         reply = self.replies.pop(0)
         if callable(reply):
             reply = reply(system, user)

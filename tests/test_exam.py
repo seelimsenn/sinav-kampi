@@ -471,6 +471,15 @@ def test_completeness_is_judged_without_the_passage():
     assert ANSWER in user  # the options are part of what the student sees
 
 
+def test_the_completeness_reply_has_the_field_that_is_read():
+    _, model = run(choice(), solves(ANSWER), YES, COMPLETE)
+    schema = model.schemas[3]
+    assert schema["required"] == list(COMPLETE)
+    values = schema["properties"]["needs"]["enum"]
+    assert values == ["nothing", "numbers", "example", "reference"]
+    assert all(value in model.prompts[3][0] for value in values)
+
+
 def test_a_number_the_passage_does_not_have_is_rejected():
     prompt = "128 bloklu bir önbellekte LRU hangi bloğu seçer?"
     assert rejected(choice(question=prompt)) == "number_not_in_passage"

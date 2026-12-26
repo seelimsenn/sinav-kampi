@@ -141,7 +141,7 @@ _SCHEMAS = {
     ),
 }
 _COMPLETE_SCHEMA = _object(
-    missing={"type": "string", "maxLength": 80}, complete={"type": "boolean"}
+    needs={"type": "string", "enum": ["nothing", "numbers", "example", "reference"]}
 )
 _LETTERS = "ABCD"
 
