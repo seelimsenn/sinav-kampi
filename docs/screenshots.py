@@ -23,6 +23,7 @@ IMAGES = Path(__file__).with_name("images")
 TOPIC = "Toplam olasılık"
 FOLLOW_UP = "Bunu anlamadım, bir örnek daha verir misin?"
 DESK = {"width": 1440, "height": 900}
+SIDE = {"width": 830, "height": 900}  # a narrow window beside other work
 PHONE = {"width": 390, "height": 844}
 MODEL_TIMEOUT = 1_800_000
 FRAME_MS = 80
@@ -60,7 +61,11 @@ def take_all(browser) -> None:
     desk.goto(URL)
     desk.wait_for_timeout(1500)
     save(desk, "home")
+    desk.goto(f"{URL}/#/tour")
+    desk.wait_for_selector(".story .scene")
     record_story(desk, "story")
+    desk.goto(URL)
+    desk.wait_for_timeout(1000)
     desk.get_by_role("button", name="Örnek notla dene").click()
     desk.wait_for_selector(".study.overview .topics a")
     address = desk.url
@@ -106,21 +111,29 @@ def take_all(browser) -> None:
         desk.wait_for_timeout(800)
         save(desk, "missed")
 
-    phone = browser.new_page(
-        viewport=PHONE, locale="tr-TR", device_scale_factor=2, is_mobile=True, has_touch=True
-    )
+    # The desk with what was really done above, and the lesson, at three widths and in both views.
+    for width, size in (("1440", DESK), ("830", SIDE), ("390", PHONE)):
+        for view in ("light", "dark"):
+            page = browser.new_page(
+                viewport=size, locale="tr-TR", color_scheme=view, is_mobile=width == "390",
+                has_touch=width == "390", device_scale_factor=2 if width == "390" else 1,
+            )
+            page.on("pageerror", lambda error: problems.append(str(error)))
+            suffix = f"{width}{'-dark' if view == 'dark' else ''}"
+            page.goto(URL)
+            page.wait_for_selector(".desk .now")
+            page.wait_for_timeout(1500)
+            save(page, f"desk-{suffix}")
+            page.goto(topic_address)
+            page.wait_for_selector(".lesson .part")
+            page.wait_for_timeout(2000)
+            save(page, f"lesson-{suffix}")
+            page.close()
+    phone = browser.new_page(viewport=PHONE, locale="tr-TR", is_mobile=True, has_touch=True)
     phone.on("pageerror", lambda error: problems.append(str(error)))
-    phone.goto(topic_address)
-    phone.wait_for_selector(".lesson .part")
-    phone.wait_for_timeout(2000)
-    save(phone, "phone-lesson")
-    phone.goto(URL)
-    phone.wait_for_timeout(1500)
-    save(phone, "phone-home")
+    phone.goto(f"{URL}/#/tour")
+    phone.wait_for_selector(".story .scene")
     record_story(phone, "phone-story")
-    desk.goto(URL)
-    desk.wait_for_timeout(1500)
-    save(desk, "resume")
     if problems:
         raise SystemExit(f"console errors: {problems}")
 

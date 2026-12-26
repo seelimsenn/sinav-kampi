@@ -6,26 +6,30 @@ A study app for lecture PDFs that runs entirely on your own computer. It teaches
 
 *Recorded from the running app on the sample note with `qwen3.5:9b`.*
 
+| The desk you come back to | The same in the evening |
+|---|---|
+| ![The desk: the topic you stopped at, what comes next and where you are weak](docs/images/desk-830.png) | ![The desk in the dark view](docs/images/desk-830-dark.png) |
+
 | A lesson, beside the page | A follow-up question |
 |---|---|
 | ![A lesson; the sentence under the pointer and the place of the page it comes from are lit](docs/images/lesson.png) | ![The app explains again with another example](docs/images/ask.png) |
 
 | One exam question, checked | On a phone |
 |---|---|
-| ![A question with its step-by-step solution](docs/images/exam.png) | ![The same lesson on a phone screen](docs/images/phone-lesson.png) |
+| ![A question with its step-by-step solution](docs/images/exam.png) | ![The same lesson on a phone screen](docs/images/lesson-390.png) |
 
 ## What it does
 
 - **Reads PDFs** with page numbers, joined hyphenated words, repaired Turkish letters and marked powers. A page with formulas is also read from its picture, because the text of a PDF loses fractions. Scanned pages are reported, not silently skipped.
 - **Teaches each topic**, in the note's order, one part for each idea or method it teaches: first why it is needed, then what it says, the formulas with every symbol, how it is used, and a worked example step by step. Then a common mistake and a question to check yourself, which has passed the same checks as an exam question; if none passes, there is none. Lessons are written in the background after a PDF is opened, and the one you open goes first.
-- **Opens where you were.** The first screen shows how many topics you have read and takes you back to yours.
+- **Opens on your desk.** The course you are on, the topic you stopped at with one button back to it, the next one, and the topics you still have wrong answers in. All of it from what you actually did.
 - **Marks the source of every sentence.** "From the note, p. 7" is shown only when the quote is found on that page and a second reading agrees that the quote says it. Point at the sentence and that place of the page lights up. Everything else is marked as added explanation.
 - **Reads every sentence a second time**, added explanation included, for what it teaches: the wrong event ("fewer than two work" for "fewer than two fail"), a value turned into its reciprocal or complement, a property the thing does not have. A sentence the reading finds false, or cannot vouch for, is taken away. The sentence above each step of a calculation is written from the formula alone.
 - **Remembers the conversation.** "I did not get it", "explain more" and "one more example" refer to the last answer, and "example 5" finds that heading and gives the model its whole pages. About an example whose lesson is written, the answer shows the calculation already checked there.
 - **Sets exams** on three levels: easy (recall), medium (calculations with new numbers, telling ideas apart) and hard (several steps, "which step is wrong", "what would change"). Every delivered question has a solution. When fewer questions can be made than asked, it says how many and why.
 - **Lets code decide the arithmetic.** The model writes expressions; the app computes them with its own parser (no `eval`), draws them as formulas, and drops a calculation question unless a second solution from the question alone gives the same number. Wrong options come from typical mistakes such as using λ for 1/λ. When the note prints a result that the computation does not reproduce, the solution says so.
 - **Keeps your mistakes** with their solutions, until you get them right.
-- Turkish interface, switchable to English. Keyboard and phone friendly.
+- Paper by day and a dark view by night, following the system until you choose. Turkish interface, switchable to English. Keyboard and phone friendly.
 
 ## Install
 
