@@ -256,3 +256,9 @@ def test_a_question_that_asks_twice_is_not_one_question():
     ):
         assert _ALSO.search(fold(asked)), asked
     assert not _ALSO.search(fold("Ayrıca ikinci makine bozuktur. Olasılık kaçtır?"))
+
+
+def test_a_definition_that_is_dropped_is_replaced_by_the_notes_own_words():
+    wrong = {"text": "İşlemci bir veriyi önce ana bellekte arar.", "quote": QUOTE}
+    made = lesson(material(), FakeModel(PLAN, only(wrong), checks("against")))
+    assert [(s["text"], s["page"]) for s in said(made)] == [(QUOTE, 1)]

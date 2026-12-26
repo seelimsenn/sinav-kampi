@@ -614,6 +614,12 @@ def lesson(
             ]
             for name in ("why", "what", "how")
         }
+        if not paragraphs["what"]:  # a definition must not go missing: the note's own words
+            paragraphs["what"] = [
+                {**sentence, "text": sentence["quote"]}
+                for i, key, sentence in drafted
+                if i == at and key == "what" and sentence["page"] is not None
+            ]
         if not any(paragraphs.values()):
             continue
         if worked:
