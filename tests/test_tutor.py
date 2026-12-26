@@ -1,5 +1,7 @@
+import json
+
 import pytest
-from fakes import FakeModel, sample_pages
+from fakes import CutOff, FakeModel, sample_pages
 
 from sinavkampi.ollama import ModelUnavailable
 from sinavkampi.outline import Segment, Topic
@@ -161,3 +163,16 @@ def test_a_sentence_the_note_contradicts_is_not_shown():
     )
     assert [e["i"] for e in events if e["type"] == "drop"] == [0]
     assert [e["i"] for e in events if e["type"] == "source"] == [1]
+
+
+def test_sentences_written_before_the_length_limit_are_kept():
+    right = {"text": "Veri aramasına önbellekten başlanır.", "quote": QUOTE}
+    half = '{"found": true, "sentences": [' + json.dumps(right) + ', {"text": "Ya'
+    events = list(reply("Nerede aranır?", material(), FakeModel(CutOff(half), YES)))
+    assert [e["type"] for e in events] == ["sentence", "source", "done"]
+    assert events[-1]["status"] == "answered"
+    made = lesson(material(), FakeModel(CutOff(half), YES))
+    assert [s["text"] for s in made["sentences"]] == [right["text"]]
+    assert (made["solution"], made["formulas"], made["check"]) == (None, [], None)
+    with pytest.raises(ModelUnavailable):
+        list(reply("Nerede?", material(), FakeModel(CutOff('{"found": true, "sent'))))

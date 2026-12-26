@@ -352,7 +352,7 @@ def lesson(
     """
     topic = material.topics[0]
     preview = Checker(material)
-    text, position = "", None
+    text, position, cut = "", None, None
     with closing(
         llm.stream_json(
             material.system(_LESSON),
@@ -363,17 +363,25 @@ def lesson(
             seed=seed,
         )
     ) as pieces:
-        for piece in pieces:
-            text += piece
-            if show:
-                items, position = _complete_items(text, position)
-                for item in items:
-                    if sentence := preview.sentence(item):
-                        show(sentence["text"])
+        try:
+            for piece in pieces:
+                text += piece
+                if show:
+                    items, position = _complete_items(text, position)
+                    for item in items:
+                        if sentence := preview.sentence(item):
+                            show(sentence["text"])
+        except ModelUnavailable as error:
+            if error.reason != "bad_output":
+                raise
+            cut = error
     try:
         reply = json.loads(text)
     except ValueError as error:
-        raise ModelUnavailable("bad_output", "the model did not finish its JSON") from error
+        # What was written whole is still a lesson; the calculation is then asked for on its own.
+        if not (whole := _complete_items(text, None)[0]):
+            raise cut or ModelUnavailable("bad_output", "the model did not finish") from error
+        reply = {"sentences": whole}
     if not isinstance(reply, dict):
         raise ModelUnavailable("bad_output", "expected a JSON object")
     worked, values = solution(
@@ -441,28 +449,37 @@ def reply(
     shown: list[dict] = []
     text = ""
     position = None
+    cut = False
     with closing(
         llm.stream_json(
-            material.system(_REPLY), user, _REPLY_SCHEMA, max_tokens=1500, temperature=0.2
+            material.system(_REPLY), user, _REPLY_SCHEMA, max_tokens=4000, temperature=0.2
         )
     ) as pieces:
-        for piece in pieces:
-            text += piece
-            if not named and re.search(r'"found"\s*:\s*false', text):
-                yield {"type": "done", "status": "not_in_document"}
-                return
-            items, position = _complete_items(text, position)
-            for item in items:
-                if sentence := checker.sentence(item):
-                    shown.append(sentence)
-                    yield {"type": "sentence", "i": len(shown) - 1, "text": sentence["text"]}
+        try:
+            for piece in pieces:
+                text += piece
+                if not named and re.search(r'"found"\s*:\s*false', text):
+                    yield {"type": "done", "status": "not_in_document"}
+                    return
+                items, position = _complete_items(text, position)
+                for item in items:
+                    if sentence := checker.sentence(item):
+                        shown.append(sentence)
+                        yield {"type": "sentence", "i": len(shown) - 1, "text": sentence["text"]}
+        except ModelUnavailable as error:
+            # What the student has already read stays; only a reply with nothing in it fails.
+            if error.reason != "bad_output" or not shown:
+                raise
+            cut = True
     try:
         full = json.loads(text)
     except ValueError:
         full = {}
     if found := formulas(full.get("formulas")):
         yield {"type": "formulas", "formulas": found}
-    needs_one = bool(full.get("steps")) and any(t.kind == "example" for t in material.topics)
+    needs_one = (cut or bool(full.get("steps"))) and any(
+        t.kind == "example" for t in material.topics
+    )
     worked, _ = solution(full.get("steps"), material, llm, needs_one=needs_one)
     if worked:
         yield {"type": "solution", "solution": worked}
