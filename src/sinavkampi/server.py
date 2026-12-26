@@ -62,6 +62,9 @@ class SameOriginOnly:
         async def send_with_headers(message):
             if message["type"] == "http.response.start":
                 extra = [(k.lower().encode(), v.encode()) for k, v in SECURITY_HEADERS.items()]
+                # Ask before reusing, so that an updated app is not mixed with old files.
+                if not any(name.lower() == b"cache-control" for name, _ in message["headers"]):
+                    extra.append((b"cache-control", b"no-cache"))
                 message["headers"] = [*message["headers"], *extra]
             await send(message)
 

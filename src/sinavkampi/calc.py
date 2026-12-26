@@ -235,7 +235,10 @@ def _shape(node: ast.expr) -> list:
             return _element("mfrac", [_row(_draw(left)), _row(_draw(right))])
         case ast.BinOp(left=left, op=ast.Pow(), right=right):
             # A power of a power, or of e to a power, needs brackets to be read correctly.
-            return _element("msup", [_draw(left, 5), _row(_draw(right))])
+            base = _draw(left, 5)
+            if isinstance(left, ast.BinOp) and isinstance(left.op, ast.Div):
+                base = _fenced(base)  # or the exponent reads as part of the numerator
+            return _element("msup", [base, _row(_draw(right))])
         case ast.BinOp(left=left, op=ast.Add(), right=right):
             return _row(_draw(left, 1), _op("+"), _draw(right, 1))
         case ast.BinOp(left=left, op=ast.Sub(), right=right):

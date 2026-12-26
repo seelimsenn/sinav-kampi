@@ -604,3 +604,9 @@ def test_pages_forbid_inline_code(client):
     response = client.get("/")
     assert "script-src 'self'" in response.headers["content-security-policy"]
     assert "unsafe" not in response.headers["content-security-policy"]
+
+
+def test_files_are_asked_about_again_but_page_pictures_are_kept(client, doc_id):
+    assert client.get("/js/app.js").headers["cache-control"] == "no-cache"
+    picture = client.get(f"/api/docs/{doc_id}/pages/1/image?w=400")
+    assert "max-age" in picture.headers["cache-control"]

@@ -45,9 +45,9 @@ def test_running_text_is_split_at_numbered_headings_only():
     ]
     topics = outline(pages, slides=False)
     assert [(t.title, t.pages) for t in topics] == [
-        ("1 Örnek uzay", [1]),
-        ("2 Olaylar", [1, 2]),
-        ("3 Koşullu olasılık", [2]),
+        ("Örnek uzay", [1]),
+        ("Olaylar", [1, 2]),
+        ("Koşullu olasılık", [2]),
     ]
 
 

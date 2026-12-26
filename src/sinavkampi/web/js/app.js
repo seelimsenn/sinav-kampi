@@ -1,18 +1,20 @@
 import * as api from "./api.js";
 import { h, icon, redraw } from "./dom.js";
 import { ExamView } from "./exam.js";
+import { HomeView } from "./home.js";
 import { errorText, lang, switchLang, t } from "./i18n.js";
-import { LibraryView } from "./library.js";
+import { MissedView } from "./missed.js";
 import { StudyView } from "./study.js";
 
-// Addresses: #/  ·  #/d/<doc>  ·  #/d/<doc>/exam  ·  #/d/<doc>/exam/<exam>
-//            #/d/<doc>/missed/<exam>/<position>  (a wrong answer, opened on its page)
+// Addresses: #/  ·  #/d/<doc>  ·  #/d/<doc>/t/<topic>  ·  #/d/<doc>/test  ·  #/d/<doc>/test/<exam>
+//            #/d/<doc>/missed
 
 const main = document.getElementById("main");
 const bar = document.getElementById("bar");
 const notices = document.getElementById("notices");
+const VIEWS = { home: HomeView, study: StudyView, test: ExamView, missed: MissedView };
 
-const app = { status: null, view: null, docName: "", problem: null };
+const app = { status: null, view: null, key: "", doc: null, problem: null };
 
 export const go = (path) => {
   if (location.hash === `#${path}`) route();
@@ -20,24 +22,34 @@ export const go = (path) => {
 };
 
 function readAddress() {
-  const [, kind, docId, place, examId, position] = location.hash.replace(/^#/, "").split("/");
-  if (kind !== "d" || !docId) return { name: "library" };
-  if (place === "exam") return { name: "exam", docId, examId };
-  return { name: "study", docId, examId: place === "missed" ? examId : null, position: Number(position) };
+  const [, kind, docId, place, value] = location.hash.replace(/^#/, "").split("/");
+  if (kind !== "d" || !docId) return { name: "home" };
+  if (place === "test") return { name: "test", docId, examId: value ?? null };
+  if (place === "missed") return { name: "missed", docId };
+  return { name: "study", docId, topic: place === "t" ? Number(value) : null };
 }
 
 async function route() {
   const address = readAddress();
-  app.view?.close();
-  app.view = null;
+  const key = `${address.name}:${address.docId ?? ""}`;
   app.problem = null;
   drawNotices();
-  drawBar(address);
-  const Views = { library: LibraryView, study: StudyView, exam: ExamView };
-  const view = new Views[address.name]({ address, status: () => app.status, go, report, clear, setDocName });
-  app.view = view;
+  // Going from topic to topic keeps the page on screen, so it can move rather than be redrawn.
+  const stays = key === app.key && address.name === "study";
+  if (!stays) {
+    app.view?.close();
+    app.view = null;
+    if (app.doc?.id !== address.docId) app.doc = null;
+    drawBar(address);
+    scrollTo(0, 0);
+    const context = { address, status: () => app.status, go, report, clear, setDoc };
+    app.view = new VIEWS[address.name](context);
+    app.key = key;
+  } else drawBar(address);
+  const view = app.view;
   try {
-    await view.open(main);
+    if (stays) await view.show(address);
+    else await view.open(main);
   } catch (error) {
     if (app.view !== view) return;
     report(error);
@@ -45,45 +57,42 @@ async function route() {
   }
 }
 
-function setDocName(name) {
-  app.docName = name;
-  const place = bar.querySelector(".doc-name");
-  if (place) place.textContent = name;
-  document.title = name ? `${name}, Sınav kampı` : "Sınav kampı";
+/** What the bar needs to know about the open document: {id, title, missed, place}. */
+function setDoc(doc) {
+  app.doc = doc;
+  document.title = doc ? `${doc.title}, Sınav kampı` : "Sınav kampı";
+  drawBar();
 }
 
 function drawBar(address = readAddress()) {
   document.getElementById("skip").textContent = t("skip");
-  const inDocument = address.name !== "library";
-  if (!inDocument) setDocName("");
-  const mode = (name, path) =>
-    h("a", { href: `#${path}`, "aria-current": address.name === name ? "page" : null }, t(name));
-  const dark = document.documentElement.dataset.theme === "dark";
-  const themeButton = h(
-    "button",
-    {
-      class: "icon",
-      type: "button",
-      title: t(dark ? "toLight" : "toDark"),
-      "aria-label": t(dark ? "toLight" : "toDark"),
-      on: { click: () => (window.toggleTheme(), drawBar()) },
-    },
-    icon("theme"),
-  );
+  const inDocument = address.name !== "home";
+  if (!inDocument) document.title = "Sınav kampı";
+  const doc = app.doc?.id === address.docId ? app.doc : null;
+  const link = (name, path, label, extra) =>
+    h("a", { href: `#${path}`, "aria-current": address.name === name ? "page" : null }, label, extra);
+  const base = `/d/${address.docId}`;
+  const flow =
+    inDocument &&
+    h(
+      "nav",
+      { class: "flow" },
+      link("study", Number.isInteger(doc?.place) ? `${base}/t/${doc.place}` : base, t("flow.read")),
+      link("test", `${base}/test`, t("flow.test")),
+      link("missed", `${base}/missed`, t("flow.missed"), doc?.missed ? h("sup", {}, doc.missed) : null),
+    );
   redraw(
     bar,
     h("a", { class: "wordmark", href: "#/" }, "Sınav kampı"),
-    h("span", { class: "doc-name" }, inDocument ? app.docName : ""),
-    inDocument
-      ? h("nav", { class: "modes" }, mode("study", `/d/${address.docId}`), mode("exam", `/d/${address.docId}/exam`))
-      : "",
+    inDocument ? h("span", { class: "doc-name" }, doc?.title ?? "") : "",
+    flow || "",
     h(
       "div",
       { class: "tools" },
       h(
         "button",
         {
-          class: "icon lang",
+          class: "icon",
           type: "button",
           "aria-label": t("otherLangName"),
           lang: lang() === "tr" ? "en" : "tr",
@@ -91,7 +100,6 @@ function drawBar(address = readAddress()) {
         },
         t("otherLang"),
       ),
-      themeButton,
       h(
         "button",
         {
@@ -116,6 +124,7 @@ function changeLanguage() {
 }
 
 function drawSettings() {
+  if (document.getElementById("settings")?.matches(":popover-open")) return;
   document.getElementById("settings")?.remove();
   const { status } = app;
   if (!status) return;
@@ -188,7 +197,6 @@ function drawNotices() {
   const text = lines.map((line) => line.textContent).join("\n");
   if (text !== app.noticeText) notices.replaceChildren(...lines);
   app.noticeText = text;
-  document.documentElement.style.setProperty("--notice-height", `${notices.offsetHeight}px`);
 }
 
 async function refreshStatus() {
@@ -199,7 +207,7 @@ async function refreshStatus() {
     app.problem = error.code;
   }
   drawNotices();
-  if (!document.getElementById("settings")?.matches(":popover-open")) drawSettings();
+  drawSettings();
 }
 
 addEventListener("hashchange", route);

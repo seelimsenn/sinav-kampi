@@ -1,0 +1,81 @@
+/* The opening: a page of the note in the middle, a short sentence left, big numbers right. */
+
+.hero, .scene {
+  display: grid; grid-template-columns: minmax(260px, 1fr) auto minmax(180px, 1fr);
+  gap: clamp(24px, 4vw, 64px); align-items: center; padding: 24px clamp(20px, 4vw, 56px);
+}
+.hero { min-height: calc(100svh - var(--bar)); }
+.hero-text { max-width: 420px; }
+.hero-text h1 { font-size: clamp(34px, 3.4vw, 50px); margin-bottom: 18px; }
+.hero-object { justify-self: center; }
+.hero-object .sheet { --h: min(74svh, 760px); width: min(46vw, calc(var(--h) * var(--ratio))); }
+.open-page { display: block; }
+.open-page:hover .sheet { transform: translateY(-4px); }
+.open-page .sheet { transition: transform 0.3s; }
+.hero-numbers { justify-self: end; text-align: right; display: grid; gap: 40px; }
+.hero-numbers .more { margin-top: 20px; }
+.actions { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin: 28px 0 14px; }
+.small { font-size: 14px; }
+
+.shelf { list-style: none; max-height: 46svh; overflow: auto; margin-right: -8px; padding-right: 8px; }
+.shelf li { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;
+  padding: 12px 0; border-bottom: 1px solid var(--line); }
+.shelf li div { min-width: 0; }
+.shelf a, .shelf li div > span:first-child { display: block; font-size: 19px; font-weight: 500;
+  overflow-wrap: anywhere; }
+.shelf .quiet { font-size: 14px; }
+.shelf .confirm { grid-column: 1 / -1; }
+
+/* scenes */
+.story { height: calc(var(--scenes, 5) * 80svh + 100svh); }
+.stage-pin { position: sticky; top: var(--bar); height: calc(100svh - var(--bar)); overflow: hidden; }
+.scene { height: 100%; }
+.scene h2 { font-size: clamp(26px, 2.4vw, 36px); max-width: 380px; }
+.scene-object { display: flex; gap: 32px; align-items: center; justify-content: center; min-width: 0; }
+.scene-object .sheet { --h: min(68svh, 640px); width: min(30vw, calc(var(--h) * var(--ratio))); flex: none; }
+.scene-number { justify-self: end; text-align: right; }
+.scene-topics { list-style: none; font-size: 19px; line-height: 2; max-width: 300px; }
+.scene-topics li { border-bottom: 1px solid var(--line); }
+.scene-lines { max-width: 380px; font-size: 21px; line-height: 1.65; }
+.scene-lines .tag { position: static; display: block; text-align: left; width: auto; }
+.scene-lines .part { margin-bottom: 30px; }
+.scene-formula { display: grid; gap: 34px; justify-items: center; font-size: 24px;
+  width: min(620px, 50vw); }
+.scene-formula > math { font-size: 2em; }
+.scene-formula dl { font-size: 18px; }
+.scene-formula dl div { display: grid; grid-template-columns: 70px 1fr; gap: 16px; padding: 8px 0;
+  border-bottom: 1px solid var(--line); }
+.scene-steps, .scene-question { width: min(620px, 52vw); max-height: 72svh; overflow: hidden; }
+.scene-steps .problem { color: var(--dim); margin-bottom: 20px; }
+.scene-question .prompt { font-size: 21px; margin-bottom: 20px; }
+.scene-question .why { margin-top: 18px; color: var(--wrong); }
+.ticks { position: absolute; bottom: 22px; left: 0; right: 0; display: flex; justify-content: center;
+  gap: 10px; }
+.ticks span { width: 18px; height: 2px; background: var(--line); }
+.ticks span.on { background: var(--chalk); }
+.story-end { display: grid; justify-items: center; gap: 14px; padding: 80px 20px 100px; text-align: center; }
+.story.still { height: auto; }
+.story.still .scene { min-height: 80svh; height: auto; }
+
+@media (max-width: 960px) {
+  .hero { grid-template-columns: 1fr; gap: 28px; justify-items: start; padding-top: 20px; }
+  .hero-text { max-width: 560px; width: 100%; }
+  .hero-object { justify-self: center; }
+  .hero-object .sheet { width: min(78vw, calc(56svh * var(--ratio))); }
+  .hero-numbers { justify-self: center; text-align: center; grid-auto-flow: column; align-items: end; }
+  .hero-numbers .more { display: none; }
+  .scene { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; gap: 14px;
+    padding: 18px 18px 48px; justify-items: center; align-content: stretch; }
+  .scene h2 { font-size: 23px; justify-self: start; }
+  .scene-object { flex-direction: column; gap: 16px; max-height: 100%; overflow: hidden; width: 100%; }
+  .scene-object .sheet { width: min(70vw, calc(34svh * var(--ratio))); }
+  .scene-number { justify-self: center; text-align: center; }
+  .scene-number .figure b { font-size: 40px; }
+  .scene-topics { font-size: 15px; line-height: 1.7; columns: 2; column-gap: 18px; max-width: 100%; }
+  .scene-lines { font-size: 17px; }
+  .scene-lines .part { margin-bottom: 14px; }
+  .scene-formula, .scene-steps, .scene-question { width: 100%; font-size: 17px; }
+  .scene-formula > math { font-size: 1.4em; }
+  .scene-formula dl { font-size: 15px; }
+  .scene-question .prompt { font-size: 17px; }
+}

@@ -1,139 +1,429 @@
+// Reading a note: its topics, the page in the middle, the lesson and the questions about it.
 import * as api from "./api.js";
-import { announce, confirmRow, h, icon, redraw } from "./dom.js";
-import { droppedText, errorText, listPages, t } from "./i18n.js";
-import { play } from "./motion.js";
-import { drawRail, Reader } from "./reader.js";
+import { announce, h, icon, redraw } from "./dom.js";
+import { errorText, listPages, t } from "./i18n.js";
+import { math } from "./math.js";
+import { fly, glide, play } from "./motion.js";
+import { formulaList, groups, prose, solutionBlock } from "./parts.js";
+import { loaded, pageImage, sheet } from "./sheet.js";
 
-const HUES = ["yellow", "green", "blue", "pink"];
-const needsSetup = (code) => code === "not_running" || code === "model_missing";
-const hueOf = (answer) => answer.hue ?? HUES[answer.n % HUES.length];
+const POLL = 1500;
 
 export class StudyView {
-  constructor({ address, go, report, clear, setDocName, status }) {
-    Object.assign(this, { address, go, report, clear, setDocName, status });
-    this.shown = null; // the answer whose notes are in the margin
-    this.chosen = -1; // the note whose flag is out
-    this.reading = [];
-    this.closed = false;
+  constructor(context) {
+    this.context = context;
+    this.docId = context.address.docId;
+    this.doc = null;
+    this.topic = null; // the id of the topic being read; null on the overview
+    this.lessons = new Map(); // topic id -> what the server said last
+    this.turns = [];
+    this.page = 1; // the page shown beside the lesson
+    this.asking = null; // AbortController of the reply being written
+    this.timer = null;
+    this.alive = true;
   }
 
   async open(main) {
-    const { docId, examId, position } = this.address;
-    const [doc, answers, exam] = await Promise.all([
-      api.get(`/docs/${docId}`),
-      api.get(`/docs/${docId}/answers`),
-      examId ? api.get(`/exams/${examId}`) : null,
-    ]);
-    if (this.closed) return;
-    const missed = exam?.questions.find((question) => question.position === position && question.evidence);
-    this.doc = doc;
-    this.answers = answers;
-    this.setDocName(doc.title);
-    this.reader = new Reader(doc, { onPage: () => this.drawRail(), page: missed?.evidence.page });
-    this.rail = h("nav", { class: "rail", on: { keydown: (event) => this.railKeys(event) } });
-    this.margin = h("section", { class: "margin", on: { scroll: () => this.reader.redrawRibbon() } });
-    this.answerBox = h("article", { class: "answer", hidden: true });
-    this.index = h("div", {});
     this.main = main;
-    this.margin.append(this.askForm(), this.answerBox, this.index);
-    main.replaceChildren(
-      h("div", { class: "study" }, h("h1", { class: "unseen" }, doc.title), this.rail, this.reader.stage, this.margin, this.reader.ribbon),
-    );
-    this.keys = (event) => this.pageKeys(event);
-    addEventListener("keydown", this.keys);
-    this.drawRail();
-    this.drawIndex();
-    await this.reader.fill();
-    if (missed) await this.openMissed(missed);
-    else if (matchMedia("(min-width: 900px)").matches) this.question.focus({ preventScroll: true });
+    const [doc, turns] = await Promise.all([api.get(`/docs/${this.docId}`), api.get(`/docs/${this.docId}/turns`)]);
+    if (!this.alive) return;
+    this.doc = doc;
+    this.turns = turns;
+    this.build();
+    await this.show(this.context.address);
   }
 
   close() {
-    this.closed = true;
-    this.running?.abort();
-    this.reader?.close();
-    removeEventListener("keydown", this.keys);
+    this.alive = false;
+    clearTimeout(this.timer);
+    this.asking?.abort();
   }
 
   relabel() {
-    const typed = this.question.value;
-    const form = this.askForm();
-    this.margin.replaceChild(form, this.margin.firstElementChild);
-    this.question.value = typed;
-    this.reader.relabel();
-    this.drawRail();
-    this.drawAnswer();
-    this.drawIndex();
+    this.build();
+    this.render({ still: true });
   }
 
-  pageKeys(event) {
-    if (event.target.closest("input, textarea, .rail, [popover]") || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.key === "ArrowLeft") this.reader.turnTo(this.reader.page - 1);
-    else if (event.key === "ArrowRight") this.reader.turnTo(this.reader.page + 1);
-    else if (event.key === "/") {
-      event.preventDefault();
-      this.question.focus();
+  publish() {
+    this.context.setDoc({
+      id: this.docId,
+      title: this.doc.title,
+      missed: this.doc.missed,
+      place: this.topic ?? this.doc.place,
+    });
+  }
+
+  build() {
+    this.nav = h("nav", { class: "topics", "aria-label": t("topics") });
+    this.center = h("div", { class: "center" });
+    this.side = h("aside", { class: "side" });
+    this.root = h("div", { class: "study" }, this.nav, this.center, this.side);
+    this.main.replaceChildren(this.root);
+  }
+
+  /** Where the page and its highlights are now, so that they can move from there. */
+  places() {
+    const page = this.root.querySelector(".sheet")?.getBoundingClientRect();
+    const boxes = [...this.root.querySelectorAll(".sheet [data-box]")].map((n) => n.getBoundingClientRect());
+    const notes = [...this.center.querySelectorAll(".part.note p")].map((n) => n.getBoundingClientRect());
+    return { page, boxes, notes };
+  }
+
+  async show(address) {
+    const topics = this.doc.topics;
+    const next = Number.isInteger(address.topic) && topics[address.topic] ? address.topic : null;
+    const before = this.shown ? this.places() : null;
+    const from = this.topic;
+    this.topic = next;
+    if (next === null && from !== null) this.doc.place = from;
+    this.publish();
+    clearTimeout(this.timer);
+    if (next !== null) {
+      this.page = topics[next].pages[0];
+      await this.fetchLesson(next);
+      if (!this.alive || this.topic !== next) return;
+    } else {
+      this.cursor = topics[this.doc.place] ? this.doc.place : 0;
+      if (topics[this.cursor]?.written) await this.fetchLesson(this.cursor);
+    }
+    scrollTo(0, 0);
+    this.render();
+    await this.move(before, from);
+    this.shown = true;
+    this.poll();
+  }
+
+  /** The one movement of the app: lines of the page become the lesson, and go back. */
+  async move(before, from) {
+    const page = this.root.querySelector(".sheet");
+    if (!page) return;
+    await loaded(page);
+    if (before?.page) glide(page, before.page);
+    if (this.topic !== null) {
+      const boxes = [...page.querySelectorAll("[data-box]")];
+      const notes = [...this.center.querySelectorAll(".part.note p")];
+      const sources = before && from === null && before.boxes.length ? before.boxes : boxes.map((b) => b.getBoundingClientRect());
+      notes.slice(0, 5).forEach((note, i) => {
+        const source = sources[i];
+        const to = note.getBoundingClientRect();
+        if (!source || to.top > innerHeight) return;
+        play(note.parentElement, [{ opacity: 0.2 }, { opacity: 0.2, offset: 0.6 }, { opacity: 1 }], {
+          duration: 1000,
+          delay: i * 90,
+        });
+        fly(source, to, i * 90);
+      });
+    } else if (before?.notes.length) {
+      const boxes = [...page.querySelectorAll("[data-box]")];
+      before.notes.slice(0, 5).forEach((note, i) => {
+        const target = boxes[i]?.getBoundingClientRect();
+        if (target && note.top < innerHeight && note.bottom > 0) fly(note, target, i * 70);
+      });
     }
   }
 
-  async railKeys(event) {
-    const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    await this.reader.turnTo(this.reader.page + step);
-    this.rail.querySelector("[aria-current]")?.focus();
+  async fetchLesson(topic) {
+    if (this.lessons.get(topic)?.state === "ready") return;
+    try {
+      this.lessons.set(topic, await api.get(`/docs/${this.docId}/topics/${topic}`));
+    } catch (error) {
+      this.lessons.set(topic, { state: "failed", error: error.code });
+      this.context.report(error);
+    }
   }
 
-  /* Page rail */
-
-  flags() {
-    const flags = new Map();
-    const add = (page, hue) => flags.set(page, [...(flags.get(page) ?? []), hue]);
-    for (const answer of this.answers) for (const claim of answer.claims) add(claim.evidence.page, hueOf(answer));
-    if (this.shown?.live) for (const claim of this.shown.claims) add(claim.evidence.page, hueOf(this.shown));
-    for (const miss of this.doc.missed) add(miss.page, "red");
-    return flags;
+  /** Asks again while the open lesson is being written, and keeps the progress fresh. */
+  poll() {
+    clearTimeout(this.timer);
+    const waiting = this.topic !== null && this.lessons.get(this.topic)?.state === "making";
+    const preparing = this.topic === null && this.doc.progress.busy;
+    if (!waiting && !preparing) return;
+    this.timer = setTimeout(async () => {
+      try {
+        if (waiting) {
+          const topic = this.topic;
+          await this.fetchLesson(topic);
+          if (!this.alive || this.topic !== topic) return;
+          if (this.lessons.get(topic).state !== "making") {
+            this.doc = await api.get(`/docs/${this.docId}`);
+            this.render({ still: true });
+            await this.move(null, topic);
+            announce(this.doc.topics[topic].title);
+          }
+        } else {
+          this.doc = await api.get(`/docs/${this.docId}`);
+          if (!this.alive || this.topic !== null) return;
+          this.drawTopics();
+          this.drawNumbers();
+        }
+      } catch (error) {
+        this.context.report(error);
+      }
+      if (this.alive) this.poll();
+    }, POLL);
   }
 
-  drawRail() {
-    drawRail(this.rail, this.doc, {
-      page: this.reader.page,
-      reading: this.reading,
-      flags: this.flags(),
-      onTurn: (number) => {
-        this.choose(-1);
-        this.reader.turnTo(number);
-      },
+  render({ still = false } = {}) {
+    this.root.className = this.topic === null ? "study overview" : "study reading";
+    this.drawTopics();
+    if (this.topic === null) this.drawOverview();
+    else this.drawReading(still);
+  }
+
+  drawTopics() {
+    const list = h(
+      "ol",
+      {},
+      this.doc.topics.map((topic) =>
+        h(
+          "li",
+          {},
+          h(
+            "a",
+            {
+              href: `#/d/${this.docId}/t/${topic.id}`,
+              "aria-current": topic.id === (this.topic ?? this.cursor) ? "true" : null,
+            },
+            h("span", { class: "title" }, topic.title),
+            h(
+              "span",
+              { class: "meta" },
+              topic.written && h("span", { class: "done", title: t("written"), "aria-label": t("written") }),
+              topic.missed > 0 && h("span", { class: "missed" }, t("missedHere", topic.missed)),
+            ),
+          ),
+        ),
+      ),
+    );
+    const current = this.doc.topics[this.topic ?? this.cursor];
+    const wasOpen = this.nav.querySelector("details")?.open;
+    redraw(
+      this.nav,
+      h(
+        "details",
+        { open: wasOpen ?? !matchMedia("(max-width: 860px)").matches },
+        h("summary", {}, t("topics"), current && h("span", { class: "quiet" }, current.title)),
+        list,
+      ),
+    );
+    if (matchMedia("(max-width: 860px)").matches) this.nav.querySelector("details").open = false;
+  }
+
+  // --- overview -------------------------------------------------------------------------
+
+  drawOverview() {
+    const { topics, place, sheets } = this.doc;
+    const scanned = sheets.filter((s) => s.status === "scanned").map((s) => s.number);
+    if (!topics.length) {
+      redraw(this.center, h("p", { class: "empty" }, t("allScanned")));
+      this.side.replaceChildren();
+      return;
+    }
+    const topic = topics[this.cursor];
+    const lesson = this.lessons.get(this.cursor)?.lesson;
+    const number = topic.pages[0];
+    const boxes = lesson ? this.boxes(lesson.sentences, number) : [];
+    const picture = this.sheet(number, boxes);
+    redraw(this.center, h("div", { class: "stage" }, picture));
+    this.numbers = h("div", { class: "numbers" });
+    this.drawNumbers();
+    redraw(
+      this.side,
+      h(
+        "div",
+        { class: "intro" },
+        h("h1", {}, place === null ? t("begin", topic.title) : t("resume", topic.title)),
+        h("a", { class: "button", href: `#/d/${this.docId}/t/${topic.id}` }, t("readIt")),
+        this.numbers,
+        scanned.length > 0 && h("p", { class: "quiet" }, t("scannedNotice", listPages(scanned), scanned.length)),
+      ),
+    );
+  }
+
+  drawNumbers() {
+    if (!this.numbers) return;
+    const { progress, topics } = this.doc;
+    const figure = (value, label) => h("div", { class: "figure" }, h("b", {}, value), h("span", {}, label));
+    redraw(
+      this.numbers,
+      figure(topics.length, t("topicsInNote")),
+      figure(progress.lessons, t("lessonsReady")),
+      figure(progress.pool, t("questionsReady")),
+    );
+  }
+
+  /** One box for each paragraph of the lesson that comes from this page: around its lines. */
+  boxes(sentences, page) {
+    const found = [];
+    groups(sentences)
+      .filter((group) => group.page !== null)
+      .forEach((group, key) => {
+        if (group.page !== page) return;
+        const rects = group.sentences.flatMap((s) => s.rects ?? []);
+        if (rects.length) found.push({ key, rects });
+      });
+    return found;
+  }
+
+  sheet(number, marks) {
+    const info = this.doc.sheets[number - 1];
+    const node = sheet({
+      src: pageImage(this.docId, number),
+      ratio: info.ratio,
+      marks,
+      label: t("page", number),
     });
+    for (const mark of marks) node.querySelector(`[data-key="${mark.key}"]`)?.setAttribute("data-box", "");
+    return node;
   }
 
-  /** The page that has just given a sentence shows its flag coming out. */
-  pullFlag(page) {
-    const flag = this.rail.children[page - 1]?.querySelector(`[data-hue="${hueOf(this.shown)}"]`);
-    if (flag) play(flag, [{ transform: "scaleX(0)" }, { transform: "none" }], { duration: 320 });
+  // --- reading ----------------------------------------------------------------------------
+
+  drawReading(still) {
+    const topic = this.doc.topics[this.topic];
+    const state = this.lessons.get(this.topic) ?? { state: "making" };
+    const next = this.doc.topics[this.topic + 1];
+    const body = h("article", { class: "lesson" }, h("h1", {}, topic.title));
+    if (state.state === "ready") body.append(...this.lessonBody(state.lesson));
+    else if (state.state === "failed")
+      body.append(
+        h("p", {}, t("lessonFailed"), " ", state.error ? errorText(state.error) : ""),
+        h("button", { class: "button", type: "button", on: { click: () => this.again() } }, t("tryAgain")),
+      );
+    else
+      body.append(
+        h("p", { class: "waiting" }, t("writingLesson")),
+        h("p", { class: "quiet" }, t("writingMore")),
+      );
+    if (next)
+      body.append(h("a", { class: "button next", href: `#/d/${this.docId}/t/${next.id}` }, t("nextTopic", next.title)));
+    else body.append(h("a", { class: "button next", href: `#/d/${this.docId}/test` }, t("testTopics")));
+
+    this.talk = h("section", { class: "talk", "aria-label": t("askTitle") });
+    this.drawTalk();
+    const keep = still ? this.input?.value : "";
+    redraw(this.center, body, this.talk, this.askForm());
+    if (keep) this.input.value = keep;
+    this.drawSide();
   }
 
-  /* Asking */
+  lessonBody(lesson) {
+    const answer = h("div", { class: "answer", hidden: true });
+    if (lesson.check) {
+      if (lesson.check.tree) answer.append(math(lesson.check.tree), " = ");
+      answer.append(h("b", {}, lesson.check.answer));
+    }
+    return [
+      h("p", { class: "key" }, h("mark", {}, t("fromPage", lesson.pages[0])), h("span", { class: "tag" }, t("added"))),
+      ...prose(lesson.sentences, (page) => this.turnTo(page, true)),
+      formulaList(lesson.formulas),
+      solutionBlock(lesson.solution),
+      lesson.mistake && h("section", {}, h("h2", {}, t("mistake")), h("p", {}, lesson.mistake)),
+      lesson.check &&
+        h(
+          "section",
+          { class: "check" },
+          h("h2", {}, t("checkSelf")),
+          h("p", {}, lesson.check.question),
+          h(
+            "button",
+            {
+              class: "button ghost",
+              type: "button",
+              on: {
+                click: (event) => {
+                  answer.hidden = false;
+                  event.currentTarget.remove();
+                },
+              },
+            },
+            t("showAnswer"),
+          ),
+          answer,
+        ),
+      h("button", { class: "plain", type: "button", on: { click: () => this.again() } }, t("writeAgain")),
+    ].filter(Boolean);
+  }
+
+  async again() {
+    const topic = this.topic;
+    try {
+      this.context.clear();
+      this.lessons.set(topic, await api.post(`/docs/${this.docId}/topics/${topic}/again`));
+      this.render({ still: true });
+      this.poll();
+    } catch (error) {
+      this.context.report(error);
+    }
+  }
+
+  drawSide() {
+    const topic = this.doc.topics[this.topic];
+    const pages = topic.pages.includes(this.page) ? topic.pages : [this.page, ...topic.pages].sort((a, b) => a - b);
+    const lesson = this.lessons.get(this.topic)?.lesson;
+    const sources = [
+      ...(lesson?.sentences ?? []),
+      ...this.turns.filter((turn) => turn.topic === this.topic).flatMap((turn) => turn.reply.sentences),
+    ];
+    const marks = this.boxes(lesson?.sentences ?? [], this.page);
+    const rects = sources.filter((s) => s.page === this.page).flatMap((s) => s.rects ?? []);
+    const picture = this.sheet(this.page, marks.length ? marks : [{ key: 0, rects }]);
+    for (const line of picture.querySelectorAll(".hl")) line.classList.add("on");
+    const at = pages.indexOf(this.page);
+    const step = (name, label, to) =>
+      h(
+        "button",
+        {
+          class: "icon",
+          type: "button",
+          "aria-label": label,
+          disabled: to === undefined,
+          on: { click: () => this.turnTo(to) },
+        },
+        icon(name),
+      );
+    redraw(
+      this.side,
+      h(
+        "div",
+        { class: "paper" },
+        h("div", { class: "stage" }, picture),
+        h(
+          "div",
+          { class: "pager" },
+          step("previous", t("previousPage"), pages[at - 1]),
+          h("span", {}, t("page", this.page)),
+          step("next", t("nextPage"), pages[at + 1]),
+          h("button", { class: "icon close", type: "button", "aria-label": t("closePage"), on: { click: () => this.side.classList.remove("open") } }, icon("close")),
+        ),
+      ),
+    );
+  }
+
+  turnTo(page, reveal = false) {
+    this.page = page;
+    this.drawSide();
+    if (reveal) {
+      this.side.classList.add("open");
+      play(this.side.querySelector(".sheet"), [{ transform: "scale(0.97)" }, { transform: "none" }], { duration: 500 });
+    }
+  }
+
+  // --- questions --------------------------------------------------------------------------
 
   askForm() {
-    const noText = this.doc.sheets.every((sheet) => sheet.status !== "text");
-    this.question = h("textarea", {
-      id: "question",
-      rows: 1,
+    this.input = h("input", {
+      type: "text",
+      name: "question",
       maxLength: 500,
+      autocomplete: "off",
       placeholder: t("askHint"),
-      disabled: noText,
-      on: {
-        keydown: (event) => {
-          if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
-            event.preventDefault();
-            this.ask();
-          }
-        },
-      },
+      "aria-label": t("askLabel"),
     });
-    this.askButton = h("button", { class: "act main", type: "submit", disabled: noText }, t(this.running ? "stop" : "ask"));
-    const scanned = this.doc.sheets.filter((sheet) => sheet.status === "scanned").map((sheet) => sheet.number);
+    this.sendButton = h("button", { class: "button", type: "submit" }, t("ask"));
+    const quick = t("quick").map((text) =>
+      h("button", { class: "plain", type: "button", on: { click: () => this.ask(text) } }, text),
+    );
     return h(
       "form",
       {
@@ -141,297 +431,125 @@ export class StudyView {
         on: {
           submit: (event) => {
             event.preventDefault();
-            if (this.running) this.running.abort();
-            else this.ask();
+            if (this.asking) this.asking.abort();
+            else this.ask(this.input.value);
           },
         },
       },
-      h("label", { for: "question" }, t("askLabel")),
-      h("div", { class: "line" }, this.question, this.askButton),
-      noText
-        ? h("p", { class: "quiet" }, t("allScanned"))
-        : scanned.length > 0 && h("p", { class: "quiet" }, t("scannedNotice", listPages(scanned), scanned.length)),
-      !noText && !this.doc.embedded && h("p", { class: "quiet" }, t("keywordOnly")),
+      this.turns.some((turn) => turn.topic === this.topic) && h("div", { class: "quick" }, quick),
+      h("div", { class: "row" }, this.input, this.sendButton),
     );
   }
 
-  async ask() {
-    const question = this.question.value.trim();
-    if (!question || this.running) return;
-    const running = new AbortController();
-    this.running = running;
-    this.clear();
-    this.askButton.textContent = t("stop");
-    this.question.value = "";
-    this.choose(-1);
-    const answer = {
-      live: true,
-      n: (this.answers.at(-1)?.n ?? -1) + 1,
-      question,
-      phase: "searching",
-      claims: [],
-      dropped: [],
-      pages: [],
-    };
-    this.show(answer);
-    this.drawIndex();
-    this.margin.scrollTo({ top: 0 });
-    try {
-      for await (const event of api.stream(`/docs/${this.doc.id}/ask`, { question }, running.signal)) {
-        this.receive(answer, event);
-      }
-      if (answer.phase !== "done" && answer.phase !== "failed") answer.phase = "stopped";
-    } catch (error) {
-      answer.phase = error.name === "AbortError" ? "stopped" : "failed";
-      answer.error = error.code;
-      if (needsSetup(error.code) || (error.name !== "AbortError" && !error.code)) this.report(error);
-    }
-    if (this.running === running) this.running = null;
-    if (this.closed) return;
-    this.reading = [];
-    this.askButton.textContent = t("ask");
-    // A question that got no full answer goes back in the field, ready to change or resend.
-    if (answer.phase !== "done" && !this.question.value) this.question.value = question;
-    this.drawAnswer();
-    this.drawRail();
-    this.drawIndex();
-  }
-
-  receive(answer, event) {
-    if (event.type === "passages") {
-      answer.phase = "reading";
-      answer.pages = event.pages;
-      answer.keywordOnly = event.keyword_only;
-      this.reading = event.pages;
-    } else if (event.type === "claim") {
-      answer.claims.push({ text: event.text, evidence: event.evidence });
-      this.drawAnswer();
-      this.drawRail();
-      const first = answer.claims.length === 1;
-      const note = this.answerBox.querySelector(".note:last-child");
-      play(note, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }]);
-      this.pullFlag(event.evidence.page);
-      announce(event.text);
-      if (first && this.shown === answer) this.choose(0);
-      return;
-    } else if (event.type === "dropped") {
-      answer.dropped.push(event);
-    } else if (event.type === "done") {
-      Object.assign(answer, { phase: "done", status: event.status, id: event.id, n: event.n, live: false });
-      this.answers.push(answer);
-      if (event.status !== "answered") announce(t(event.status === "unverified" ? "unverified" : "notInDocument"));
-    } else if (event.type === "error") {
-      Object.assign(answer, { phase: "failed", error: event.code });
-      if (needsSetup(event.code)) this.report({ code: event.code });
-    }
-    this.drawAnswer();
-    this.drawRail();
-  }
-
-  /* Notes */
-
-  show(answer) {
-    this.shown = answer;
-    this.chosen = -1;
-    this.reader.clearMark();
-    this.drawAnswer();
-  }
-
-  drawAnswer() {
-    const answer = this.shown;
-    this.answerBox.hidden = !answer;
-    if (!answer) return;
-    this.answerBox.dataset.hue = hueOf(answer);
-    const lines = { searching: () => t("searching"), reading: () => t("reading", listPages(answer.pages)) };
-    const line = answer.claims.length && answer.live && lines[answer.phase] ? t("checking") : lines[answer.phase]?.();
+  drawTalk() {
+    const turns = this.turns.filter((turn) => turn.topic === this.topic || turn.live);
     redraw(
-      this.answerBox,
-      h("h2", {}, answer.question),
-      // A document without vectors already says this under the question field.
-      ...(answer.keywordOnly && this.doc.embedded ? [h("p", { class: "quiet" }, t("keywordOnly"))] : []),
-      ...(answer.missed ? [this.missedFacts(answer)] : []),
-      ...(line && answer.claims.length === 0 ? [h("p", { class: "stage-line" }, line)] : []),
-      ...this.outcome(answer),
-      ...(answer.claims.length
-        ? [h("ol", { class: "notes" }, answer.claims.map((claim, index) => this.note(claim, index)))]
-        : []),
-      ...(line && answer.claims.length ? [h("p", { class: "stage-line" }, line)] : []),
-      ...this.checks(answer),
-    );
-    if (this.chosen >= 0 && this.reader.mark) {
-      this.reader.mark.anchor = this.answerBox.querySelectorAll(".note button")[this.chosen];
-      this.reader.redrawRibbon();
-    }
-  }
-
-  outcome({ phase, status, error, pages }) {
-    if (phase === "failed") {
-      const words = needsSetup(error) ? t("notReady") : errorText(error);
-      return [h("p", { class: "outcome error" }, words), ...this.places(pages)];
-    }
-    if (phase === "stopped") return [h("p", { class: "outcome" }, t("stopped"))];
-    if (phase !== "done" || status === "answered") return [];
-    const unverified = status === "unverified";
-    const more = unverified ? "unverifiedMore" : pages.length ? "notInDocumentMore" : "notInDocumentNone";
-    return [
-      h("p", { class: "outcome" }, h("strong", {}, t(unverified ? "unverified" : "notInDocument")), t(more)),
-      ...this.places(pages),
-    ];
-  }
-
-  places(pages) {
-    if (!pages?.length) return [];
-    const link = (page) =>
-      h("button", { class: "act small", type: "button", on: { click: () => this.reader.turnTo(page) } }, t("pageN", page));
-    return [h("div", { class: "page-links" }, pages.map(link))];
-  }
-
-  note(claim, index) {
-    // A claim that only repeats the document is shown once, in the document's own type.
-    const bare = (text) => text.replace(/[\s.,;:!?…"“”]+/g, " ").trim().toLocaleLowerCase("tr");
-    const echo = !this.shown.missed && bare(claim.text) === bare(claim.evidence.quote);
-    return h(
-      "li",
-      { class: "note" },
-      h(
-        "button",
-        { type: "button", "aria-pressed": String(index === this.chosen), on: { click: () => this.choose(index) } },
-        !echo && h("span", { class: "claim" }, this.shown.missed ? `${t("right")}: ${claim.text}` : claim.text),
-        h("q", { class: "quote" }, claim.evidence.quote),
-        h("span", { class: "where" }, t("pageN", claim.evidence.page)),
-      ),
+      this.talk,
+      turns.length === 0 && h("h2", {}, t("askTitle")),
+      turns.map((turn) => this.turnView(turn)),
     );
   }
 
-  checks({ phase, claims, dropped, missed }) {
-    if (phase !== "done" || missed) return [];
-    const list = dropped.length > 0 && [
-      h("summary", {}, t("dropped", dropped.length)),
-      h("ul", {}, dropped.map((item) => h("li", {}, h("s", {}, item.text), " ", droppedText(item.reason)))),
-    ];
-    return [
-      h(
-        "div",
-        { class: "checked quiet" },
-        claims.length > 0 && h("p", {}, t("quotesFound", claims.length)),
-        list && h("details", {}, list),
-      ),
-    ];
-  }
-
-  async choose(index) {
-    this.chosen = index;
-    const buttons = [...this.answerBox.querySelectorAll(".note button")];
-    buttons.forEach((button, at) => button.setAttribute("aria-pressed", String(at === index)));
-    if (index < 0) return this.reader.clearMark();
-    try {
-      await this.reader.follow(this.shown.claims[index].evidence, hueOf(this.shown), buttons[index]);
-    } catch (error) {
-      this.report(error);
-    }
-  }
-
-  missedFacts({ given }) {
-    const back = `#/d/${this.doc.id}/exam/${this.address.examId}`;
+  turnView(turn) {
+    const { reply } = turn;
+    const elsewhere = turn.topic !== null && turn.topic !== this.topic && this.doc.topics[turn.topic];
+    const messages = { not_in_document: t("notInDocument"), unverified: t("unverified"), stopped: t("stopped") };
     return h(
       "div",
-      { class: "missed-facts" },
-      h("p", {}, `${t("given")}: ${given || t("blank")}`),
-      h("a", { href: back }, t("backToResult")),
+      { class: "turn" },
+      h("p", { class: "question" }, turn.question),
+      elsewhere &&
+        h("p", { class: "quiet" }, h("a", { href: `#/d/${this.docId}/t/${turn.topic}` }, elsewhere.title)),
+      prose(reply.sentences, (page) => this.turnTo(page, true)),
+      formulaList(reply.formulas),
+      solutionBlock(reply.solution),
+      messages[reply.status] && h("p", { class: "quiet" }, messages[reply.status]),
+      turn.error && h("p", { class: "wrong" }, errorText(turn.error)),
+      turn.waiting && h("p", { class: "waiting" }, turn.waiting),
+      turn.id &&
+        h("button", { class: "plain remove", type: "button", on: { click: () => this.forget(turn) } }, t("removeTurn")),
     );
   }
 
-  /** An exam question opened on the page that settles it. Red only if it was answered wrongly. */
-  async openMissed(question) {
-    this.show({
-      hue: question.grade?.correct ? "green" : "red",
-      missed: true,
-      given: question.given,
-      phase: "done",
-      status: "answered",
-      question: question.prompt,
-      claims: [{ text: question.answer, evidence: question.evidence }],
-      dropped: [],
-      pages: [],
-    });
-    await this.choose(0);
-  }
-
-  /* Below the notes: earlier questions, then the document's headings */
-
-  drawIndex() {
-    const earlier = this.answers.filter((answer) => answer !== this.shown).reverse();
-    redraw(
-      this.index,
-      ...(earlier.length ? [this.earlier(earlier)] : []),
-      ...(this.doc.outline.length ? [this.outline()] : []),
-    );
-  }
-
-  earlier(answers) {
-    const row = (answer) =>
-      h(
-        "li",
-        {},
-        h(
-          "button",
-          { type: "button", on: { click: () => this.reopen(answer) } },
-          h("span", { class: "what" }, answer.question),
-          answer.claims.length
-            ? h("span", { class: "marks", "aria-hidden": "true" }, answer.claims.map(() => h("i", { "data-hue": hueOf(answer) })))
-            : h("span", { class: "page-no" }, t(answer.status === "unverified" ? "unverifiedShort" : "notInDocument")),
-        ),
-        h(
-          "button",
-          {
-            class: "icon",
-            type: "button",
-            title: t("removeAnswer"),
-            "aria-label": `${t("removeAnswer")}: ${answer.question}`,
-            on: { click: () => ((this.removing = answer), this.drawIndex()) },
-          },
-          icon("close"),
-        ),
-        this.removing === answer &&
-          confirmRow(t("confirmRemoveAnswer"), t("delete"), t("keep"), () => this.removeAnswer(answer), () => {
-            this.removing = null;
-            this.drawIndex();
-          }),
-      );
-    return h("section", { class: "index" }, h("h2", {}, t("earlier")), h("ul", {}, answers.map(row)));
-  }
-
-  outline() {
-    const row = ({ title, page }) =>
-      h(
-        "li",
-        {},
-        h(
-          "button",
-          { type: "button", on: { click: () => (this.choose(-1), this.reader.turnTo(page)) } },
-          h("span", { class: "what" }, title),
-          h("span", { class: "page-no" }, String(page)),
-        ),
-      );
-    return h("section", { class: "index" }, h("h2", {}, t("outline")), h("ol", {}, this.doc.outline.map(row)));
-  }
-
-  reopen(answer) {
-    this.running?.abort();
-    this.show(answer);
-    this.drawIndex();
-    this.margin.scrollTo({ top: 0 });
-    if (answer.claims.length) this.choose(0);
-  }
-
-  async removeAnswer(answer) {
+  async forget(turn) {
     try {
-      await api.remove(`/answers/${answer.id}`);
-      this.answers = this.answers.filter((other) => other !== answer);
-      this.drawIndex();
-      this.drawRail();
+      await api.remove(`/turns/${turn.id}`);
+      this.turns = this.turns.filter((other) => other !== turn);
+      this.drawTalk();
     } catch (error) {
-      this.report(error);
+      this.context.report(error);
     }
+  }
+
+  async ask(text) {
+    const question = text.trim();
+    if (question.length < 2 || this.asking) return;
+    this.context.clear();
+    const at = this.topic;
+    const turn = {
+      question,
+      topic: at,
+      live: true,
+      waiting: t("searching"),
+      reply: { status: "", sentences: [], formulas: [], solution: null },
+    };
+    this.turns.push(turn);
+    this.input.value = "";
+    const asking = (this.asking = new AbortController());
+    this.sendButton.textContent = t("stop");
+    this.drawTalk();
+    this.talk.lastElementChild.scrollIntoView({ block: "start", behavior: "smooth" });
+    let drawn = null;
+    const redrawTalk = () => {
+      drawn ??= requestAnimationFrame(() => {
+        drawn = null;
+        if (this.alive && this.topic === at) this.drawTalk();
+      });
+    };
+    try {
+      for await (const event of api.stream(`/docs/${this.docId}/ask`, { question, topic: at }, asking.signal)) {
+        if (event.type === "topic") {
+          turn.topic = event.id;
+          turn.waiting = t("thinking", event.title);
+          if (event.id === at) this.page = event.pages[0];
+        } else if (event.type === "sentence") {
+          turn.reply.sentences[event.i] = { text: event.text, page: null };
+        } else if (event.type === "source") {
+          const { type, i, ...source } = event;
+          turn.reply.sentences[i] = source;
+        } else if (event.type === "formulas" || event.type === "solution") {
+          turn.reply[event.type] = event[event.type];
+        } else if (event.type === "done") {
+          turn.reply.status = event.status;
+          turn.id = event.id;
+          turn.waiting = null;
+          announce(turn.reply.sentences.map((s) => s.text).join(" "));
+        } else if (event.type === "error") {
+          turn.error = event.code;
+          turn.waiting = null;
+        }
+        redrawTalk();
+      }
+    } catch (error) {
+      turn.waiting = null;
+      if (error.name === "AbortError") turn.reply.status = "stopped";
+      else {
+        turn.error = error.code ?? "unexpected";
+        if (error.code !== "not_found") this.context.report(error);
+      }
+    }
+    turn.waiting = null;
+    this.asking = null;
+    if (!this.alive) return;
+    this.sendButton.textContent = t("ask");
+    const value = this.input.value;
+    if (this.topic === at) {
+      this.drawTalk();
+      this.center.querySelector(".ask").replaceWith(this.askForm());
+      this.input.value = value;
+      this.drawSide();
+    }
+    // The question may have stopped the lesson that was being written; ask for it again.
+    this.poll();
   }
 }

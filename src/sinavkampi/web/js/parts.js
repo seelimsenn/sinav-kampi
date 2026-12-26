@@ -1,0 +1,98 @@
+// The pieces a lesson, a reply and a solution are made of.
+import { h } from "./dom.js";
+import { t } from "./i18n.js";
+import { formula, math } from "./math.js";
+
+/** Sentences in a row from the same page, or all added by the model, make one paragraph. */
+export function groups(sentences) {
+  const found = [];
+  for (const sentence of sentences) {
+    const last = found.at(-1);
+    if (last && last.page === sentence.page) last.sentences.push(sentence);
+    else found.push({ page: sentence.page, sentences: [sentence] });
+  }
+  return found;
+}
+
+export function prose(sentences, onPage) {
+  let note = 0;
+  return groups(sentences).map((group) => {
+    const fromNote = group.page !== null;
+    const text = group.sentences.flatMap((s) => [h(fromNote ? "mark" : "span", {}, s.text), " "]);
+    const tag = fromNote
+      ? h(
+          "button",
+          {
+            class: "tag from",
+            type: "button",
+            title: t("showLine", group.page),
+            on: { click: () => onPage?.(group.page) },
+          },
+          t("fromPage", group.page),
+        )
+      : h("span", { class: "tag", title: t("addedMore") }, t("added"));
+    return h(
+      "div",
+      { class: fromNote ? "part note" : "part added", "data-group": fromNote ? note++ : null },
+      tag,
+      h("p", {}, text),
+    );
+  });
+}
+
+export function formulaList(list) {
+  if (!list?.length) return null;
+  return h(
+    "section",
+    { class: "formulas" },
+    h("h2", {}, t("formulas")),
+    list.map((item) =>
+      h(
+        "div",
+        { class: "formula" },
+        h("div", { class: "drawn" }, formula(item)),
+        item.meaning && h("p", {}, item.meaning),
+        item.symbols.length > 0 &&
+          h(
+            "dl",
+            {},
+            item.symbols.map((symbol) => h("div", {}, h("dt", {}, formula(symbol)), h("dd", {}, symbol.meaning))),
+          ),
+      ),
+    ),
+  );
+}
+
+/** Numbered steps, each with the formula and the value the computer got. `wrong` marks one. */
+export function steps(list, wrong = -1) {
+  return h(
+    "ol",
+    { class: "steps" },
+    list.map((step, i) =>
+      h(
+        "li",
+        { class: i === wrong ? "bad" : null },
+        step.say && h("p", {}, step.say),
+        h("div", { class: "calc" }, math(step.tree), h("span", { class: "eq" }, "="), h("b", {}, step.value)),
+      ),
+    ),
+  );
+}
+
+export function solutionBlock(solution) {
+  if (!solution) return null;
+  const last = solution.steps.at(-1);
+  const verdicts = {
+    matches: () => t("matches", solution.note),
+    differs: () => t("differs", solution.note, last.value),
+    unchecked: () => t("unchecked"),
+  };
+  return h(
+    "section",
+    { class: "worked" },
+    h("h2", {}, t("worked")),
+    steps(solution.steps),
+    h("p", { class: `verdict ${solution.status}` }, verdicts[solution.status]?.() ?? ""),
+    !solution.agreed && h("p", { class: "verdict differs" }, t("agreedNot")),
+  );
+}

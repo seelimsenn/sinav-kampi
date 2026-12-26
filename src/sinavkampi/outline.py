@@ -18,6 +18,7 @@ MIN_HEADINGS = 3
 _SKIP = re.compile(r"^(icerik|icindekiler|contents|outline|agenda|kaynak|references|alistirma)")
 _EXAMPLE = re.compile(r"^(cozumlu )?(ornek|example|soru|problem|uygulama)\b")
 _NUMBERED = re.compile(r"^\d{1,2}(\.\d{1,2})?\.?\s+[^\d\s]")
+_SECTION = re.compile(r"^\d{1,2}(\.\d{1,2})*\.?\s+(?=\D)")
 _PARAGRAPH = re.compile(r"[^\n]+(?:\n(?!\n)[^\n]*)*")
 
 
@@ -68,7 +69,8 @@ def _topics(parts, pages: Sequence[Page], min_words: int) -> list[Topic]:
         folded = fold(title)
         if _SKIP.match(re.sub(r"^[\d. ]+", "", folded)):
             continue
-        topic = Topic(len(topics), title, _kind(folded), tuple(segments))
+        # The list numbers the topics itself; a note's own section number would double it.
+        topic = Topic(len(topics), _SECTION.sub("", title), _kind(folded), tuple(segments))
         body = " ".join(text for _, text in text_of(topic, pages))
         if len(words(body)) < min_words and "=" not in body:
             continue

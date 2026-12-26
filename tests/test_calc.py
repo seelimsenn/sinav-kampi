@@ -110,3 +110,11 @@ def test_draws_what_it_computes():
 
 def test_greek_names_are_drawn_as_letters():
     assert "λ" in str(to_tree("lambda * t"))
+
+
+def test_a_fraction_raised_to_a_power_keeps_its_brackets():
+    tag, _, (row,) = to_tree("(5/6)^3")
+    power = row[2][0]
+    assert power[0] == "msup"
+    base = power[2][0]
+    assert [child[2] for child in base[2] if child[0] == "mo"] == ["(", ")"]
