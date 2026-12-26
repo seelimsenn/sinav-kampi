@@ -376,6 +376,9 @@ def _routes(
                         source.pop("i")
                         reply["sentences"][event["i"]] = source
                         yield {**source, "type": "source", "i": event["i"]}
+                    case "drop":
+                        reply["sentences"][event["i"]] = None
+                        yield event
                     case "formulas" | "solution":
                         reply[event["type"]] = event[event["type"]]
                         yield event
@@ -383,6 +386,7 @@ def _routes(
                         reply["status"] = event["status"]
         if stopped.is_set():
             return
+        reply["sentences"] = [s for s in reply["sentences"] if s]
         turn_id = store.add_turn(doc_id, body.question, reply, topic)
         yield {"type": "done", "status": reply["status"], "id": turn_id, "topic": topic}
 

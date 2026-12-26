@@ -147,3 +147,17 @@ def test_not_in_the_note_only_when_nothing_points_at_the_topic():
 )
 def test_a_topic_with_a_worked_example_is_one_with_a_numbered_example(text, found):
     assert bool(_WORKED_EXAMPLE.search(text)) is found
+
+
+def test_a_sentence_the_note_contradicts_is_not_shown():
+    wrong = {"text": "İşlemci bir veriyi önce ana bellekte arar.", "quote": QUOTE}
+    right = {"text": "Veri aramasına önbellekten başlanır.", "quote": QUOTE}
+    lesson_reply = {"sentences": [wrong, right], "formulas": [], "steps": []}
+    no = {"problem": "ana bellek", "contradicts": True, "supported": False}
+    made = lesson(material(), FakeModel(lesson_reply, no, YES))
+    assert [s["text"] for s in made["sentences"]] == [right["text"]]
+    events = list(
+        reply("Nerede aranır?", material(), FakeModel({"found": True, **lesson_reply}, no, YES))
+    )
+    assert [e["i"] for e in events if e["type"] == "drop"] == [0]
+    assert [e["i"] for e in events if e["type"] == "source"] == [1]

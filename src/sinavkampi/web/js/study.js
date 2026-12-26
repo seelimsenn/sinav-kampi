@@ -374,7 +374,7 @@ export class StudyView {
     const lesson = this.lessons.get(this.topic)?.lesson;
     const sources = [
       ...(lesson?.sentences ?? []),
-      ...this.turns.filter((turn) => this.topicOf(turn) === this.topic).flatMap((turn) => turn.reply.sentences),
+      ...this.turns.filter((turn) => this.topicOf(turn) === this.topic).flatMap((turn) => turn.reply.sentences.filter(Boolean)),
     ];
     const marks = this.boxes(lesson?.sentences ?? [], this.page);
     const rects = sources.filter((s) => s.page === this.page).flatMap((s) => s.rects ?? []);
@@ -456,7 +456,7 @@ export class StudyView {
   // the page it quotes, or to the first one.
   topicOf(turn) {
     if (turn.topic !== null) return turn.topic;
-    const page = turn.reply.sentences.find((sentence) => sentence.page)?.page;
+    const page = turn.reply.sentences.find((sentence) => sentence?.page)?.page;
     const found = this.doc.topics.findIndex((topic) => topic.pages.includes(page));
     return Math.max(found, 0);
   }
@@ -480,7 +480,7 @@ export class StudyView {
       h("p", { class: "question" }, turn.question),
       elsewhere &&
         h("p", { class: "quiet" }, h("a", { href: `#/d/${this.docId}/t/${turn.topic}` }, elsewhere.title)),
-      prose(reply.sentences, (page) => this.turnTo(page, true)),
+      prose(reply.sentences.filter(Boolean), (page) => this.turnTo(page, true)),
       formulaList(reply.formulas),
       solutionBlock(reply.solution),
       messages[reply.status] && h("p", { class: "quiet" }, messages[reply.status]),
@@ -537,13 +537,15 @@ export class StudyView {
         } else if (event.type === "source") {
           const { type, i, ...source } = event;
           turn.reply.sentences[i] = source;
+        } else if (event.type === "drop") {
+          turn.reply.sentences[event.i] = null; // the note says otherwise
         } else if (event.type === "formulas" || event.type === "solution") {
           turn.reply[event.type] = event[event.type];
         } else if (event.type === "done") {
           turn.reply.status = event.status;
           turn.id = event.id;
           turn.waiting = null;
-          announce(turn.reply.sentences.map((s) => s.text).join(" "));
+          announce(turn.reply.sentences.filter(Boolean).map((s) => s.text).join(" "));
         } else if (event.type === "error") {
           turn.error = event.code;
           turn.waiting = null;

@@ -97,9 +97,16 @@ or "only" that the quote does not say.
 Do not use your own knowledge. The text before the quote only tells you what words like "this \
 method" refer to.
 "problem": the first thing that is not fine, or "" if there is none.
+"contradicts": true if the sentence cannot be right when the quote is right: it says the \
+opposite, turns something around, or puts one term or operation where the quote has a \
+different one.
 "supported": true only if "problem" is "".
 Return JSON on one line."""
-_SUPPORT_SCHEMA = _obj(problem={"type": "string", "maxLength": 80}, supported={"type": "boolean"})
+_SUPPORT_SCHEMA = _obj(
+    problem={"type": "string", "maxLength": 80},
+    contradicts={"type": "boolean"},
+    supported={"type": "boolean"},
+)
 
 _LESSON_SCHEMA = _obj(
     sentences=_list(SENTENCE, 3, 12),
@@ -120,21 +127,24 @@ _REPLY_SCHEMA = _obj(
 _SOLVE_SCHEMA = _obj(steps=_list(STEP, 1))
 
 
-def supported(sentence: str, evidence: Evidence, pages: Sequence[Page], llm: Ollama) -> bool:
-    """Ask the model, in a separate call, whether the quote alone backs the sentence."""
+def judge(sentence: str, evidence: Evidence, pages: Sequence[Page], llm: Ollama) -> str:
+    """Ask the model, in a separate call, what the quote alone says about the sentence:
+    "backed", "unbacked" or "contradicted"."""
     text = next(page.text for page in pages if page.number == evidence.page)
     before = text[max(0, evidence.start - CONTEXT_BEFORE_QUOTE) : evidence.start]
     user = "\n".join(
         (as_data("BEFORE", before), as_data("QUOTE", evidence.quote), as_data("SENTENCE", sentence))
     )
     try:
-        reply = llm.chat_json(_SUPPORT_SYSTEM, user, _SUPPORT_SCHEMA, max_tokens=80)
+        reply = llm.chat_json(_SUPPORT_SYSTEM, user, _SUPPORT_SCHEMA, max_tokens=90)
     except ModelUnavailable as error:
         if error.reason != "bad_output":
             raise
-        return False
+        return "unbacked"
     # The prompt asks for "" when there is no problem, so any other text contradicts "supported".
-    return reply.get("supported") is True and reply.get("problem") == ""
+    if reply.get("supported") is True and reply.get("problem") == "":
+        return "backed"
+    return "contradicted" if reply.get("contradicts") is True else "unbacked"
 
 
 class Material:
@@ -210,17 +220,20 @@ class Checker:
             sentence.update(page=found.page, quote=found.quote, start=found.start, end=found.end)
         return sentence
 
-    def confirm(self, sentence: dict, llm: Ollama) -> dict:
-        """Keep the page only if the quote really says what the sentence says."""
+    def confirm(self, sentence: dict, llm: Ollama) -> dict | None:
+        """Keep the page only if the quote really says what the sentence says. None if the
+        note says otherwise: such a sentence is not to be shown at all."""
         if sentence["page"] is None:
             return sentence
         evidence = Evidence(sentence["page"], sentence["start"], sentence["end"], sentence["quote"])
         page_numbers = numbers(
             next(p.text for p in self.material.pages if p.number == evidence.page)
         )
-        if numbers(sentence["text"]) <= page_numbers | {
-            Decimal(n) for n in range(11)
-        } and supported(sentence["text"], evidence, self.material.pages, llm):
+        verdict = judge(sentence["text"], evidence, self.material.pages, llm)
+        if verdict == "contradicted":
+            return None
+        known = page_numbers | {Decimal(n) for n in range(11)}
+        if verdict == "backed" and numbers(sentence["text"]) <= known:
             return sentence
         return {**sentence, "page": None, "quote": "", "start": 0, "end": 0}
 
@@ -373,9 +386,10 @@ def lesson(
     )
     checker = Checker(material, values)
     sentences = [
-        checker.confirm(sentence, llm)
+        confirmed
         for item in reply.get("sentences") or []
         if (sentence := checker.sentence(item))
+        if (confirmed := checker.confirm(sentence, llm))
     ]
     if not sentences:
         raise ModelUnavailable("bad_output", "the lesson has no usable sentence")
@@ -417,8 +431,9 @@ def reply(
     previous: tuple[str, str] | None = None,
     named: bool = True,
 ) -> Iterator[dict]:
-    """Yield "sentence" events as the model writes them, then "source", "formulas", "solution"
-    and at last one "done" event. `previous` is the last question and the answer that was shown.
+    """Yield "sentence" events as the model writes them, then "formulas", "solution", a "source"
+    for each sentence found in the note or a "drop" for one the note contradicts, and at last
+    one "done" event. `previous` is the last question and the answer that was shown.
 
     `named` says that the question or the conversation points at these topics; only then is the
     model's "not in the note" overruled, because the topic is certainly there.
@@ -458,7 +473,9 @@ def reply(
         yield {"type": "solution", "solution": worked}
     for i, sentence in enumerate(shown):
         confirmed = checker.confirm(sentence, llm)
-        if confirmed["page"] is not None:
+        if confirmed is None:
+            yield {"type": "drop", "i": i}
+        elif confirmed["page"] is not None:
             yield {"type": "source", "i": i, **confirmed}
     status = "answered" if shown or worked else "unverified"
     yield {"type": "done", "status": status}
