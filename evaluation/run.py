@@ -102,7 +102,10 @@ def _sha256(*paths: Path) -> str:
 def facts(sample: Path, **more) -> dict:
     """What a result depends on. A run can only be resumed while all of it is unchanged."""
     return {
-        "document": sample.relative_to(ROOT).as_posix(),
+        # A trial run may name a file outside the repository; only its name is recorded then.
+        "document": sample.relative_to(ROOT).as_posix()
+        if sample.is_relative_to(ROOT)
+        else sample.name,
         "document_sha256": _sha256(sample),
         "code_sha256": _sha256(*sorted(Path(sinavkampi.__file__).parent.glob("*.py"))),
         **more,
