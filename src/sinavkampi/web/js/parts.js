@@ -15,7 +15,12 @@ export function groups(sentences) {
 }
 
 /** Text the server has cut into strings and formula trees, ready to be put in an element. */
-export const drawParts = (parts) => parts.map((part) => (typeof part === "string" ? part : math(part)));
+// A formula too long for a line of a phone cannot break, so it gets its own line that scrolls.
+const drawPart = (part) => {
+  if (typeof part === "string") return part;
+  return JSON.stringify(part).length > 700 ? h("span", { class: "long-math" }, math(part)) : math(part);
+};
+export const drawParts = (parts) => parts.map(drawPart);
 
 /** `item[key]`, with its formulas drawn where the server found any. */
 export const rich = (item, key = "text") => (item[`${key}_parts`] ? drawParts(item[`${key}_parts`]) : item[key]);
