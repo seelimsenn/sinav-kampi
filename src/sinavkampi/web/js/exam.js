@@ -499,9 +499,10 @@ export class ExamView {
     );
   }
 
-  /** The student has the last word on answers a model judged. */
+  /** The student has the last word on written answers: a model or the number rules can be wrong. */
   selfCheck({ position, grade, kind }) {
-    if (kind !== "short" || !["model", "self"].includes(grade.method) && grade.note !== "needs_review") return null;
+    const judged = ["model", "self"].includes(grade.method) || grade.note === "needs_review";
+    if (kind !== "short" || (!judged && (grade.method !== "number" || grade.correct))) return null;
     const why = grade.method === "self" ? "bySelf" : grade.note === "needs_review" ? "needsReview" : "byModel";
     const change = async () => {
       try {
