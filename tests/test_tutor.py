@@ -291,7 +291,7 @@ def test_a_sentence_the_reading_does_not_vouch_for_is_dropped():
 def test_the_words_of_a_step_are_written_from_its_formula_alone():
     steps = [{"say": "Iskaların oranı.", "name": "a", "expression": "1 - 0.05"}]
     steps.append({"say": "Yanlış anlatım.", "name": "b", "expression": "a * 4"})
-    written = {"wordings": [{"n": 1, "say": "İsabetlerin oranı."}, {"n": 2, "say": "Yarım kalan"}]}
+    written = {"wordings": [{"n": 1, "say": "İsabetlerin oranı"}, {"n": 2, "say": "Yarım " * 40}]}
     llm = FakeModel(written)
     found = reword(solve(steps), "0,05 ve 4", "Turkish", llm)
     assert [s["say"] for s in found] == ["İsabetlerin oranı.", ""]
@@ -299,3 +299,13 @@ def test_the_words_of_a_step_are_written_from_its_formula_alone():
     assert "Yanlış anlatım" not in llm.prompts[0][1]
     invented = {"wordings": [{"n": 1, "say": "Oran 37 olur."}]}
     assert reword(solve(steps[:1]), "0,05", "Turkish", FakeModel(invented))[0]["say"] == ""
+
+
+def test_a_sentence_is_judged_in_english():
+    one = {"text": "Iskalar isabet etmez.", "quote": ""}
+    answer = {"found": True, "sentences": [one], "formulas": [], "steps": []}
+    english = {"translations": [{"n": 1, "english": "Misses do not hit."}]}
+    verdict = {"reviews": [{"n": 1, "false": False}]}
+    llm = FakeModel(answer, english, verdict)
+    list(reply("Iska ne?", material(), llm))
+    assert "Misses do not hit." in llm.prompts[2][1]

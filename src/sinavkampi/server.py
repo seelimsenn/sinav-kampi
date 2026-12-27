@@ -424,16 +424,15 @@ def _routes(
 
         return StreamingResponse(lines(), media_type="application/x-ndjson")
 
-    def solved_in_lesson(doc_id: str, chosen: list) -> dict | None:
-        """The checked calculation of an example, if its lesson has been written."""
+    def solved_before(doc_id: str, chosen: list, turns: list[dict]) -> dict | None:
+        """The checked calculation of an example: its lesson's, else the last answer's. So a
+        second question neither waits for it again nor gets another one."""
         if len(chosen) != 1 or chosen[0].kind != "example":
             return None
         lesson = store.get_lesson(doc_id, chosen[0].id)
-        return (
-            next((s["solution"] for s in lesson["sections"] if s["solution"]), None)
-            if lesson
-            else None
-        )
+        made = [s["solution"] for s in lesson["sections"]] if lesson else []
+        made += [t["reply"]["solution"] for t in reversed(turns) if t["topic"] == chosen[0].id]
+        return next(filter(None, made), None)
 
     def converse(doc_id: str, body: Ask, stopped: threading.Event) -> Iterator[dict]:
         model = llm.stopped_by(stopped)
@@ -466,7 +465,7 @@ def _routes(
                 model,
                 previous=previous,
                 named=found.named,
-                solved=solved_in_lesson(doc_id, chosen),
+                solved=solved_before(doc_id, chosen, turns),
             ):
                 if stopped.is_set():
                     return

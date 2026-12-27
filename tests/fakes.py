@@ -43,8 +43,9 @@ class FakeModel:
             raise ModelUnavailable("bad_output", "cut off")
 
     def _nothing_wrong(self, schema: dict) -> str | None:
-        """The second readings find nothing unless a test prepares their reply."""
-        for key, verdict in (("reviews", {"false": False}), ("wordings", {})):
+        """The second readings find nothing unless a test prepares their reply. A translation
+        comes back empty, so the sentences are judged as they are."""
+        for key, verdict in (("translations", {}), ("reviews", {"false": False}), ("wordings", {})):
             if key not in schema.get("properties", {}):
                 continue
             if self.replies and isinstance(self.replies[0], dict) and key in self.replies[0]:

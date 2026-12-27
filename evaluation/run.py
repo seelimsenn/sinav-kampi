@@ -414,7 +414,8 @@ def checks(args: argparse.Namespace, cases: dict, sample: Path) -> None:
     llm = Ollama(settings.ollama_url, settings.chat_model, settings.embed_model)
 
     started = perf_counter()
-    dropped = review([c["text"] for c in cases["sentences"]], material.prompt(), llm)
+    texts = [c["text"] for c in cases["sentences"]]
+    dropped = review(texts, material.prompt(), llm, material.language)
     rows = [
         {"check": "sentence", "text": c["text"], "false": c["false"], "stopped": stopped}
         for c, stopped in zip(cases["sentences"], dropped, strict=True)
