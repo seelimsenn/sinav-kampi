@@ -75,6 +75,16 @@ _EXPECTATION = re.compile(r"beklenen|expected")
 _A_VALUE = {"Turkish": "Değişkenin aldığı bir değer", "English": "A value the variable takes"}
 
 
+# A number or an operation sign needs no line in the table of symbols.
+_NOT_A_SYMBOL = re.compile(
+    r"(?:\d+(?:[.,]\d+)?|\\(?:cdot|times|div|left|right|pm)|[+\-−·×÷*/=()\[\],]|\s)+"
+)
+
+
+def symbol_worth_explaining(latex: str) -> bool:
+    return not _NOT_A_SYMBOL.fullmatch(latex.strip("$ "))
+
+
 def continuous(text: str) -> bool:
     """Whether a topic deals with densities, where a height is not a probability."""
     return bool(_CONTINUOUS.search(fold(text)))
@@ -181,9 +191,11 @@ def _section(section: dict, language: str, densities: bool) -> dict:
 
 
 def _explained(formula: dict, language: str) -> dict:
-    """With no value letter explained as an expectation."""
+    """With no number or sign in its table and no value letter explained as an expectation."""
     symbols = []
     for symbol in formula["symbols"]:
+        if not symbol_worth_explaining(symbol["latex"]):
+            continue
         letter = symbol["latex"].strip("$ ")
         if letter in _VALUE_LETTER and _EXPECTATION.search(fold(symbol["meaning"])):
             meaning = _A_VALUE.get(language, _A_VALUE["English"])

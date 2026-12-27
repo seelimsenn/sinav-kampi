@@ -1,6 +1,7 @@
 import pytest
 
-from sinavkampi.tidy import opening, tidy, trusted, with_range
+from sinavkampi.tidy import opening, symbol_worth_explaining, tidy, trusted, with_range
+from sinavkampi.tutor import formulas
 
 
 @pytest.mark.parametrize(
@@ -138,3 +139,26 @@ def test_a_value_letter_is_not_explained_as_an_expectation():
     value, expectation, time = made["formulas"][0]["symbols"]
     assert value == {"latex": "$x$", "meaning": "Değişkenin aldığı bir değer"}
     assert [expectation, time] == symbols[1:]
+
+
+@pytest.mark.parametrize("latex", ["1", "$2$", "0,5", "+", "−", r"\cdot", "·", "/", "=", "(", ")"])
+def test_a_number_or_a_sign_has_no_line_among_the_symbols(latex):
+    assert not symbol_worth_explaining(latex)
+
+
+@pytest.mark.parametrize(
+    "latex", ["x", "$a$", r"\int", r"\sum", r"\Phi", r"\mu", r"\sigma", r"\lambda", "e^2", "f(x)"]
+)
+def test_letters_and_named_signs_keep_their_line(latex):
+    assert symbol_worth_explaining(latex)
+
+
+def test_a_saved_table_loses_its_numbers_and_both_kinds_of_formula_agree():
+    symbols = [{"latex": "1", "meaning": "Bir"}, {"latex": "a", "meaning": "alt sınır"}]
+    section = {"why": [], "what": [], "how": [], "formulas": [formula("f = 1")]}
+    section["formulas"][0]["symbols"] = symbols
+    (made,) = tidy({"sections": [section]}, "Turkish")["sections"]
+    assert made["formulas"][0]["symbols"] == symbols[1:]
+    written = [{"symbol": s["latex"], "meaning": s["meaning"]} for s in symbols]
+    (drawn,) = formulas([{"latex": "f(x) = 1 / (b - a)", "symbols": written}])
+    assert [s["latex"] for s in drawn["symbols"]] == ["a"]

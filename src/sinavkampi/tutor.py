@@ -20,7 +20,7 @@ from sinavkampi.outline import Topic, is_thin, text_of
 from sinavkampi.quotes import locate, numbers
 from sinavkampi.solution import compare, drawn, printed_results, same_result, solve, stray_numbers
 from sinavkampi.textnorm import fold, foreign_letters, search_terms, words
-from sinavkampi.tidy import continuous, tidy, trusted
+from sinavkampi.tidy import continuous, symbol_worth_explaining, tidy, trusted
 from sinavkampi.types import Evidence, Page
 
 MAX_SOURCE_CHARS = 7000
@@ -624,7 +624,10 @@ def formulas(items: object) -> list[dict]:
                 "meaning": str(s.get("meaning") or "").strip(),
             }
             for s in item.get("symbols") or []
-            if isinstance(s, dict) and s.get("symbol") and s.get("meaning")
+            if isinstance(s, dict)
+            and s.get("symbol")
+            and s.get("meaning")
+            and symbol_worth_explaining(str(s["symbol"]))
         ]
         latex = str(item["latex"]).strip()
         found.append(
