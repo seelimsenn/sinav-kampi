@@ -15,7 +15,7 @@ from decimal import Decimal
 
 from sinavkampi.mathtree import from_latex
 from sinavkampi.ollama import ModelUnavailable, Ollama, as_data
-from sinavkampi.outline import Topic, text_of
+from sinavkampi.outline import Topic, is_thin, text_of
 from sinavkampi.quotes import locate, numbers
 from sinavkampi.solution import compare, drawn, same_result, solve, stray_numbers
 from sinavkampi.textnorm import fold, search_terms, words
@@ -24,6 +24,7 @@ from sinavkampi.types import Evidence, Page
 MAX_SOURCE_CHARS = 7000
 CONTEXT_BEFORE_QUOTE = 250
 REPEATED = 0.8  # share of common terms from which two sentences say the same thing
+WORDS_FOR_TWO, WORDS_FOR_THREE = 120, 300  # of a topic, before its lesson has that many parts
 _WORKED_EXAMPLE = re.compile(r"\b(?:Örnek|ÖRNEK|Example|EXAMPLE)\s*\d")
 
 
@@ -519,6 +520,7 @@ class Checker:
         return False
 
 
+_SPACING = re.compile(r"\s+|\\left|\\right|\$")
 # A formula says how things relate; "P(A | B)" on its own explains nothing.
 _RELATION = re.compile(r"[=<>≤≥≈∼]|\\(?:le|leq|ge|geq|approx|sim|in|to|iff|Rightarrow)(?![a-z])")
 
@@ -710,8 +712,12 @@ def lesson(
     written and before any of it is matched with the note.
     """
     topic = material.topics[0]
+    if is_thin(topic, material.pages) and not material.reading:
+        raise ModelUnavailable("thin_topic", "the slides of this topic have hardly any text")
     example = topic.kind == "example"
-    most = 1 if example else 3
+    # A short slide holds one idea; asked for three, the model says it three times over.
+    length = len(words(" ".join(text for _, text in text_of(topic, material.pages))))
+    most = 1 if example or length < WORDS_FOR_TWO else 2 if length < WORDS_FOR_THREE else 3
     try:
         plan = llm.chat_json(
             material.system(_PLAN.format(most=most)),
@@ -781,6 +787,7 @@ def lesson(
     if spoken and confirmed.pop() is None:
         mistake = ""
     sections = []
+    drawn_already: set[str] = set()
     for at, (idea, part, problem, worked, _) in enumerate(solved):
         paragraphs = {
             name: [
@@ -801,11 +808,16 @@ def lesson(
         if worked:
             task = _task_only(problem, worked["steps"][-1]["value"])
             worked["problem"] = "" if checker.invented(task) else task
+        fresh = []  # each formula once in a lesson, under the part that needs it first
+        for formula in formulas(part.get("formulas")):
+            if (key := _SPACING.sub("", formula["latex"])) not in drawn_already:
+                drawn_already.add(key)
+                fresh.append(formula)
         sections.append(
             {
                 "title": idea,
                 **paragraphs,
-                "formulas": formulas(part.get("formulas")),
+                "formulas": fresh,
                 "solution": worked,
             }
         )

@@ -3,6 +3,7 @@ import json
 import pytest
 from fakes import CutOff, FakeModel, sample_pages
 
+from sinavkampi import tutor
 from sinavkampi.ollama import ModelUnavailable
 from sinavkampi.outline import Segment, Topic
 from sinavkampi.solution import solve
@@ -71,7 +72,8 @@ def test_note_sentences_keep_their_page_and_others_are_added_explanation():
     assert len(model.prompts) == 3 and "Item 1" in model.prompts[2][1]
 
 
-def test_each_idea_gets_its_own_part_and_sees_what_came_before():
+def test_each_idea_gets_its_own_part_and_sees_what_came_before(monkeypatch):
+    monkeypatch.setattr(tutor, "WORDS_FOR_TWO", 0)  # the sample pages are short
     plan = {"ideas": [{"title": "Arama"}, {"title": "Iska"}], "mistake": ""}
     second = only({"text": "Iska olunca blok ana bellekten getirilir.", "quote": ""})
     model = FakeModel(plan, part(), second, YES)
@@ -310,3 +312,29 @@ def test_a_sentence_that_swaps_a_thing_for_itself_is_not_shown():
     answer = {"found": True, "sentences": [nonsense, fine], "formulas": [], "steps": []}
     events = list(reply("Hata ne?", material(), FakeModel(answer)))
     assert [e["text"] for e in events if e["type"] == "sentence"] == [fine["text"]]
+
+
+def test_a_short_topic_is_one_part_however_many_ideas_the_model_finds():
+    plan = {"ideas": [{"title": "Arama"}, {"title": "Iska"}], "mistake": ""}
+    made = lesson(material(), FakeModel(plan, part(), YES))
+    assert [section["title"] for section in made["sections"]] == ["Arama"]
+
+
+def test_a_formula_is_shown_once_in_a_lesson(monkeypatch):
+    monkeypatch.setattr(tutor, "WORDS_FOR_TWO", 0)
+    plan = {"ideas": [{"title": "Arama"}, {"title": "Iska"}], "mistake": ""}
+    formula = {"latex": "t = h + m \\cdot p", "meaning": "Ortalama süre.", "symbols": []}
+    again = {**formula, "latex": "t=h + m\\cdot p"}
+    first = part(formulas=[formula])
+    second = {**only({"text": "Iska olunca ana bellek okunur.", "quote": ""}), "formulas": [again]}
+    made = lesson(material(), FakeModel(plan, first, second, YES))
+    assert [len(section["formulas"]) for section in made["sections"]] == [1, 0]
+
+
+def test_no_lesson_is_made_up_for_a_slide_that_is_all_picture():
+    page = Page(1, "Kurulum ekranı", "ok")
+    bare = Material([Topic(0, "Kurulum", "concept", (Segment(1, 0, 14),))], [page], {}, "Turkish")
+    model = FakeModel()
+    with pytest.raises(ModelUnavailable) as refused:
+        lesson(bare, model)
+    assert refused.value.reason == "thin_topic" and not model.prompts

@@ -15,6 +15,7 @@ from sinavkampi.types import Page
 
 MIN_WORDS = 15  # less than this and no formula: a cover or a section divider
 MIN_HEADINGS = 3
+MIN_TEACHABLE = 12  # words: with fewer and no formula there is nothing to teach or ask
 _SKIP = re.compile(r"^(icerik|icindekiler|contents|outline|agenda|kaynak|references|alistirma)")
 _EXAMPLE = re.compile(r"^(cozumlu )?(ornek|example|soru|problem|uygulama)\b")
 _NUMBERED = re.compile(r"^\d{1,2}(\.\d{1,2})?\.?\s+[^\d\s]")
@@ -54,6 +55,12 @@ def text_of(topic: Topic, pages: Sequence[Page]) -> list[tuple[int, str]]:
                 seen.add(key)
                 found.append((segment.page, paragraph.strip()))
     return found
+
+
+def is_thin(topic: Topic, pages: Sequence[Page]) -> bool:
+    """A topic whose slides are nearly all picture. A lesson on it would be made up."""
+    body = " ".join(text for _, text in text_of(topic, pages))
+    return len(words(body)) < MIN_TEACHABLE and "=" not in body
 
 
 def outline(pages: Sequence[Page], slides: bool) -> list[Topic]:

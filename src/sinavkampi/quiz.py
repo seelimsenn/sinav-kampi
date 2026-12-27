@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from sinavkampi.calc import evaluate, show
 from sinavkampi.mistakes import wrong_solutions
 from sinavkampi.ollama import ModelUnavailable, Ollama, as_data
-from sinavkampi.outline import Topic, text_of
+from sinavkampi.outline import Topic, is_thin, text_of
 from sinavkampi.quotes import locate, nearly_same, numbers
 from sinavkampi.solution import drawn, same_result, solve, stray_numbers
 from sinavkampi.textnorm import fold, search_terms, words
@@ -246,7 +246,8 @@ def make(
     """
     rng = random.Random(seed)
     have = list(made)
-    found = materials(topics, pages, readings, language)
+    topics = [t for t in topics if not is_thin(t, pages)]
+    found = materials(topics, pages, readings, language) if topics else {}
     fresh = 0
     if found:
         slots = plan(topics, level, rng)

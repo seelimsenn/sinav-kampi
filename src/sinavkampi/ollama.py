@@ -25,7 +25,7 @@ QUERY_PREFIX = (
     "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:"
 )
 
-Reason = Literal["not_running", "model_missing", "timeout", "bad_output", "stopped"]
+Reason = Literal["not_running", "model_missing", "timeout", "bad_output", "stopped", "thin_topic"]
 
 
 class ModelUnavailable(RuntimeError):
