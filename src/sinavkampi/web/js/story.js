@@ -42,6 +42,7 @@ const turn = (asked) =>
 /** A graded question as the exam shows it: the right option, and the one picked if wrong. */
 const question = (q) => [
   h("div", { class: "prompt" }, questionText(q.prompt_parts)),
+  q.sort === "family" && h("p", { class: "quiet" }, t("ownQuestion")),
   q.options.length > 0 &&
     h(
       "div",
@@ -62,6 +63,7 @@ function scenes(demo) {
   const told = [...section.why, ...section.what];
   const noted = told.find((s) => s.page);
   const solution = demo.lesson.sections.map((s) => s.solution).find(Boolean);
+  const own = demo.lesson.own_examples?.[0];
   return [
     {
       text: t("scene.topics"),
@@ -87,6 +89,19 @@ function scenes(demo) {
       text: t("scene.steps"),
       object: () => [h("div", { class: "scene-text" }, solutionBlock(solution))],
       number: () => figure(solution.steps.length, t("scene.stepCount")),
+    },
+    own && {
+      text: t("scene.own"),
+      object: () => [
+        h(
+          "div",
+          { class: "scene-text" },
+          h("p", { class: "tag" }, t("ownExampleNote")),
+          questionText(own.prompt_parts, "problem"),
+          steps(own.steps),
+          h("p", { class: "verdict" }, t("answerIs", own.answer)),
+        ),
+      ],
     },
     demo.ask && {
       text: t("scene.ask"),

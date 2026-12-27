@@ -72,8 +72,11 @@ def exam(client: TestClient, doc_id: str) -> tuple[dict, dict]:
         raise SystemExit("no solved question, or none with a named mistake; run it again")
     wrong, picked = next((m for m in missed if m[0] != solved[0]), missed[0])
     keep = ("prompt", "options", "answer", "prompt_parts", "options_parts")
-    hard = {key: solved[0][key] for key in (*keep, "steps")}
-    lost = {key: wrong[key] for key in keep} | {"picked": picked, "why": wrong["notes"][picked]}
+    hard = {key: solved[0][key] for key in (*keep, "steps", "sort")}
+    lost = {key: wrong[key] for key in (*keep, "sort")} | {
+        "picked": picked,
+        "why": wrong["notes"][picked],
+    }
     return hard, lost
 
 

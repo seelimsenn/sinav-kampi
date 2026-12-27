@@ -33,17 +33,10 @@
   ],
   "sections": [
    {
-    "title": "Örnek Uzayın Parçalanışı ve Toplam Olasılık Hesabı",
+    "title": "Örnek Uzayın Parçalanışı ve Toplam Olasılık Formülü",
     "why": [
      {
-      "text": "Bazen bir olayın gerçekleşme ihtimalini bulmak için tek bir yolu değil, birden fazla farklı yolu düşünmemiz gerekir. Örneğin, bir vapurun gecikmesi ya sisli havadan ya da sissiz havadan kaynaklanabilir ve her iki durumun da olasılığını ayrı ayrı hesaplayıp toplamamız gerekir.",
-      "page": null,
-      "quote": "",
-      "start": 0,
-      "end": 0
-     },
-     {
-      "text": "Bu yüzden önce tüm mümkün durumları birbirinden ayırmak ve bunların olasılıklarını toplamak mantıklı bir adımdır.",
+      "text": "Bazen bir olayın gerçekleşme ihtimalini doğrudan ölçmek zor olabilir, çünkü bu olay birden fazla farklı yoldan gerçekleşebilir. Örneğin, bir vapurun gecikmesi ya sisli havadan ya da başka bir nedenden kaynaklanıyor olabilir. Bu durumda, her bir yolun olasılığını ayrı ayrı hesaplayıp toplamak gerekir.",
       "page": null,
       "quote": "",
       "start": 0,
@@ -52,25 +45,11 @@
     ],
     "what": [
      {
-      "text": "Örnek uzayın parçalanışı, tüm olasılıkların pozitif olduğu, birbirinden ayrı olan ve birleşimleri tüm örnek uzayı S'yi veren B1, B2, ..., Bn olaylarından oluşur.",
-      "page": 7,
-      "quote": "İkişer ikişer ayrık olan, birleşimleri S kümesini veren ve her birinin olasılığı pozitif olan B1, B2, ..., Bn olaylarına örnek uzayın bir parçalanışı denir.",
-      "start": 1211,
-      "end": 1367,
-      "rects": [
-       {
-        "x": 0.30939764402985953,
-        "y": 0.47609999534564124,
-        "w": 0.5296297859529304,
-        "h": 0.014411040196985192
-       },
-       {
-        "x": 0.1476205280817585,
-        "y": 0.494526978678832,
-        "w": 0.614845756639499,
-        "h": 0.014260788506372801
-       }
-      ],
+      "text": "Örnek uzayın parçalanışı, tüm olasılıkların pozitif olduğu, birbirinden ayrı olan ve birleşimleri tüm örnek uzayı S'yi veren B1, B2, ..., Bn olaylarına verilen isimdir.",
+      "page": null,
+      "quote": "",
+      "start": 0,
+      "end": 0,
       "text_parts": [
        "Örnek uzayın parçalanışı, tüm olasılıkların pozitif olduğu, birbirinden ayrı olan ve birleşimleri tüm örnek uzayı S'yi veren ",
        [
@@ -183,16 +162,28 @@
          ]
         ]
        ],
-       " olaylarından oluşur."
+       " olaylarına verilen isimdir."
       ]
      },
      {
-      "text": "Bu parçalanış kullanılarak herhangi bir A olayının olasılığı, her bir parçadaki koşullu olasılık ile o parçanın olasılığının çarpımının toplamı olarak bulunur.",
+      "text": "Toplam olasılık formülü, herhangi bir A olayının olasılığını, bu olayın her parçadaki koşullu olasılığını o parçanın olasılığıyla çarparak toplama dayandırır.",
       "page": 7,
-      "quote": "P(A) = P(B1) · P(A | B1) + P(B2) · P(A | B2) + ... + P(Bn) · P(A | Bn)",
-      "start": 1485,
+      "quote": "Toplam olasılık formülü. B1, B2, ..., Bn bir parçalanış ise herhangi bir A olayının olasılığı şu toplamla bulunur:\n\nP(A) = P(B1) · P(A | B1) + P(B2) · P(A | B2) + ... + P(Bn) · P(A | Bn)",
+      "start": 1369,
       "end": 1555,
       "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.5218601717530882,
+        "w": 0.6962173185120315,
+        "h": 0.014356376855744313
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.540232491745038,
+        "w": 0.1640567461878377,
+        "h": 0.014260788506372801
+       },
        {
         "x": 0.1862584816867793,
         "y": 0.56424633679491,
@@ -204,21 +195,14 @@
     ],
     "how": [
      {
-      "text": "Bu formül, A olayının her bir parçadaki koşullu olasılığını o parçanın olasılığıyla ağırlıklandırır ve bunları toplar.",
+      "text": "Bu formülü kullanırken önce örnek uzayı birbirinden ayrı ve kapsayıcı parçalara bölmeliyiz. Her bir parça için, o parçanın gerçekleşme olasılığını alıp, o parça içinde A olayının gerçekleşme olasılığıyla çarparız.",
       "page": null,
       "quote": "",
       "start": 0,
       "end": 0
      },
      {
-      "text": "Örneğin, sabahın sisli ve sissiz olması gibi iki durum varsa, ilk vapurun gecikme olasılığı 0,2 · 0,7 + 0,8 · 0,1 = 0,22 şeklinde hesaplanır.",
-      "page": null,
-      "quote": "",
-      "start": 0,
-      "end": 0
-     },
-     {
-      "text": "Formül, A olayının her parçadaki koşullu olasılığını o parçanın olasılığıyla ağırlıklandırır.",
+      "text": "Sonra bu çarpımları hepsini toplarız ve böylece A olayının toplam olasılığını bulmuş oluruz. Formül, A olayının her parçadaki koşullu olasılığını o parçanın olasılığıyla ağırlıklandırır.",
       "page": 7,
       "quote": "Formül, A olayının her parçadaki koşullu olasılığını o parçanın olasılığıyla ağırlıklandırır.",
       "start": 1557,
@@ -233,7 +217,7 @@
       ]
      },
      {
-      "text": "Bu yöntem, nedenden sonuca giden olasılıkları kullanarak sonuç olasılığını bulmamızı sağlar.",
+      "text": "Bu yöntem, doğrudan A olayının olasılığını bilmediğimiz ama A'nın gerçekleşmesi için gereken tüm yolları bildiğimiz durumlarda işe yarar. Eğer A olayı sadece bir yoldan gerçekleşiyorsa, toplam tek bir terinden oluşur.",
       "page": null,
       "quote": "",
       "start": 0,
@@ -414,7 +398,7 @@
         ]
        ]
       ],
-      "meaning": "A olayının olasılığı, B1'den Bn'ye kadar olan tüm parçalar için P(Bi) ile P(A | Bi) çarpımlarının toplamına eşittir.",
+      "meaning": "A olayının olasılığı, B1'den Bn'ye kadar olan tüm parçaların olasılıkları ile A'nın o parçadaki koşullu olasılıklarının çarpımlarının toplamına eşittir.",
       "symbols": [
        {
         "latex": "P(A)",
@@ -509,7 +493,47 @@
           ]
          ]
         ],
-        "meaning": "i numaralı parça olayının olasılığı"
+        "meaning": "i. parça olan B_i olayının olasılığı",
+        "meaning_parts": [
+         "i. parça olan ",
+         [
+          "math",
+          {
+           "display": "inline"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "msub",
+              {},
+              [
+               [
+                "mi",
+                {},
+                "B"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mi",
+                  {},
+                  "i"
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         " olayının olasılığı"
+        ]
        },
        {
         "latex": "P(A \\mid B_i)",
@@ -572,7 +596,46 @@
           ]
          ]
         ],
-        "meaning": "B_i olayı gerçekleştiğinde A olayının koşullu olasılığı"
+        "meaning": "B_i olayı gerçekleştiğinde A olayının koşullu olasılığı",
+        "meaning_parts": [
+         [
+          "math",
+          {
+           "display": "inline"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "msub",
+              {},
+              [
+               [
+                "mi",
+                {},
+                "B"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mi",
+                  {},
+                  "i"
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         " olayı gerçekleştiğinde A olayının koşullu olasılığı"
+        ]
        },
        {
         "latex": "\\sum_{i=1}^{n}",
@@ -633,15 +696,92 @@
           ]
          ]
         ],
-        "meaning": "i=1'den n'ye kadar olan toplam"
+        "meaning": "i=1'den n'ye kadar olan tüm terimlerin toplamı"
        }
+      ],
+      "meaning_parts": [
+       "A olayının olasılığı, ",
+       [
+        "math",
+        {
+         "display": "inline"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "msub",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "B"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "1"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "'den ",
+       [
+        "math",
+        {
+         "display": "inline"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "msub",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "B"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mi",
+                {},
+                "n"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "'ye kadar olan tüm parçaların olasılıkları ile A'nın o parçadaki koşullu olasılıklarının çarpımlarının toplamına eşittir."
       ]
      }
     ],
     "solution": {
      "steps": [
       {
-       "say": "Örnek 12'de verilen toplam olasılık formülüne göre hesaplanmış olan ilk vapurun gecikme olasılığını (P(Gecikme)) alıyoruz. Bu değer, sisli (S) ve sissiz (SS) durumların olasılıkları ile koşullu gecikme olasılıklarının toplamıdır. Metinde bu değerin 0,22 olarak verildiği belirtilmiştir.",
+       "say": "İlk vapurun gecikme olasılığı hesaplanır.",
        "tree": [
         "math",
         {
@@ -653,369 +793,66 @@
           {},
           [
            [
-            "mn",
+            "mrow",
             {},
-            "0,22"
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "0,2"
+               ],
+               [
+                "mo",
+                {},
+                "⋅"
+               ],
+               [
+                "mn",
+                {},
+                "0,7"
+               ]
+              ]
+             ],
+             [
+              "mo",
+              {},
+              "+"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "0,8"
+               ],
+               [
+                "mo",
+                {},
+                "⋅"
+               ],
+               [
+                "mn",
+                {},
+                "0,1"
+               ]
+              ]
+             ]
+            ]
            ]
           ]
          ]
         ]
        ],
-       "value": "0,22",
-       "say_parts": [
-        "Örnek 12'de verilen toplam olasılık formülüne göre hesaplanmış olan ilk vapurun gecikme olasılığını (",
-        [
-         "math",
-         {
-          "display": "inline"
-         },
-         [
-          [
-           "mrow",
-           {},
-           [
-            [
-             "mi",
-             {},
-             "P"
-            ],
-            [
-             "mo",
-             {
-              "stretchy": "false"
-             },
-             "("
-            ],
-            [
-             "mi",
-             {},
-             "G"
-            ],
-            [
-             "mi",
-             {},
-             "e"
-            ],
-            [
-             "mi",
-             {},
-             "c"
-            ],
-            [
-             "mi",
-             {},
-             "i"
-            ],
-            [
-             "mi",
-             {},
-             "k"
-            ],
-            [
-             "mi",
-             {},
-             "m"
-            ],
-            [
-             "mi",
-             {},
-             "e"
-            ],
-            [
-             "mo",
-             {
-              "stretchy": "false"
-             },
-             ")"
-            ]
-           ]
-          ]
-         ]
-        ],
-        ") alıyoruz. Bu değer, sisli (S) ve sissiz (SS) durumların olasılıkları ile koşullu gecikme olasılıklarının toplamıdır. Metinde bu değerin 0,22 olarak verildiği belirtilmiştir."
-       ]
+       "value": "0,22"
       },
       {
-       "say": "Bayes teoremi uygulanacak olan pay kısmı, yani 'Sisli ve Vapur Gecikti' olayının olasılığını (P(Sisli) * P(Gecikme | Sisli)) hesaplıyoruz. Metinde bu çarpımın sonucu 0,14 olarak verilmiştir.",
-       "tree": [
-        "math",
-        {
-         "display": "block"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mn",
-            {},
-            "0,14"
-           ]
-          ]
-         ]
-        ]
-       ],
-       "value": "0,14",
-       "say_parts": [
-        "Bayes teoremi uygulanacak olan pay kısmı, yani 'Sisli ve Vapur Gecikti' olayının olasılığını (",
-        [
-         "math",
-         {
-          "display": "inline"
-         },
-         [
-          [
-           "mrow",
-           {},
-           [
-            [
-             "mi",
-             {},
-             "P"
-            ],
-            [
-             "mo",
-             {
-              "stretchy": "false"
-             },
-             "("
-            ],
-            [
-             "mi",
-             {},
-             "S"
-            ],
-            [
-             "mi",
-             {},
-             "i"
-            ],
-            [
-             "mi",
-             {},
-             "s"
-            ],
-            [
-             "mi",
-             {},
-             "l"
-            ],
-            [
-             "mi",
-             {},
-             "i"
-            ],
-            [
-             "mo",
-             {
-              "stretchy": "false"
-             },
-             ")"
-            ]
-           ]
-          ]
-         ]
-        ],
-        " * ",
-        [
-         "math",
-         {
-          "display": "inline"
-         },
-         [
-          [
-           "mrow",
-           {},
-           [
-            [
-             "mi",
-             {},
-             "P"
-            ],
-            [
-             "mo",
-             {
-              "stretchy": "false"
-             },
-             "("
-            ],
-            [
-             "mi",
-             {},
-             "G"
-            ],
-            [
-             "mi",
-             {},
-             "e"
-            ],
-            [
-             "mi",
-             {},
-             "c"
-            ],
-            [
-             "mi",
-             {},
-             "i"
-            ],
-            [
-             "mi",
-             {},
-             "k"
-            ],
-            [
-             "mi",
-             {},
-             "m"
-            ],
-            [
-             "mi",
-             {},
-             "e"
-            ],
-            [
-             "mo",
-             {},
-             "∣"
-            ],
-            [
-             "mi",
-             {},
-             "S"
-            ],
-            [
-             "mi",
-             {},
-             "i"
-            ],
-            [
-             "mi",
-             {},
-             "s"
-            ],
-            [
-             "mi",
-             {},
-             "l"
-            ],
-            [
-             "mi",
-             {},
-             "i"
-            ],
-            [
-             "mo",
-             {
-              "stretchy": "false"
-             },
-             ")"
-            ]
-           ]
-          ]
-         ]
-        ],
-        ") hesaplıyoruz. Metinde bu çarpımın sonucu 0,14 olarak verilmiştir."
-       ]
-      },
-      {
-       "say": "Bayes teoreminin paydası olarak toplam olasılık formülünden elde edilen 'İlk vapurun gecikme olasılığı' değerini kullanıyoruz. Bu, P(Gecikme) değeridir.",
-       "tree": [
-        "math",
-        {
-         "display": "block"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mn",
-            {},
-            "0,22"
-           ]
-          ]
-         ]
-        ]
-       ],
-       "value": "0,22",
-       "say_parts": [
-        "Bayes teoreminin paydası olarak toplam olasılık formülünden elde edilen 'İlk vapurun gecikme olasılığı' değerini kullanıyoruz. Bu, ",
-        [
-         "math",
-         {
-          "display": "inline"
-         },
-         [
-          [
-           "mrow",
-           {},
-           [
-            [
-             "mi",
-             {},
-             "P"
-            ],
-            [
-             "mo",
-             {
-              "stretchy": "false"
-             },
-             "("
-            ],
-            [
-             "mi",
-             {},
-             "G"
-            ],
-            [
-             "mi",
-             {},
-             "e"
-            ],
-            [
-             "mi",
-             {},
-             "c"
-            ],
-            [
-             "mi",
-             {},
-             "i"
-            ],
-            [
-             "mi",
-             {},
-             "k"
-            ],
-            [
-             "mi",
-             {},
-             "m"
-            ],
-            [
-             "mi",
-             {},
-             "e"
-            ],
-            [
-             "mo",
-             {
-              "stretchy": "false"
-             },
-             ")"
-            ]
-           ]
-          ]
-         ]
-        ],
-        " değeridir."
-       ]
-      },
-      {
-       "say": "Bayes teoremi formülünü kullanarak, vapur geciktiği bilindiğinde sisli olma koşullu olasılığını hesaplıyoruz. Formül, Pay kısmını Payda kısmına bölmektir.",
+       "say": "Gecikme haberi alındığında sisli olma olasılığı hesaplanır.",
        "tree": [
         "math",
         {
@@ -1068,39 +905,364 @@
     }
    },
    {
-    "title": "Bayes Teoremi ile Önsel ve Sonsal Olasılıkların Çevrilmesi",
-    "why": [
-     {
-      "text": "Bazen bir olayın gerçekleşip gerçekleşmediğini doğrudan göremeyiz, sadece başka bir olayın gerçekleşip gerçekleşmediğini biliriz. Örneğin, bir vapurun gecikmesini gördüğünüzde, o gecikmenin sebebi olan havanın sisli olup olmadığını merak edersiniz. Bu durumda, nedenden (sisli hava) sonuca (gecikme) giden olasılıkları biliyoruz ama tam tersini, yani sonucun (gecikme) nedene (sisli hava) dönüşen olasılığını bulmak istiyoruz. İşte bu noktada Bayes teoremi devreye girer ve bize bu dönüşümü sağlar.",
-      "page": null,
-      "quote": "",
-      "start": 0,
-      "end": 0
-     },
-     {
-      "text": "Diyelim ki bir hastalık testi yaptırdınız ve sonuç pozitif çıktı. Testin %95 doğru olduğunu biliyorsunuz ama hastalığın toplumda çok nadir olduğunu da biliyorsunuz. Bu durumda, testin pozitif çıkması sizin gerçekten hasta olduğunuz anlamına gelmez mi? Hayır, çünkü hastalık çok nadir olduğu için pozitif sonuçların çoğu yanlış alarm olabilir. Bayes teoremi, test sonucunu (bilgi) kullanarak hastalık olasılığını (önsel) günceller ve size gerçek riski söyler.",
-      "page": null,
-      "quote": "",
-      "start": 0,
-      "end": 0
-     }
-    ],
+    "title": "Bayes Teoremi ile Önsel ve Sonsal Olasılıklar",
+    "why": [],
     "what": [
      {
-      "text": "Bayes teoremi, bilinen bir olayın gerçekleşmesi koşuluyla başka bir olayın olasılığını, bu koşulu olmayan orijinal olasılığıyla ilişkilendirir. Formülde payda, bilinen olayın gerçekleşme olasılığı ile o olayın koşuluyla diğer olayın olasılığının çarpımıdır. Pay ise, diğer olayın gerçekleşme olasılığı ile bu koşuluyla bilinen olayın olasılığının çarpımıdır. Bu sayede, sonuçtan nedene doğru bir olasılık güncellemesi yapılır.",
-      "page": null,
-      "quote": "",
-      "start": 0,
-      "end": 0
-     },
-     {
-      "text": "Formülün paydası olan P(A) değeri genellikle toplam olasılık formülüyle bulunur. Bu formül, örnek uzayı parçalara ayırarak her parçadaki olasılığı toplayarak A olayının genel olasılığını verir. Böylece, A olayının gerçekleşmesi koşuluyla B olayının olasılığı hesaplanabilir.",
+      "text": "Bayes teoremi, bir olayın gerçekleştiğini gördüğümüzde (A olayı), başka bir olayın (B olayı) gerçekleşme olasılığını bu bilgi ışığında nasıl güncelleyeceğimizi söyler. Önsel olasılık, bilgi gelmeden önceki olasılıktır (P(B)) ve sonsal olasılık, bilgi geldikten sonraki güncellenmiş olasılıktır (P(B | A)).",
       "page": null,
       "quote": "",
       "start": 0,
       "end": 0,
       "text_parts": [
-       "Formülün paydası olan ",
+       "Bayes teoremi, bir olayın gerçekleştiğini gördüğümüzde (A olayı), başka bir olayın (B olayı) gerçekleşme olasılığını bu bilgi ışığında nasıl güncelleyeceğimizi söyler. Önsel olasılık, bilgi gelmeden önceki olasılıktır (",
+       [
+        "math",
+        {
+         "display": "inline"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mi",
+            {},
+            "P"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "("
+           ],
+           [
+            "mi",
+            {},
+            "B"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            ")"
+           ]
+          ]
+         ]
+        ]
+       ],
+       ") ve sonsal olasılık, bilgi geldikten sonraki güncellenmiş olasılıktır (",
+       [
+        "math",
+        {
+         "display": "inline"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mi",
+            {},
+            "P"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "("
+           ],
+           [
+            "mi",
+            {},
+            "B"
+           ],
+           [
+            "mo",
+            {},
+            "∣"
+           ],
+           [
+            "mi",
+            {},
+            "A"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            ")"
+           ]
+          ]
+         ]
+        ]
+       ],
+       ")."
+      ]
+     },
+     {
+      "text": "Toplam olasılık formülü, bir olayın (A) olasılığını, bu olayın gerçekleşebileceği tüm farklı yolların olasılıklarının toplamı olarak hesaplar. Her yol, bir parçadan (B1, B2, ..., Bn) geçer ve bu parçaların olasılıkları ile o parçada A'nın koşullu olasılıkları çarpılarak toplanır.",
+      "page": 7,
+      "quote": "B1, B2, ..., Bn bir parçalanış ise herhangi bir A olayının olasılığı şu toplamla bulunur:\n\nP(A) = P(B1) · P(A | B1) + P(B2) · P(A | B2) + ... + P(Bn) · P(A | Bn)",
+      "start": 1394,
+      "end": 1555,
+      "rects": [
+       {
+        "x": 0.35342558560062837,
+        "y": 0.5219557601024597,
+        "w": 0.49041226099316165,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.540232491745038,
+        "w": 0.1640567461878377,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1862584816867793,
+        "y": 0.56424633679491,
+        "w": 0.49584086568805286,
+        "h": 0.01426078850637269
+       }
+      ],
+      "text_parts": [
+       "Toplam olasılık formülü, bir olayın (A) olasılığını, bu olayın gerçekleşebileceği tüm farklı yolların olasılıklarının toplamı olarak hesaplar. Her yol, bir parçadan (",
+       [
+        "math",
+        {
+         "display": "inline"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "msub",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "B"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "1"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       ", ",
+       [
+        "math",
+        {
+         "display": "inline"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "msub",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "B"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "2"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       ", ..., ",
+       [
+        "math",
+        {
+         "display": "inline"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "msub",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "B"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mi",
+                {},
+                "n"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       ") geçer ve bu parçaların olasılıkları ile o parçada A'nın koşullu olasılıkları çarpılarak toplanır."
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "Bayes teoremi, nedenden sonuca giden olasılıkları (P(A | B)) kullanarak, sonuçtan nedene giden olasılığı (P(B | A)) bulmamızı sağlar. Payda olan P(A) değeri, genellikle toplam olasılık formülü ile hesaplanır çünkü A olayının gerçekleşmesi birden fazla yoldan olabilir. Bu formül, A olayının her parçadaki koşullu olasılığını o parçanın olasılığıyla ağırlıklandırır.",
+      "page": 7,
+      "quote": "Formül, A olayının her parçadaki koşullu olasılığını o parçanın olasılığıyla ağırlıklandırır.",
+      "start": 1557,
+      "end": 1650,
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.5896261491445042,
+        "w": 0.7040991813357076,
+        "h": 0.014260788506372801
+       }
+      ],
+      "text_parts": [
+       "Bayes teoremi, nedenden sonuca giden olasılıkları (",
+       [
+        "math",
+        {
+         "display": "inline"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mi",
+            {},
+            "P"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "("
+           ],
+           [
+            "mi",
+            {},
+            "A"
+           ],
+           [
+            "mo",
+            {},
+            "∣"
+           ],
+           [
+            "mi",
+            {},
+            "B"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            ")"
+           ]
+          ]
+         ]
+        ]
+       ],
+       ") kullanarak, sonuçtan nedene giden olasılığı (",
+       [
+        "math",
+        {
+         "display": "inline"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mi",
+            {},
+            "P"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "("
+           ],
+           [
+            "mi",
+            {},
+            "B"
+           ],
+           [
+            "mo",
+            {},
+            "∣"
+           ],
+           [
+            "mi",
+            {},
+            "A"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            ")"
+           ]
+          ]
+         ]
+        ]
+       ],
+       ") bulmamızı sağlar. Payda olan ",
        [
         "math",
         {
@@ -1139,31 +1301,29 @@
          ]
         ]
        ],
-       " değeri genellikle toplam olasılık formülüyle bulunur. Bu formül, örnek uzayı parçalara ayırarak her parçadaki olasılığı toplayarak A olayının genel olasılığını verir. Böylece, A olayının gerçekleşmesi koşuluyla B olayının olasılığı hesaplanabilir."
+       " değeri, genellikle toplam olasılık formülü ile hesaplanır çünkü A olayının gerçekleşmesi birden fazla yoldan olabilir. Bu formül, A olayının her parçadaki koşullu olasılığını o parçanın olasılığıyla ağırlıklandırır."
       ]
-     }
-    ],
-    "how": [
-     {
-      "text": "Bayes teoremi, önceki olasılıkları (önsel) yeni bilgi (A olayı) ile güncelleyerek son olasılığı (sonsal) bulmamızı sağlar. Formülde, B olayının önsel olasılığı ile A'nın B koşuluyla olasılığının çarpımı alınır. Bu çarpım, A olayının toplam olasılığına bölünerek B'nin A koşuluyla güncellenmiş olasılığı bulunur.",
-      "page": null,
-      "quote": "",
-      "start": 0,
-      "end": 0
      },
      {
-      "text": "Toplam olasılık formülü, A olayının gerçekleşme olasılığını hesaplamak için kullanılır. Bu formül, örnek uzayı parçalara ayırarak her parçadaki koşullu olasılığı o parçanın olasılığıyla çarparak toplar. Böylece, A olayının gerçekleşme olasılığı bulunur ve bu değer Bayes teoreminin paydası olarak kullanılır.",
-      "page": null,
-      "quote": "",
-      "start": 0,
-      "end": 0
-     },
-     {
-      "text": "Bu teoremler, özellikle nadir durumlar ve yanlış alarm gibi durumlarda önemlidir. Örneğin, bir testin sonucunu yorumlarken testin başarısı kadar önsel olasılığa da bakılır. Eğer bir durum nadirse, az görülen yanlış alarmlar bile gerçek alarmlardan sayıca fazla olabilir. Bu durumda, Bayes teoremi ile sonsal olasılık hesaplanarak gerçek durumun ne olduğu belirlenir.",
-      "page": null,
-      "quote": "",
-      "start": 0,
-      "end": 0
+      "text": "Toplam olasılık formülü, örnek uzayı parçalara ayırarak kullanılır. Parçalar birbirinden ayrık olmalı, birleşimleri örnek uzayı (S) vermelidir ve her parçanın olasılığı pozitif olmalıdır. Bu parçalar, A olayının gerçekleşebileceği tüm yolları temsil eder. Her yolun olasılığı, o yoldaki parçanın olasılığı ile A'nın o parçadaki koşullu olasılığının çarpımıyla bulunur.",
+      "page": 7,
+      "quote": "İkişer ikişer ayrık olan, birleşimleri S kümesini veren ve her birinin olasılığı pozitif olan B1, B2, ..., Bn olaylarına örnek uzayın bir parçalanışı denir.",
+      "start": 1211,
+      "end": 1367,
+      "rects": [
+       {
+        "x": 0.30939764402985953,
+        "y": 0.47609999534564124,
+        "w": 0.5296297859529304,
+        "h": 0.014411040196985192
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.494526978678832,
+        "w": 0.614845756639499,
+        "h": 0.014260788506372801
+       }
+      ]
      }
     ],
     "formulas": [
@@ -1327,7 +1487,7 @@
         ]
        ]
       ],
-      "meaning": "B olayının A olayı gerçekleştiği koşuluyla olasılığı, B'nin önsel olasılığı ile A'nın B koşuluyla olasılığının çarpımının, A'nın toplam olasılığına bölünmesiyle bulunur.",
+      "meaning": "Bayes teoremi formülü",
       "symbols": [
        {
         "latex": "P(B \\mid A)",
@@ -1379,7 +1539,7 @@
           ]
          ]
         ],
-        "meaning": "A gerçekleştiğinde B'nin koşullu olasılığı (sonsal olasılık)"
+        "meaning": "A olayı gerçekleştiğinde B olayının koşullu olasılığı (sonsal olasılık)"
        },
        {
         "latex": "P(B)",
@@ -1421,7 +1581,7 @@
           ]
          ]
         ],
-        "meaning": "B olayının önsel olasılığı (bilgi gelmeden önceki olasılık)"
+        "meaning": "B olayının önsel olasılığı"
        },
        {
         "latex": "P(A \\mid B)",
@@ -1473,7 +1633,7 @@
           ]
          ]
         ],
-        "meaning": "B gerçekleştiğinde A'nın koşullu olasılığı"
+        "meaning": "B olayı gerçekleştiğinde A olayının koşullu olasılığı"
        },
        {
         "latex": "P(A)",
@@ -1515,12 +1675,12 @@
           ]
          ]
         ],
-        "meaning": "A olayının toplam olasılığı (genellikle toplam olasılık formülüyle bulunur)"
+        "meaning": "A olayının toplam olasılığı (genellikle toplam olasılık formülü ile bulunur)"
        }
       ]
      },
      {
-      "latex": "P(A) = \\sum_{i=1}^{n} P(B_i) \\cdot P(A \\mid B_i)",
+      "latex": "P(A) = P(B_1) \\cdot P(A \\mid B_1) + P(B_2) \\cdot P(A \\mid B_2) + \\dots + P(B_n) \\cdot P(A \\mid B_n)",
       "tree": [
        "math",
        {
@@ -1561,47 +1721,194 @@
            "="
           ],
           [
-           "munderover",
+           "mi",
+           {},
+           "P"
+          ],
+          [
+           "mo",
+           {
+            "stretchy": "false"
+           },
+           "("
+          ],
+          [
+           "msub",
            {},
            [
             [
-             "mo",
+             "mi",
              {},
-             "∑"
+             "B"
             ],
             [
-             "mrow",
+             "mn",
              {},
-             [
-              [
-               "mi",
-               {},
-               "i"
-              ],
-              [
-               "mo",
-               {},
-               "="
-              ],
-              [
-               "mn",
-               {},
-               "1"
-              ]
-             ]
-            ],
-            [
-             "mrow",
-             {},
-             [
-              [
-               "mi",
-               {},
-               "n"
-              ]
-             ]
+             "1"
             ]
            ]
+          ],
+          [
+           "mo",
+           {
+            "stretchy": "false"
+           },
+           ")"
+          ],
+          [
+           "mo",
+           {},
+           "·"
+          ],
+          [
+           "mi",
+           {},
+           "P"
+          ],
+          [
+           "mo",
+           {
+            "stretchy": "false"
+           },
+           "("
+          ],
+          [
+           "mi",
+           {},
+           "A"
+          ],
+          [
+           "mo",
+           {},
+           "∣"
+          ],
+          [
+           "msub",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "B"
+            ],
+            [
+             "mn",
+             {},
+             "1"
+            ]
+           ]
+          ],
+          [
+           "mo",
+           {
+            "stretchy": "false"
+           },
+           ")"
+          ],
+          [
+           "mo",
+           {},
+           "+"
+          ],
+          [
+           "mi",
+           {},
+           "P"
+          ],
+          [
+           "mo",
+           {
+            "stretchy": "false"
+           },
+           "("
+          ],
+          [
+           "msub",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "B"
+            ],
+            [
+             "mn",
+             {},
+             "2"
+            ]
+           ]
+          ],
+          [
+           "mo",
+           {
+            "stretchy": "false"
+           },
+           ")"
+          ],
+          [
+           "mo",
+           {},
+           "·"
+          ],
+          [
+           "mi",
+           {},
+           "P"
+          ],
+          [
+           "mo",
+           {
+            "stretchy": "false"
+           },
+           "("
+          ],
+          [
+           "mi",
+           {},
+           "A"
+          ],
+          [
+           "mo",
+           {},
+           "∣"
+          ],
+          [
+           "msub",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "B"
+            ],
+            [
+             "mn",
+             {},
+             "2"
+            ]
+           ]
+          ],
+          [
+           "mo",
+           {
+            "stretchy": "false"
+           },
+           ")"
+          ],
+          [
+           "mo",
+           {},
+           "+"
+          ],
+          [
+           "mo",
+           {},
+           "…"
+          ],
+          [
+           "mo",
+           {},
+           "+"
           ],
           [
            "mi",
@@ -1627,7 +1934,7 @@
             [
              "mi",
              {},
-             "i"
+             "n"
             ]
            ]
           ],
@@ -1677,7 +1984,7 @@
             [
              "mi",
              {},
-             "i"
+             "n"
             ]
            ]
           ],
@@ -1692,7 +1999,7 @@
         ]
        ]
       ],
-      "meaning": "A olayının olasılığı, örnek uzayı oluşturan B1, B2, ..., Bn parçaları için her bir parçadaki koşullu olasılığın o parçanın olasılığıyla çarpımının toplamı olarak bulunur.",
+      "meaning": "Toplam olasılık formülü",
       "symbols": [
        {
         "latex": "P(A)",
@@ -1787,7 +2094,47 @@
           ]
          ]
         ],
-        "meaning": "i. parçanın (Bi) olasılığı"
+        "meaning": "i. parçanın (B_i) olasılığı",
+        "meaning_parts": [
+         "i. parçanın (",
+         [
+          "math",
+          {
+           "display": "inline"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "msub",
+              {},
+              [
+               [
+                "mi",
+                {},
+                "B"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mi",
+                  {},
+                  "i"
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ],
+         ") olasılığı"
+        ]
        },
        {
         "latex": "P(A \\mid B_i)",
@@ -1850,58 +2197,36 @@
           ]
          ]
         ],
-        "meaning": "Bi gerçekleştiğinde A'nın koşullu olasılığı"
-       },
-       {
-        "latex": "\\sum_{i=1}^{n}",
-        "tree": [
-         "math",
-         {
-          "display": "block"
-         },
+        "meaning": "B_i parçası gerçekleştiğinde A olayının koşullu olasılığı",
+        "meaning_parts": [
          [
+          "math",
+          {
+           "display": "inline"
+          },
           [
-           "mrow",
-           {},
            [
+            "mrow",
+            {},
             [
-             "munderover",
-             {},
              [
+              "msub",
+              {},
               [
-               "mo",
-               {},
-               "∑"
-              ],
-              [
-               "mrow",
-               {},
                [
-                [
-                 "mi",
-                 {},
-                 "i"
-                ],
-                [
-                 "mo",
-                 {},
-                 "="
-                ],
-                [
-                 "mn",
-                 {},
-                 "1"
-                ]
-               ]
-              ],
-              [
-               "mrow",
-               {},
+                "mi",
+                {},
+                "B"
+               ],
                [
+                "mrow",
+                {},
                 [
-                 "mi",
-                 {},
-                 "n"
+                 [
+                  "mi",
+                  {},
+                  "i"
+                 ]
                 ]
                ]
               ]
@@ -1909,9 +2234,9 @@
             ]
            ]
           ]
-         ]
-        ],
-        "meaning": "n parça için toplam (toplama işlemini gösterir)"
+         ],
+         " parçası gerçekleştiğinde A olayının koşullu olasılığı"
+        ]
        }
       ]
      }
@@ -1919,124 +2244,7 @@
     "solution": {
      "steps": [
       {
-       "say": "Önce, sabah, öğle ve akşam vardiyalarında yanık simit sayısını hesaplamak için her vardiyadaki simit sayısını ve yanık oranını çarparız. Sabah için 0.50 * 0.02, öğle için 0.30 * 0.03, akşam için 0.20 * 0.06 hesaplanır.",
-       "tree": [
-        "math",
-        {
-         "display": "block"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mrow",
-            {},
-            [
-             [
-              "mn",
-              {},
-              "0,5"
-             ],
-             [
-              "mo",
-              {},
-              "⋅"
-             ],
-             [
-              "mn",
-              {},
-              "0,02"
-             ]
-            ]
-           ]
-          ]
-         ]
-        ]
-       ],
-       "value": "0,01"
-      },
-      {
-       "say": "Öğle vardiyası için yanık simit sayısını hesaplamak için 0.30 * 0.03 çarpımı yapılır.",
-       "tree": [
-        "math",
-        {
-         "display": "block"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mrow",
-            {},
-            [
-             [
-              "mn",
-              {},
-              "0,3"
-             ],
-             [
-              "mo",
-              {},
-              "⋅"
-             ],
-             [
-              "mn",
-              {},
-              "0,03"
-             ]
-            ]
-           ]
-          ]
-         ]
-        ]
-       ],
-       "value": "0,009"
-      },
-      {
-       "say": "Akşam vardiyası için yanık simit sayısını hesaplamak için 0.20 * 0.06 çarpımı yapılır.",
-       "tree": [
-        "math",
-        {
-         "display": "block"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mrow",
-            {},
-            [
-             [
-              "mn",
-              {},
-              "0,2"
-             ],
-             [
-              "mo",
-              {},
-              "⋅"
-             ],
-             [
-              "mn",
-              {},
-              "0,06"
-             ]
-            ]
-           ]
-          ]
-         ]
-        ]
-       ],
-       "value": "0,012"
-      },
-      {
-       "say": "Toplam yanık simit sayısını bulmak için sabah, öğle ve akşam vardiyalarındaki yanık simit sayılarını toplarız.",
+       "say": "Vardiyaların paylarının toplamı.",
        "tree": [
         "math",
         {
@@ -2058,7 +2266,7 @@
                [
                 "mn",
                 {},
-                "0,01"
+                "0,5"
                ],
                [
                 "mo",
@@ -2068,7 +2276,7 @@
                [
                 "mn",
                 {},
-                "0,009"
+                "0,3"
                ]
               ]
              ],
@@ -2080,7 +2288,165 @@
              [
               "mn",
               {},
-              "0,012"
+              "0,2"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "1"
+      },
+      {
+       "say": "Yanık simit oranlarının toplamı.",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "0,02"
+               ],
+               [
+                "mo",
+                {},
+                "+"
+               ],
+               [
+                "mn",
+                {},
+                "0,03"
+               ]
+              ]
+             ],
+             [
+              "mo",
+              {},
+              "+"
+             ],
+             [
+              "mn",
+              {},
+              "0,06"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,11"
+      },
+      {
+       "say": "Rastgele seçilen bir simidin yanık olma olasılığı.",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0,5"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "⋅"
+                 ],
+                 [
+                  "mn",
+                  {},
+                  "0,02"
+                 ]
+                ]
+               ],
+               [
+                "mo",
+                {},
+                "+"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0,3"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "⋅"
+                 ],
+                 [
+                  "mn",
+                  {},
+                  "0,03"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mo",
+              {},
+              "+"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "0,2"
+               ],
+               [
+                "mo",
+                {},
+                "⋅"
+               ],
+               [
+                "mn",
+                {},
+                "0,06"
+               ]
+              ]
              ]
             ]
            ]
@@ -2091,7 +2457,671 @@
        "value": "0,031"
       },
       {
-       "say": "Yanık çıkan bir simidin akşam vardiyasından gelme olasılığını bulmak için akşam vardiyasındaki yanık simit sayısını toplam yanık simit sayısına böleriz.",
+       "say": "Yanık çıkan bir simidin akşam vardiyasından gelme olasılığı.",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0,2"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "⋅"
+                 ],
+                 [
+                  "mn",
+                  {},
+                  "0,06"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mrow",
+                    {},
+                    [
+                     [
+                      "mn",
+                      {},
+                      "0,5"
+                     ],
+                     [
+                      "mo",
+                      {},
+                      "⋅"
+                     ],
+                     [
+                      "mn",
+                      {},
+                      "0,02"
+                     ]
+                    ]
+                   ],
+                   [
+                    "mo",
+                    {},
+                    "+"
+                   ],
+                   [
+                    "mrow",
+                    {},
+                    [
+                     [
+                      "mn",
+                      {},
+                      "0,3"
+                     ],
+                     [
+                      "mo",
+                      {},
+                      "⋅"
+                     ],
+                     [
+                      "mn",
+                      {},
+                      "0,03"
+                     ]
+                    ]
+                   ]
+                  ]
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "+"
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "0,2"
+                   ],
+                   [
+                    "mo",
+                    {},
+                    "⋅"
+                   ],
+                   [
+                    "mn",
+                    {},
+                    "0,06"
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,3871"
+      }
+     ],
+     "status": "matches",
+     "note": "0,387",
+     "agreed": true,
+     "problem": "Bir fırında simitlerin %50'si sabah, %30'u öğle, %20'si akşam vardiyasında pişiyor. Yanık simit oranı sabah %2, öğle %3, akşam %6'dır. Rastgele alınan bir simidin yanık olma olasılığı ve yanık çıkan bir simidin akşam vardiyasından gelme olasılığı bulunur."
+    }
+   },
+   {
+    "title": "Nadir Durumlarda Yanlış Alarmların Etkisi",
+    "why": [],
+    "what": [
+     {
+      "text": "Nadir durumlar ve yanlış alarmlar, bir olayın nadir olması durumunda bile testin yüksek doğruluğuna rağmen, yanlış alarmların gerçek alarmlardan daha fazla olabileceği durumdur. Bu durum, Bayes teoremi ile önsel olasılığın sonsal olasılığa nasıl dönüştüğünü gösterir.",
+      "page": 8,
+      "quote": "Aranan durum nadirse, az görülen yanlış alarmlar bile gerçek alarmlardan sayıca fazla olabilir. Bir testin sonucunu yorumlarken testin başarısı kadar önsel olasılığa da bakılır.",
+      "start": 1136,
+      "end": 1313,
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.3889318304636046,
+        "w": 0.6796993554678589,
+        "h": 0.014260752257472753
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.4072085621061829,
+        "w": 0.687581525892431,
+        "h": 0.014260788506372746
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "Bayes teoremi, bir testin sonucuna göre bir olayın olasılığını hesaplamak için kullanılır. Örneğin, kapı alarmı çaldığında, kayıtsız kitap olma olasılığını hesaplamak için Bayes teoremi kullanılır. Bu durumda, alarmın çalma olasılığı, kayıtsız kitap olan çıkışların oranı ve alarmın yanlış çalma olasılığı kullanılır.",
+      "page": null,
+      "quote": "",
+      "start": 0,
+      "end": 0
+     },
+     {
+      "text": "Bayes teoremi, nadir durumlarda yanlış alarmların etkisini göstermek için kullanılır. Örneğin, kapı alarmı çaldığında, kayıtsız kitap olma olasılığı, toplam alarm sayısına göre hesaplanır. Bu durumda, alarmın çalma olasılığı, kayıtsız kitap olan çıkışların oranı ve alarmın yanlış çalma olasılığı kullanılır.",
+      "page": null,
+      "quote": "",
+      "start": 0,
+      "end": 0
+     }
+    ],
+    "formulas": [
+     {
+      "latex": "P(A \\mid B) = \\frac{P(B \\mid A) \\cdot P(A)}{P(B)}",
+      "tree": [
+       "math",
+       {
+        "display": "block"
+       },
+       [
+        [
+         "mrow",
+         {},
+         [
+          [
+           "mi",
+           {},
+           "P"
+          ],
+          [
+           "mo",
+           {
+            "stretchy": "false"
+           },
+           "("
+          ],
+          [
+           "mi",
+           {},
+           "A"
+          ],
+          [
+           "mo",
+           {},
+           "∣"
+          ],
+          [
+           "mi",
+           {},
+           "B"
+          ],
+          [
+           "mo",
+           {
+            "stretchy": "false"
+           },
+           ")"
+          ],
+          [
+           "mo",
+           {},
+           "="
+          ],
+          [
+           "mfrac",
+           {},
+           [
+            [
+             "mrow",
+             {},
+             [
+              [
+               "mi",
+               {},
+               "P"
+              ],
+              [
+               "mo",
+               {
+                "stretchy": "false"
+               },
+               "("
+              ],
+              [
+               "mi",
+               {},
+               "B"
+              ],
+              [
+               "mo",
+               {},
+               "∣"
+              ],
+              [
+               "mi",
+               {},
+               "A"
+              ],
+              [
+               "mo",
+               {
+                "stretchy": "false"
+               },
+               ")"
+              ],
+              [
+               "mo",
+               {},
+               "·"
+              ],
+              [
+               "mi",
+               {},
+               "P"
+              ],
+              [
+               "mo",
+               {
+                "stretchy": "false"
+               },
+               "("
+              ],
+              [
+               "mi",
+               {},
+               "A"
+              ],
+              [
+               "mo",
+               {
+                "stretchy": "false"
+               },
+               ")"
+              ]
+             ]
+            ],
+            [
+             "mrow",
+             {},
+             [
+              [
+               "mi",
+               {},
+               "P"
+              ],
+              [
+               "mo",
+               {
+                "stretchy": "false"
+               },
+               "("
+              ],
+              [
+               "mi",
+               {},
+               "B"
+              ],
+              [
+               "mo",
+               {
+                "stretchy": "false"
+               },
+               ")"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      "meaning": "Bayes teoremi ile bir olayın olasılığını, başka bir olayın gerçekleştiği bilindiğinde hesaplamak için kullanılır.",
+      "symbols": [
+       {
+        "latex": "P(A \\mid B)",
+        "tree": [
+         "math",
+         {
+          "display": "block"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "A"
+            ],
+            [
+             "mo",
+             {},
+             "∣"
+            ],
+            [
+             "mi",
+             {},
+             "B"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ],
+        "meaning": "B olayı gerçekleştiğinde A olayının olasılığı (sonsal olasılık)"
+       },
+       {
+        "latex": "P(B \\mid A)",
+        "tree": [
+         "math",
+         {
+          "display": "block"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "B"
+            ],
+            [
+             "mo",
+             {},
+             "∣"
+            ],
+            [
+             "mi",
+             {},
+             "A"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ],
+        "meaning": "A olayı gerçekleştiğinde B olayının olasılığı (testin doğruluğu)"
+       },
+       {
+        "latex": "P(A)",
+        "tree": [
+         "math",
+         {
+          "display": "block"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "A"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ],
+        "meaning": "A olayının önsel olasılığı (nadiren gerçekleşen durum)"
+       },
+       {
+        "latex": "P(B)",
+        "tree": [
+         "math",
+         {
+          "display": "block"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "B"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ],
+        "meaning": "B olayının toplam olasılığı (toplam alarm olasılığı)"
+       }
+      ]
+     }
+    ],
+    "solution": {
+     "steps": [
+      {
+       "say": "Kayıtsız kitaplı çıkışlarda alarmın kaç kez çaldığı.",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mn",
+              {},
+              "100"
+             ],
+             [
+              "mo",
+              {},
+              "⋅"
+             ],
+             [
+              "mn",
+              {},
+              "0,95"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "95"
+      },
+      {
+       "say": "Kayıtsız kitap olmayan çıkışlarda alarmın kaç kez yanlışlıkla çaldığı.",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mn",
+              {},
+              "9900"
+             ],
+             [
+              "mo",
+              {},
+              "⋅"
+             ],
+             [
+              "mn",
+              {},
+              "0,04"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "396"
+      },
+      {
+       "say": "Gerçek ve yanlış alarmların toplam sayısı.",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mn",
+              {},
+              "95"
+             ],
+             [
+              "mo",
+              {},
+              "+"
+             ],
+             [
+              "mn",
+              {},
+              "396"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "491"
+      },
+      {
+       "say": "Alarm çaldığında gerçek bir alarmın olasılığı.",
        "tree": [
         "math",
         {
@@ -2113,7 +3143,7 @@
                [
                 "mn",
                 {},
-                "0,012"
+                "95"
                ]
               ]
              ],
@@ -2124,7 +3154,7 @@
                [
                 "mn",
                 {},
-                "0,031"
+                "491"
                ]
               ]
              ]
@@ -2134,923 +3164,324 @@
          ]
         ]
        ],
-       "value": "0,3871"
+       "value": "0,1935"
       }
      ],
      "status": "matches",
-     "note": "0,387",
+     "note": "0,193",
      "agreed": true,
-     "problem": "Bir fırında simitlerin %50'si sabah, %30'u öğle, %20'si akşam vardiyasında pişiyor. Yanık simit oranı sabah %2, öğle %3, akşam %6'dır. Rastgele alınan bir simidin yanık olma olasılığı ve yanık çıkan bir simidin akşam vardiyasından gelme olasılığı bulunur."
+     "problem": "On bin çıkış düşünelim. Çıkışların 100'ünde kayıtsız kitap vardır ve alarm bunların 95'inde çalar. Kalan 9900 çıkışın 396'sında alarm yanlışlıkla çalar. Alarm çaldığında çantada kayıtsız kitap olma olasılığı nedir?"
     }
-   },
-   {
-    "title": "Nadir Durumlarda Yanlış Alarmların Etkisi",
-    "why": [
-     {
-      "text": "Bu durum, nadir bir olayın varlığından bahsederken testin başarısındaki yüksek oranlara odaklanmamızın neden yanıltıcı olduğunu gösterir. Aranan durum ne kadar nadir olursa, yanlış alarmların sayısı gerçek alarmların sayısını geçebilir. Bu yüzden bir test sonucunu yorumlarken sadece testin başarısını değil, o durumun başlangıçtaki (önsel) olasılığını da mutlaka göz önünde bulundurmalıyız.",
-      "page": null,
-      "quote": "",
-      "start": 0,
-      "end": 0
-     },
-     {
-      "text": "Örnek 14'te kapı alarmı olayı tam olarak bu durumu anlatır. Kütüphaneden çıkanların %1'inin çantasında ödünç kaydı yapılmamış bir kitap vardır. Kapı alarmı böyle bir kitabı 0,95 olasılıkla yakalar; çantada kayıtsız kitap yokken de 0,04 olasılıkla yanlışlıkla çalar. On bin çıkış düşünelim ve beklenen sayıları yazalım. Çıkışların 100'ünde kayıtsız kitap vardır ve alarm bunların 95'inde çalar. Kalan 9900 çıkışın 396'sında alarm yanlışlıkla çalar. Böylece 95 + 396 = 491 alarmın yalnızca 95'i gerçektir. Alarm çaldığında çantada kayıtsız kitap olma olasılığı 95/491 ≈ 0,193 bulunur.",
-      "page": 8,
-      "quote": "On bin çıkış düşünelim ve beklenen sayıları yazalım. Çıkışların 100’ünde kayıtsız kitap vardır ve alarm bunların 95’inde çalar. Kalan 9900 çıkışın 396’sında alarm yanlışlıkla çalar. Böylece 95 + 396 = 491 alarmın yalnızca 95’i gerçektir. Alarm çaldığında çantada kayıtsız kitap olma olasılığı 95/491 ≈ 0,193 bulunur.",
-      "start": 731,
-      "end": 1047,
-      "rects": [
-       {
-        "x": 0.6853448956946046,
-        "y": 0.2694363890527742,
-        "w": 0.09508789595657541,
-        "h": 0.014260752257472753
-       },
-       {
-        "x": 0.17853089352911594,
-        "y": 0.28771315694425253,
-        "w": 0.6592213769395965,
-        "h": 0.014260752257472697
-       },
-       {
-        "x": 0.17853089352911594,
-        "y": 0.30598992483573084,
-        "w": 0.6339522196730338,
-        "h": 0.014260752257472753
-       },
-       {
-        "x": 0.17853089352911594,
-        "y": 0.3242666202294091,
-        "w": 0.6327157153382115,
-        "h": 0.014260752257472753
-       },
-       {
-        "x": 0.17853089352911594,
-        "y": 0.3425433156230874,
-        "w": 0.4031483988918276,
-        "h": 0.014260752257472753
-       }
-      ],
-      "text_parts": [
-       "Örnek 14'te kapı alarmı olayı tam olarak bu durumu anlatır. Kütüphaneden çıkanların %1'inin çantasında ödünç kaydı yapılmamış bir kitap vardır. Kapı alarmı böyle bir kitabı 0,95 olasılıkla yakalar; çantada kayıtsız kitap yokken de 0,04 olasılıkla yanlışlıkla çalar. ",
-       [
-        "math",
-        {
-         "display": "inline"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "msub",
-            {},
-            [
-             [
-              "mi",
-              {},
-              "O"
-             ],
-             [
-              "mrow",
-              {},
-              [
-               [
-                "mi",
-                {},
-                "n"
-               ]
-              ]
-             ]
-            ]
-           ]
-          ]
-         ]
-        ]
-       ],
-       " bin çıkış düşünelim ve beklenen sayıları yazalım. Çıkışların 100'ünde kayıtsız kitap vardır ve alarm bunların 95'inde çalar. Kalan 9900 çıkışın 396'sında alarm yanlışlıkla çalar. Böylece 95 + 396 = 491 alarmın yalnızca 95'i gerçektir. Alarm çaldığında çantada kayıtsız kitap olma olasılığı 95/491 ≈ 0,193 bulunur."
-      ]
-     }
-    ],
-    "what": [
-     {
-      "text": "Nadir durumlar ve yanlış alarm kavramı, Bayes teoremi ile hesaplanan sonsal olasılığın, önsel olasılığın düşük olması durumunda testin hassasiyetine rağmen beklenen değerlerden çok düşük kalabileceğini ifade eder.",
-      "page": 8,
-      "quote": "Alarmın 0,95’lik yakalama oranı ile 0,193’lük sonsal olasılık birbirinden çok uzaktır. Aranan durum nadirse, az görülen yanlış alarmlar bile gerçek alarmlardan sayıca fazla olabilir. Bir testin sonucunu yorumlarken testin başarısı kadar önsel olasılığa da bakılır.",
-      "start": 1049,
-      "end": 1313,
-      "rects": [
-       {
-        "x": 0.1476205280817585,
-        "y": 0.3706550625721262,
-        "w": 0.6580041617442898,
-        "h": 0.014260752257472753
-       },
-       {
-        "x": 0.1476205280817585,
-        "y": 0.3889318304636046,
-        "w": 0.6796993554678589,
-        "h": 0.014260752257472753
-       },
-       {
-        "x": 0.1476205280817585,
-        "y": 0.4072085621061829,
-        "w": 0.687581525892431,
-        "h": 0.014260788506372746
-       }
-      ]
-     }
-    ],
-    "how": [
-     {
-      "text": "Bu kavramı kullanırken önce olayların örnek uzayı nasıl parçaladığını hatırlamalıyız. İkişer ikişer ayrık olan, birleşimleri S kümesini veren ve her birinin olasılığı pozitif olan B_1, B_2, ..., B_n olaylarına örnek uzayın bir parçalanışı denir. Toplam olasılık formülü, A olayının olasılığını bulmak için bu parçaları ayrı ayrı hesaplayıp toplar: P(A) = P(B_1) \\cdot P(A \\mid B_1) + P(B_2) \\cdot P(A \\mid B_2) + ... + P(B_n) \\cdot P(A \\mid B_n).",
-      "page": null,
-      "quote": "",
-      "start": 0,
-      "end": 0,
-      "text_parts": [
-       "Bu kavramı kullanırken önce olayların örnek uzayı nasıl parçaladığını hatırlamalıyız. İkişer ikişer ayrık olan, birleşimleri S kümesini veren ve her birinin olasılığı pozitif olan ",
-       [
-        "math",
-        {
-         "display": "inline"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "msub",
-            {},
-            [
-             [
-              "mi",
-              {},
-              "B"
-             ],
-             [
-              "mrow",
-              {},
-              [
-               [
-                "mn",
-                {},
-                "1"
-               ]
-              ]
-             ]
-            ]
-           ]
-          ]
-         ]
-        ]
-       ],
-       ", ",
-       [
-        "math",
-        {
-         "display": "inline"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "msub",
-            {},
-            [
-             [
-              "mi",
-              {},
-              "B"
-             ],
-             [
-              "mrow",
-              {},
-              [
-               [
-                "mn",
-                {},
-                "2"
-               ]
-              ]
-             ]
-            ]
-           ]
-          ]
-         ]
-        ]
-       ],
-       ", ..., ",
-       [
-        "math",
-        {
-         "display": "inline"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "msub",
-            {},
-            [
-             [
-              "mi",
-              {},
-              "B"
-             ],
-             [
-              "mrow",
-              {},
-              [
-               [
-                "mi",
-                {},
-                "n"
-               ]
-              ]
-             ]
-            ]
-           ]
-          ]
-         ]
-        ]
-       ],
-       " olaylarına örnek uzayın bir parçalanışı denir. Toplam olasılık formülü, A olayının olasılığını bulmak için bu parçaları ayrı ayrı hesaplayıp toplar: ",
-       [
-        "math",
-        {
-         "display": "inline"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mi",
-            {},
-            "P"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            "("
-           ],
-           [
-            "mi",
-            {},
-            "A"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            ")"
-           ]
-          ]
-         ]
-        ]
-       ],
-       " = ",
-       [
-        "math",
-        {
-         "display": "inline"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mi",
-            {},
-            "P"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            "("
-           ],
-           [
-            "msub",
-            {},
-            [
-             [
-              "mi",
-              {},
-              "B"
-             ],
-             [
-              "mn",
-              {},
-              "1"
-             ]
-            ]
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            ")"
-           ]
-          ]
-         ]
-        ]
-       ],
-       " \\cdot ",
-       [
-        "math",
-        {
-         "display": "inline"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mi",
-            {},
-            "P"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            "("
-           ],
-           [
-            "mi",
-            {},
-            "A"
-           ],
-           [
-            "mo",
-            {},
-            "∣"
-           ],
-           [
-            "msub",
-            {},
-            [
-             [
-              "mi",
-              {},
-              "B"
-             ],
-             [
-              "mn",
-              {},
-              "1"
-             ]
-            ]
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            ")"
-           ]
-          ]
-         ]
-        ]
-       ],
-       " + ",
-       [
-        "math",
-        {
-         "display": "inline"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mi",
-            {},
-            "P"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            "("
-           ],
-           [
-            "msub",
-            {},
-            [
-             [
-              "mi",
-              {},
-              "B"
-             ],
-             [
-              "mn",
-              {},
-              "2"
-             ]
-            ]
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            ")"
-           ]
-          ]
-         ]
-        ]
-       ],
-       " \\cdot ",
-       [
-        "math",
-        {
-         "display": "inline"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mi",
-            {},
-            "P"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            "("
-           ],
-           [
-            "mi",
-            {},
-            "A"
-           ],
-           [
-            "mo",
-            {},
-            "∣"
-           ],
-           [
-            "msub",
-            {},
-            [
-             [
-              "mi",
-              {},
-              "B"
-             ],
-             [
-              "mn",
-              {},
-              "2"
-             ]
-            ]
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            ")"
-           ]
-          ]
-         ]
-        ]
-       ],
-       " + ... + ",
-       [
-        "math",
-        {
-         "display": "inline"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mi",
-            {},
-            "P"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            "("
-           ],
-           [
-            "msub",
-            {},
-            [
-             [
-              "mi",
-              {},
-              "B"
-             ],
-             [
-              "mi",
-              {},
-              "n"
-             ]
-            ]
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            ")"
-           ]
-          ]
-         ]
-        ]
-       ],
-       " \\cdot ",
-       [
-        "math",
-        {
-         "display": "inline"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mi",
-            {},
-            "P"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            "("
-           ],
-           [
-            "mi",
-            {},
-            "A"
-           ],
-           [
-            "mo",
-            {},
-            "∣"
-           ],
-           [
-            "msub",
-            {},
-            [
-             [
-              "mi",
-              {},
-              "B"
-             ],
-             [
-              "mi",
-              {},
-              "n"
-             ]
-            ]
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            ")"
-           ]
-          ]
-         ]
-        ]
-       ],
-       "."
-      ]
-     },
-     {
-      "text": "Bayes teoremi ise bu toplam olasılığı kullanarak nedenden sonuca değil, sonuçtan nedene giden olasılığı bulmamızı sağlar. Olasılıkları pozitif olan A ve B olayları için koşul şöyle çevrilir: P(B \\mid A) = P(B) \\cdot P(A \\mid B) / P(A). Burada paydadaki P(A) değeri genellikle toplam olasılık formülü ile bulunur.",
-      "page": null,
-      "quote": "",
-      "start": 0,
-      "end": 0,
-      "text_parts": [
-       "Bayes teoremi ise bu toplam olasılığı kullanarak nedenden sonuca değil, sonuçtan nedene giden olasılığı bulmamızı sağlar. Olasılıkları pozitif olan A ve B olayları için koşul şöyle çevrilir: ",
-       [
-        "math",
-        {
-         "display": "inline"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mi",
-            {},
-            "P"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            "("
-           ],
-           [
-            "mi",
-            {},
-            "B"
-           ],
-           [
-            "mo",
-            {},
-            "∣"
-           ],
-           [
-            "mi",
-            {},
-            "A"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            ")"
-           ]
-          ]
-         ]
-        ]
-       ],
-       " = ",
-       [
-        "math",
-        {
-         "display": "inline"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mi",
-            {},
-            "P"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            "("
-           ],
-           [
-            "mi",
-            {},
-            "B"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            ")"
-           ]
-          ]
-         ]
-        ]
-       ],
-       " \\cdot ",
-       [
-        "math",
-        {
-         "display": "inline"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mi",
-            {},
-            "P"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            "("
-           ],
-           [
-            "mi",
-            {},
-            "A"
-           ],
-           [
-            "mo",
-            {},
-            "∣"
-           ],
-           [
-            "mi",
-            {},
-            "B"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            ")"
-           ]
-          ]
-         ]
-        ]
-       ],
-       " / ",
-       [
-        "math",
-        {
-         "display": "inline"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mi",
-            {},
-            "P"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            "("
-           ],
-           [
-            "mi",
-            {},
-            "A"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            ")"
-           ]
-          ]
-         ]
-        ]
-       ],
-       ". Burada paydadaki ",
-       [
-        "math",
-        {
-         "display": "inline"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mi",
-            {},
-            "P"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            "("
-           ],
-           [
-            "mi",
-            {},
-            "A"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            ")"
-           ]
-          ]
-         ]
-        ]
-       ],
-       " değeri genellikle toplam olasılık formülü ile bulunur."
-      ]
-     }
-    ],
-    "formulas": [],
-    "solution": null
    }
   ],
-  "mistake": "Öğrenciler genellikle toplam olasılık formülünde paydada $P(A)$ yerine sadece bir parçanın olasılığını veya koşullu olasılığı yazarak hata yaparlar. Bu hata, tüm olası yolların ağırlıklı toplamının hesaplanmadığı anlamına gelir ve sonuç yanlış olur. Ayrıca nadir durumlarda (örneğin kapı alarmı örneğinde) yüksek yakalama oranına rağmen sonsal olasılığın çok düşük çıkmasını anlamakta zorlanırlar; çünkü önsel olasılığın etkisini göz ardı ederler.",
+  "mistake": "",
   "check": {
-   "question": "Bir kapı alarmı sistemi, çantada kayıtsız kitap olan çıkışların %95'inde çalarken, hiç kitap olmayan çıkışların %4'ünde yanlışlıkla çalar. Eğer kütüphaneden çıkanların sadece %1'i kayıtsız kitap taşıyorsa, alarm çaldığında birinin gerçekten kayıtsız kitap taşıma olasılığı neden alarmın yüksek yakalama oranına rağmen oldukça düşüktür?",
+   "question": "Bir şirkete e-postalar A, B ve C sunucularından geliyor. Gelen e-postalardaki payları: A için %70, B için %10, C için %20. İstenmeyen e-posta oranları: A için %6, B için %9, C için %8. Rastgele seçilen bir e-postanın hem C sunucusundan gelmiş hem de istenmeyen olma olasılığı kaçtır?",
    "options": [
-    "Çünkü toplam olasılık formülünde paydaki değerler, çarpanların toplamı yerine çarpımı olarak hesaplandığı için sonuç küçülür",
-    "Çünkü nadir olan gerçek durumlar (kayıtsız kitap taşıyanlar), çok sık olan normal durumlardaki (kitap taşımayanlar) hatalı alarmların sayısını karşılayamaz",
-    "Çünkü alarmın yanlış alarm oranı, gerçek alarm oranından çok daha düşük olduğu için güvenilmez bir sisteme dönüşür",
-    "Çünkü Bayes teoreminde önsel olasılık olarak kullanılan %1 değerinin, sonsal olasılığı doğrudan etkilemediği varsayılır"
+    "0,08",
+    "0,067",
+    "0,2388",
+    "0,016"
    ],
-   "answer": "Çünkü nadir olan gerçek durumlar (kayıtsız kitap taşıyanlar), çok sık olan normal durumlardaki (kitap taşımayanlar) hatalı alarmların sayısını karşılayamaz",
-   "why": "Bayes teoremi ve toplam olasılık formülü, nadir durumların (önsel olasılığının düşük olduğu olayların) oluşturduğu gerçek alarm sayısının, sık durumların (önsel olasılığının yüksek olduğu olayların) oluşturduğu yanlış alarm sayısından çok daha az olabileceğini gösterir; bu durumda toplam alarmların büyük bir kısmı yanlış alarmlardan oluşur.",
-   "steps": null,
+   "answer": "0,016",
+   "why": "",
+   "steps": [
+    {
+     "say": "Pay × koşullu olasılık",
+     "tree": [
+      "math",
+      {
+       "display": "block"
+      },
+      [
+       [
+        "mrow",
+        {},
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mn",
+            {},
+            "0,2"
+           ],
+           [
+            "mo",
+            {},
+            "⋅"
+           ],
+           [
+            "mn",
+            {},
+            "0,08"
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     "value": "0,016"
+    }
+   ],
+   "notes": {
+    "0,08": "Payla çarpmayı unutmak",
+    "0,2388": "Sonsal olasılığı hesaplamak",
+    "0,067": "Toplam olasılığı vermek"
+   },
+   "prompt_parts": [
+    [
+     "Bir şirkete e-postalar A, B ve C sunucularından geliyor. Gelen e-postalardaki payları: A için %70, B için %10, C için %20. İstenmeyen e-posta oranları: A için %6, B için %9, C için %8. Rastgele seçilen bir e-postanın hem C sunucusundan gelmiş hem de istenmeyen olma olasılığı kaçtır?"
+    ]
+   ],
    "options_parts": [
     [
-     "Çünkü toplam olasılık formülünde paydaki değerler, çarpanların toplamı yerine çarpımı olarak hesaplandığı için sonuç küçülür"
+     "0,08"
     ],
     [
-     "Çünkü nadir olan gerçek durumlar (kayıtsız kitap taşıyanlar), çok sık olan normal durumlardaki (kitap taşımayanlar) hatalı alarmların sayısını karşılayamaz"
+     "0,067"
     ],
     [
-     "Çünkü alarmın yanlış alarm oranı, gerçek alarm oranından çok daha düşük olduğu için güvenilmez bir sisteme dönüşür"
+     "0,2388"
     ],
     [
-     "Çünkü Bayes teoreminde önsel olasılık olarak kullanılan %1 değerinin, sonsal olasılığı doğrudan etkilemediği varsayılır"
+     "0,016"
     ]
    ]
   },
-  "mistake_parts": [
-   "Öğrenciler genellikle toplam olasılık formülünde paydada ",
-   [
-    "math",
-    {
-     "display": "inline"
-    },
-    [
+  "examples": [],
+  "unsolved": [],
+  "own_examples": [
+   {
+    "prompt_parts": [
      [
-      "mrow",
-      {},
-      [
-       [
-        "mi",
-        {},
-        "P"
-       ],
-       [
-        "mo",
-        {
-         "stretchy": "false"
-        },
-        "("
-       ],
-       [
-        "mi",
-        {},
-        "A"
-       ],
-       [
-        "mo",
-        {
-         "stretchy": "false"
-        },
-        ")"
-       ]
-      ]
+      "Bir şirkete e-postalar A, B ve C sunucularından geliyor. Gelen e-postalardaki payları: A için %20, B için %35, C için %45. İstenmeyen e-posta oranları: A için %9, B için %7, C için %10. Rastgele seçilen bir e-postanın istenmeyen olduğu görülüyor. Bu e-postanın B sunucusundan gelmiş olma olasılığı kaçtır?"
      ]
-    ]
-   ],
-   " yerine sadece bir parçanın olasılığını veya koşullu olasılığı yazarak hata yaparlar. Bu hata, tüm olası yolların ağırlıklı toplamının hesaplanmadığı anlamına gelir ve sonuç yanlış olur. Ayrıca nadir durumlarda (örneğin kapı alarmı örneğinde) yüksek yakalama oranına rağmen sonsal olasılığın çok düşük çıkmasını anlamakta zorlanırlar; çünkü önsel olasılığın etkisini göz ardı ederler."
+    ],
+    "steps": [
+     {
+      "say": "A: pay × olasılık",
+      "tree": [
+       "math",
+       {
+        "display": "block"
+       },
+       [
+        [
+         "mrow",
+         {},
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mn",
+             {},
+             "0,2"
+            ],
+            [
+             "mo",
+             {},
+             "⋅"
+            ],
+            [
+             "mn",
+             {},
+             "0,09"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      "value": "0,018"
+     },
+     {
+      "say": "B: pay × olasılık",
+      "tree": [
+       "math",
+       {
+        "display": "block"
+       },
+       [
+        [
+         "mrow",
+         {},
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mn",
+             {},
+             "0,35"
+            ],
+            [
+             "mo",
+             {},
+             "⋅"
+            ],
+            [
+             "mn",
+             {},
+             "0,07"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      "value": "0,0245"
+     },
+     {
+      "say": "C: pay × olasılık",
+      "tree": [
+       "math",
+       {
+        "display": "block"
+       },
+       [
+        [
+         "mrow",
+         {},
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mn",
+             {},
+             "0,45"
+            ],
+            [
+             "mo",
+             {},
+             "⋅"
+            ],
+            [
+             "mn",
+             {},
+             "0,1"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      "value": "0,045"
+     },
+     {
+      "say": "Toplam olasılık",
+      "tree": [
+       "math",
+       {
+        "display": "block"
+       },
+       [
+        [
+         "mrow",
+         {},
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mrow",
+             {},
+             [
+              [
+               "mn",
+               {},
+               "0,018"
+              ],
+              [
+               "mo",
+               {},
+               "+"
+              ],
+              [
+               "mn",
+               {},
+               "0,0245"
+              ]
+             ]
+            ],
+            [
+             "mo",
+             {},
+             "+"
+            ],
+            [
+             "mn",
+             {},
+             "0,045"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      "value": "0,0875"
+     },
+     {
+      "say": "Bayes kuralı",
+      "tree": [
+       "math",
+       {
+        "display": "block"
+       },
+       [
+        [
+         "mrow",
+         {},
+         [
+          [
+           "mfrac",
+           {},
+           [
+            [
+             "mrow",
+             {},
+             [
+              [
+               "mn",
+               {},
+               "0,0245"
+              ]
+             ]
+            ],
+            [
+             "mrow",
+             {},
+             [
+              [
+               "mn",
+               {},
+               "0,0875"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      "value": "0,28"
+     }
+    ],
+    "answer": "0,28"
+   }
   ]
  },
  "ask": {
@@ -3059,43 +3490,18 @@
    "status": "answered",
    "sentences": [
     {
-     "text": "Toplam olasılık kuralı, bir olayın birden fazla farklı yoldan gerçekleşebileceği durumlarda, her yolun olasılığını ayrı ayrı hesaplayıp bunları toplayarak o olayın genel olasılığını bulmamızı sağlar.",
-     "page": 7,
-     "quote": "Bir olaya birden fazla yoldan ulaşılabiliyorsa, olasılığını bulmak için yolları ayrı ayrı hesaplayıp toplarız.",
-     "start": 1024,
-     "end": 1134,
-     "rects": [
-      {
-       "x": 0.1476205280817585,
-       "y": 0.43054473397004767,
-       "w": 0.6627758206424027,
-       "h": 0.014260788506372746
-      },
-      {
-       "x": 0.1476205280817585,
-       "y": 0.448821465612626,
-       "w": 0.15404951497373373,
-       "h": 0.014260788506372746
-      }
-     ]
-    },
-    {
-     "text": "Bu işlemi yapabilmek için önce örnek uzayı, olayın gerçekleşmesini engelleyen veya imkansız kılmayan parçalara ayırmamız gerekir.",
+     "text": "Toplam olasılık kuralı, bir olayın birden fazla farklı yoldan gerçekleşebileceği durumlarda bu olayın toplam olasılığını bulmamızı sağlar.",
      "page": null
     },
     {
-     "text": "Bu parçalar birbirinden ayrık olmalı, birleşimleri tüm örnek uzayı S'yi vermelidir ve her birinin olasılığı pozitiftir.",
+     "text": "Kural, her bir parçanın olasılığını, o parça içinde olayın gerçekleşme koşullu olasılığıyla çarparak toplar ve böylece ağırlıklı bir sonuç verir.",
      "page": null
     },
     {
-     "text": "Kuralın formülü, A olayının her bir parçadaki koşullu olasılığını, o parçanın kendi olasılığıyla çarparak ağırlıklandırır ve bunları toplar.",
-     "page": null
-    },
-    {
-     "text": "Matematiksel olarak bu işlem $P(A) = P(B_1) \\cdot P(A \\mid B_1) + P(B_2) \\cdot P(A \\mid B_2) + ... + P(B_n) \\cdot P(A \\mid B_n)$ şeklinde ifade edilir.",
+     "text": "Matematiksel olarak bu işlem, $P(A) = P(B_1) \\cdot P(A \\mid B_1) + P(B_2) \\cdot P(A \\mid B_2) + \\dots + P(B_n) \\cdot P(A \\mid B_n)$ şeklinde ifade edilir.",
      "page": null,
      "text_parts": [
-      "Matematiksel olarak bu işlem ",
+      "Matematiksel olarak bu işlem, ",
       [
        "math",
        {
@@ -3318,17 +3724,7 @@
           [
            "mo",
            {},
-           "."
-          ],
-          [
-           "mo",
-           {},
-           "."
-          ],
-          [
-           "mo",
-           {},
-           "."
+           "…"
           ],
           [
            "mo",
@@ -3428,13 +3824,214 @@
      ]
     },
     {
-     "text": "Örneğin, sabahın sisli veya sissiz olması gibi iki durum varsa, ilk vapurun gecikme olasılığını bulmak için sisli günlerdeki gecikme olasılığını sisli günün olasılığıyla, sissiz günlerdeki gecikme olasılığını da sissiz günün olasılığıyla çâ",
+     "text": "Burada $B_1, B_2, \\dots, B_n$ örnek uzayın parçalanışı oluştururken, $P(A \\mid B_i)$ ise $B_i$ gerçekleştiğinde $A$ olayının olasılığını temsil eder.",
+     "page": null,
+     "text_parts": [
+      "Burada ",
+      [
+       "math",
+       {
+        "display": "inline"
+       },
+       [
+        [
+         "mrow",
+         {},
+         [
+          [
+           "msub",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "B"
+            ],
+            [
+             "mn",
+             {},
+             "1"
+            ]
+           ]
+          ],
+          [
+           "mo",
+           {},
+           ","
+          ],
+          [
+           "msub",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "B"
+            ],
+            [
+             "mn",
+             {},
+             "2"
+            ]
+           ]
+          ],
+          [
+           "mo",
+           {},
+           ","
+          ],
+          [
+           "mo",
+           {},
+           "…"
+          ],
+          [
+           "mo",
+           {},
+           ","
+          ],
+          [
+           "msub",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "B"
+            ],
+            [
+             "mi",
+             {},
+             "n"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      " örnek uzayın parçalanışı oluştururken, ",
+      [
+       "math",
+       {
+        "display": "inline"
+       },
+       [
+        [
+         "mrow",
+         {},
+         [
+          [
+           "mi",
+           {},
+           "P"
+          ],
+          [
+           "mo",
+           {
+            "stretchy": "false"
+           },
+           "("
+          ],
+          [
+           "mi",
+           {},
+           "A"
+          ],
+          [
+           "mo",
+           {},
+           "∣"
+          ],
+          [
+           "msub",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "B"
+            ],
+            [
+             "mi",
+             {},
+             "i"
+            ]
+           ]
+          ],
+          [
+           "mo",
+           {
+            "stretchy": "false"
+           },
+           ")"
+          ]
+         ]
+        ]
+       ]
+      ],
+      " ise ",
+      [
+       "math",
+       {
+        "display": "inline"
+       },
+       [
+        [
+         "mrow",
+         {},
+         [
+          [
+           "msub",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "B"
+            ],
+            [
+             "mi",
+             {},
+             "i"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      " gerçekleştiğinde ",
+      [
+       "math",
+       {
+        "display": "inline"
+       },
+       [
+        [
+         "mrow",
+         {},
+         [
+          [
+           "mi",
+           {},
+           "A"
+          ]
+         ]
+        ]
+       ]
+      ],
+      " olayının olasılığını temsil eder."
+     ]
+    },
+    {
+     "text": "Örneğin, ilk vapurun gecikme olasılığını bulmak için sisli ve sissiz olmak gibi iki durumu ayrı ayrı değerlendirip sonuçları toplayarak 0,22 değeri elde edilir.",
      "page": null
     }
    ],
    "formulas": [
     {
-     "latex": "$P(A) = P(B_1) \\cdot P(A \\mid B_1) + P(B_2) \\cdot P(A \\mid B_2) + ... + P(B_n) \\cdot P(A \\mid B_n)$",
+     "latex": "$P(A) = P(B_1) \\cdot P(A \\mid B_1) + P(B_2) \\cdot P(A \\mid B_2) + \\dots + P(B_n) \\cdot P(A \\mid B_n)$",
      "tree": [
       "math",
       {
@@ -3657,17 +4254,7 @@
          [
           "mo",
           {},
-          "."
-         ],
-         [
-          "mo",
-          {},
-          "."
-         ],
-         [
-          "mo",
-          {},
-          "."
+          "…"
          ],
          [
           "mo",
@@ -3763,7 +4350,7 @@
        ]
       ]
      ],
-     "meaning": "A olayının olasılığı, B1, B2, ..., Bn parçalanışı için her bir parçadaki koşullu olasılığın o parçanın olasılığıyla çarpımı toplamına eşittir.",
+     "meaning": "A olayının toplam olasılığı, B1'den Bn'ye kadar olan tüm parçaların olasılıkları ile o parçalarda A'nın koşullu olasılıklarının çarpımlarının toplamına eşittir.",
      "symbols": [
       {
        "latex": "$P(A)$",
@@ -3858,7 +4445,47 @@
          ]
         ]
        ],
-       "meaning": "i. parça (B_i) olayının olasılığı"
+       "meaning": "i. parça (B_i) olayının olasılığı",
+       "meaning_parts": [
+        "i. parça (",
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "msub",
+             {},
+             [
+              [
+               "mi",
+               {},
+               "B"
+              ],
+              [
+               "mrow",
+               {},
+               [
+                [
+                 "mi",
+                 {},
+                 "i"
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        ") olayının olasılığı"
+       ]
       },
       {
        "latex": "$P(A \\mid B_i)$",
@@ -3921,8 +4548,210 @@
          ]
         ]
        ],
-       "meaning": "B_i parçası gerçekleşmiş条件下 A olayının koşullu olasılığı"
+       "meaning": "B_i gerçekleştiğinde A olayının koşullu olasılığı",
+       "meaning_parts": [
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "msub",
+             {},
+             [
+              [
+               "mi",
+               {},
+               "B"
+              ],
+              [
+               "mrow",
+               {},
+               [
+                [
+                 "mi",
+                 {},
+                 "i"
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        " gerçekleştiğinde A olayının koşullu olasılığı"
+       ]
+      },
+      {
+       "latex": "$B_1, B_2, \\dots, B_n$",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "msub",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "B"
+             ],
+             [
+              "mn",
+              {},
+              "1"
+             ]
+            ]
+           ],
+           [
+            "mo",
+            {},
+            ","
+           ],
+           [
+            "msub",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "B"
+             ],
+             [
+              "mn",
+              {},
+              "2"
+             ]
+            ]
+           ],
+           [
+            "mo",
+            {},
+            ","
+           ],
+           [
+            "mo",
+            {},
+            "…"
+           ],
+           [
+            "mo",
+            {},
+            ","
+           ],
+           [
+            "msub",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "B"
+             ],
+             [
+              "mi",
+              {},
+              "n"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "meaning": "Örnek uzayın parçalanışını oluşturan ayrık olaylar"
       }
+     ],
+     "meaning_parts": [
+      "A olayının toplam olasılığı, ",
+      [
+       "math",
+       {
+        "display": "inline"
+       },
+       [
+        [
+         "mrow",
+         {},
+         [
+          [
+           "msub",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "B"
+            ],
+            [
+             "mrow",
+             {},
+             [
+              [
+               "mn",
+               {},
+               "1"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      "'den ",
+      [
+       "math",
+       {
+        "display": "inline"
+       },
+       [
+        [
+         "mrow",
+         {},
+         [
+          [
+           "msub",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "B"
+            ],
+            [
+             "mrow",
+             {},
+             [
+              [
+               "mi",
+               {},
+               "n"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      "'ye kadar olan tüm parçaların olasılıkları ile o parçalarda A'nın koşullu olasılıklarının çarpımlarının toplamına eşittir."
      ]
     }
    ],
@@ -3935,54 +4764,30 @@
    "status": "answered",
    "sentences": [
     {
-     "text": "Toplam olasılık kuralı, bir olayın birden fazla farklı yoldan gerçekleşebileceği durumlarda, her yolun olasılığını ayrı ayrı hesaplayıp bunları toplayarak o olayın genel olasılığını bulmamızı sağlar.",
+     "text": "Burada sisli durumun olasılığı 0,2, sisli iken vapurun gecikme olasılığı 0,7 olarak alınır ve bu iki değer çarpılır.",
      "page": null
     },
     {
-     "text": "Bu işlemi yapabilmek için önce örnek uzayı, olayın gerçekleşmesini engelleyen veya imkansız kılmayan parçalara ayırmamız gerekir.",
+     "text": "Aynı şekilde sissiz durumun olasılığı 0,8, sissiz iken gecikme olasılığı 0,1 olarak alınır ve bu da çarpılır.",
      "page": null
     },
     {
-     "text": "Bu parçalar birbirinden ayrık olmalı, birleşimleri tüm örnek uzayı S'yi vermelidir ve her birinin olasılığı pozitiftir.",
-     "page": 7,
-     "quote": "İkişer ikişer ayrık olan, birleşimleri S kümesini veren ve her birinin olasılığı pozitif olan B1, B2, ..., Bn olaylarına örnek uzayın bir parçalanışı denir.",
-     "start": 1211,
-     "end": 1367,
-     "rects": [
-      {
-       "x": 0.30939764402985953,
-       "y": 0.47609999534564124,
-       "w": 0.5296297859529304,
-       "h": 0.014411040196985192
-      },
-      {
-       "x": 0.1476205280817585,
-       "y": 0.494526978678832,
-       "w": 0.614845756639499,
-       "h": 0.014260788506372801
-      }
-     ]
-    },
-    {
-     "text": "Kuralın formülü, A olayının her bir parçadaki koşullu olasılığını, o parçanın kendi olasılığıyla çarparak ağırlıklandırır ve bunları toplar.",
+     "text": "Son olarak bu iki çarpımın sonucu toplanarak toplam gecikme olasılığı bulunur.",
      "page": null
     },
     {
-     "text": "Matematiksel olarak bu işlem $P(A) = P(B_1) \\cdot P(A \\mid B_1) + P(B_2) \\cdot P(A \\mid B_2) + ... + P(B_n) \\cdot P(A \\mid B_n)$ şeklinde ifade edilir.",
-     "page": 7,
-     "quote": "P(A) = P(B1) · P(A | B1) + P(B2) · P(A | B2) + ... + P(Bn) · P(A | Bn)",
-     "start": 1485,
-     "end": 1555,
-     "rects": [
-      {
-       "x": 0.1862584816867793,
-       "y": 0.56424633679491,
-       "w": 0.49584086568805286,
-       "h": 0.01426078850637269
-      }
-     ],
+     "text": "Bu yöntem işe yarar çünkü olayın gerçekleşmesi için mutlaka örnek uzayın parçalarından biri gerçekleşmelidir.",
+     "page": null
+    },
+    {
+     "text": "Her parça olayın gerçekleşmesine katkıda bulunduğundan, bu katkılar toplanarak toplam olasılık elde edilir.",
+     "page": null
+    },
+    {
+     "text": "Öğrenciler genellikle koşullu olasılıkları $P(A \\mid B_i)$ olarak değil, $P(A \\cap B_i)$ olarak karıştırarak hata yapar.",
+     "page": null,
      "text_parts": [
-      "Matematiksel olarak bu işlem ",
+      "Öğrenciler genellikle koşullu olasılıkları ",
       [
        "math",
        {
@@ -4012,275 +4817,6 @@
           ],
           [
            "mo",
-           {
-            "stretchy": "false"
-           },
-           ")"
-          ],
-          [
-           "mo",
-           {},
-           "="
-          ],
-          [
-           "mi",
-           {},
-           "P"
-          ],
-          [
-           "mo",
-           {
-            "stretchy": "false"
-           },
-           "("
-          ],
-          [
-           "msub",
-           {},
-           [
-            [
-             "mi",
-             {},
-             "B"
-            ],
-            [
-             "mn",
-             {},
-             "1"
-            ]
-           ]
-          ],
-          [
-           "mo",
-           {
-            "stretchy": "false"
-           },
-           ")"
-          ],
-          [
-           "mo",
-           {},
-           "·"
-          ],
-          [
-           "mi",
-           {},
-           "P"
-          ],
-          [
-           "mo",
-           {
-            "stretchy": "false"
-           },
-           "("
-          ],
-          [
-           "mi",
-           {},
-           "A"
-          ],
-          [
-           "mo",
-           {},
-           "∣"
-          ],
-          [
-           "msub",
-           {},
-           [
-            [
-             "mi",
-             {},
-             "B"
-            ],
-            [
-             "mn",
-             {},
-             "1"
-            ]
-           ]
-          ],
-          [
-           "mo",
-           {
-            "stretchy": "false"
-           },
-           ")"
-          ],
-          [
-           "mo",
-           {},
-           "+"
-          ],
-          [
-           "mi",
-           {},
-           "P"
-          ],
-          [
-           "mo",
-           {
-            "stretchy": "false"
-           },
-           "("
-          ],
-          [
-           "msub",
-           {},
-           [
-            [
-             "mi",
-             {},
-             "B"
-            ],
-            [
-             "mn",
-             {},
-             "2"
-            ]
-           ]
-          ],
-          [
-           "mo",
-           {
-            "stretchy": "false"
-           },
-           ")"
-          ],
-          [
-           "mo",
-           {},
-           "·"
-          ],
-          [
-           "mi",
-           {},
-           "P"
-          ],
-          [
-           "mo",
-           {
-            "stretchy": "false"
-           },
-           "("
-          ],
-          [
-           "mi",
-           {},
-           "A"
-          ],
-          [
-           "mo",
-           {},
-           "∣"
-          ],
-          [
-           "msub",
-           {},
-           [
-            [
-             "mi",
-             {},
-             "B"
-            ],
-            [
-             "mn",
-             {},
-             "2"
-            ]
-           ]
-          ],
-          [
-           "mo",
-           {
-            "stretchy": "false"
-           },
-           ")"
-          ],
-          [
-           "mo",
-           {},
-           "+"
-          ],
-          [
-           "mo",
-           {},
-           "."
-          ],
-          [
-           "mo",
-           {},
-           "."
-          ],
-          [
-           "mo",
-           {},
-           "."
-          ],
-          [
-           "mo",
-           {},
-           "+"
-          ],
-          [
-           "mi",
-           {},
-           "P"
-          ],
-          [
-           "mo",
-           {
-            "stretchy": "false"
-           },
-           "("
-          ],
-          [
-           "msub",
-           {},
-           [
-            [
-             "mi",
-             {},
-             "B"
-            ],
-            [
-             "mi",
-             {},
-             "n"
-            ]
-           ]
-          ],
-          [
-           "mo",
-           {
-            "stretchy": "false"
-           },
-           ")"
-          ],
-          [
-           "mo",
-           {},
-           "·"
-          ],
-          [
-           "mi",
-           {},
-           "P"
-          ],
-          [
-           "mo",
-           {
-            "stretchy": "false"
-           },
-           "("
-          ],
-          [
-           "mi",
-           {},
-           "A"
-          ],
-          [
-           "mo",
            {},
            "∣"
           ],
@@ -4296,7 +4832,7 @@
             [
              "mi",
              {},
-             "n"
+             "i"
             ]
            ]
           ],
@@ -4311,21 +4847,73 @@
         ]
        ]
       ],
-      " şeklinde ifade edilir."
+      " olarak değil, ",
+      [
+       "math",
+       {
+        "display": "inline"
+       },
+       [
+        [
+         "mrow",
+         {},
+         [
+          [
+           "mi",
+           {},
+           "P"
+          ],
+          [
+           "mo",
+           {
+            "stretchy": "false"
+           },
+           "("
+          ],
+          [
+           "mi",
+           {},
+           "A"
+          ],
+          [
+           "mo",
+           {},
+           "∩"
+          ],
+          [
+           "msub",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "B"
+            ],
+            [
+             "mi",
+             {},
+             "i"
+            ]
+           ]
+          ],
+          [
+           "mo",
+           {
+            "stretchy": "false"
+           },
+           ")"
+          ]
+         ]
+        ]
+       ]
+      ],
+      " olarak karıştırarak hata yapar."
      ]
-    },
-    {
-     "text": "Örneğin, sabahın sisli veya sissiz olması gibi iki durum varsa, ilk vapurun gecikme olasılığını bulmak için sisli günlerdeki gecikme olasılığını sisli günün olasılığıyla, sissiz günlerdeki gecikme olasılığını da sissiz günün olasılığıyla çâ",
-     "page": null
-    },
-    {
-     "text": "Bu yöntemle, sadece tek bir yolun olasılığını değil, tüm olası senaryoların birleşimini dikkate alarak daha doğru bir tahmin elde ederiz.",
-     "page": null
     }
    ],
    "formulas": [
     {
-     "latex": "$P(A) = P(B_1) \\cdot P(A \\mid B_1) + P(B_2) \\cdot P(A \\mid B_2) + ... + P(B_n) \\cdot P(A \\mid B_n)$",
+     "latex": "$P(A) = P(B_1) \\cdot P(A \\mid B_1) + P(B_2) \\cdot P(A \\mid B_2) + \\dots + P(B_n) \\cdot P(A \\mid B_n)$",
      "tree": [
       "math",
       {
@@ -4548,17 +5136,7 @@
          [
           "mo",
           {},
-          "."
-         ],
-         [
-          "mo",
-          {},
-          "."
-         ],
-         [
-          "mo",
-          {},
-          "."
+          "…"
          ],
          [
           "mo",
@@ -4654,7 +5232,7 @@
        ]
       ]
      ],
-     "meaning": "A olayının olasılığı, B1 ile Bn parçalanışı için her parçanın olasılığı ile o parçadaki A olayının koşullu olasılıklarının toplamıdır.",
+     "meaning": "A olayının olasılığı, B1, B2, ..., Bn parçalanışı kullanılarak hesaplanır.",
      "symbols": [
       {
        "latex": "$P(A)$",
@@ -4749,7 +5327,7 @@
          ]
         ]
        ],
-       "meaning": "i. parçanın (B_i) olasılığı"
+       "meaning": "i. parça olayının olasılığı"
       },
       {
        "latex": "$P(A \\mid B_i)$",
@@ -4812,8 +5390,161 @@
          ]
         ]
        ],
-       "meaning": "B_i parçası gerçekleştiğinde A olayının koşullu olasılığı"
+       "meaning": "B_i gerçekleştiğinde A olayının koşullu olasılığı",
+       "meaning_parts": [
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "msub",
+             {},
+             [
+              [
+               "mi",
+               {},
+               "B"
+              ],
+              [
+               "mrow",
+               {},
+               [
+                [
+                 "mi",
+                 {},
+                 "i"
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        " gerçekleştiğinde A olayının koşullu olasılığı"
+       ]
       }
+     ],
+     "meaning_parts": [
+      "A olayının olasılığı, ",
+      [
+       "math",
+       {
+        "display": "inline"
+       },
+       [
+        [
+         "mrow",
+         {},
+         [
+          [
+           "msub",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "B"
+            ],
+            [
+             "mrow",
+             {},
+             [
+              [
+               "mn",
+               {},
+               "1"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      ", ",
+      [
+       "math",
+       {
+        "display": "inline"
+       },
+       [
+        [
+         "mrow",
+         {},
+         [
+          [
+           "msub",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "B"
+            ],
+            [
+             "mrow",
+             {},
+             [
+              [
+               "mn",
+               {},
+               "2"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      ", ..., ",
+      [
+       "math",
+       {
+        "display": "inline"
+       },
+       [
+        [
+         "mrow",
+         {},
+         [
+          [
+           "msub",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "B"
+            ],
+            [
+             "mrow",
+             {},
+             [
+              [
+               "mi",
+               {},
+               "n"
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ],
+      " parçalanışı kullanılarak hesaplanır."
      ]
     }
    ],
@@ -4821,36 +5552,36 @@
   }
  },
  "hard": {
-  "prompt": "Bir otel resepsiyonunda, her bir arayanın oda talebini kabul etme olasılığı 0,4'tür ve arayanlar birbirinden bağımsızdır. Resepsiyonist, talep edilen odalar arasında en az biri reddedilen bir durum oluşana kadar (yani ilk başarısızlığa kadar) arayanları tek tek kabul etmeye devam eder; burada 'başarı', talebin kabul edilmesi, 'başarısızlık' ise talebin reddedilmesidir. İlk reddedilen talebin (başarısızlığın) ortaya çıkması için resepsiyonist kaç farklı arayanla karşılaştığını (bu arayanın da dahil olduğu) hesaplayınız. Ayrıca, bu sürecin beklenen toplam arayan sayısını ve varyansını bulunuz.",
+  "prompt": "Bir şirkete e-postalar A ve B sunucularından geliyor. Gelen e-postalardaki payları: A için %20, B için %80. İstenmeyen e-posta oranları: A için %2; B için bilinmiyor. Rastgele seçilen bir e-postanın istenmeyen olduğu görülüyor; bunun B kaynaklı olma olasılığı 0,96. B için oran (yüzde değil, ondalık olarak) kaçtır?",
   "options": [
-   "7,5",
-   "3,75",
-   "4,75",
-   "1,875"
+   "0,96",
+   "0,768",
+   "0,12",
+   "0,096"
   ],
-  "answer": "3,75",
+  "answer": "0,12",
   "prompt_parts": [
    [
-    "Bir otel resepsiyonunda, her bir arayanın oda talebini kabul etme olasılığı 0,4'tür ve arayanlar birbirinden bağımsızdır. Resepsiyonist, talep edilen odalar arasında en az biri reddedilen bir durum oluşana kadar (yani ilk başarısızlığa kadar) arayanları tek tek kabul etmeye devam eder; burada 'başarı', talebin kabul edilmesi, 'başarısızlık' ise talebin reddedilmesidir. İlk reddedilen talebin (başarısızlığın) ortaya çıkması için resepsiyonist kaç farklı arayanla karşılaştığını (bu arayanın da dahil olduğu) hesaplayınız. Ayrıca, bu sürecin beklenen toplam arayan sayısını ve varyansını bulunuz."
+    "Bir şirkete e-postalar A ve B sunucularından geliyor. Gelen e-postalardaki payları: A için %20, B için %80. İstenmeyen e-posta oranları: A için %2; B için bilinmiyor. Rastgele seçilen bir e-postanın istenmeyen olduğu görülüyor; bunun B kaynaklı olma olasılığı 0,96. B için oran (yüzde değil, ondalık olarak) kaçtır?"
    ]
   ],
   "options_parts": [
    [
-    "7,5"
+    "0,96"
    ],
    [
-    "3,75"
+    "0,768"
    ],
    [
-    "4,75"
+    "0,12"
    ],
    [
-    "1,875"
+    "0,096"
    ]
   ],
   "steps": [
    {
-    "say": "Soruda tanımlanan 'başarı', talebin kabul edilmesi (olasılık p=0,4) ve 'başarısızlık', talebin reddedilmesi durumudur. İlk başarısızlığa (red) kadar süren süreç bir Geometrik dağılıma uyar. Bu dağılımda beklenen değer formülü 1/p, varyans formülü ise (1-p)/p^2 olarak verilir.",
+    "say": "Öteki kaynaklardan gelen olasılık",
     "tree": [
      "math",
      {
@@ -4868,17 +5599,17 @@
           [
            "mn",
            {},
-           "1"
+           "0,2"
           ],
           [
            "mo",
            {},
-           "−"
+           "⋅"
           ],
           [
            "mn",
            {},
-           "0,4"
+           "0,02"
           ]
          ]
         ]
@@ -4886,56 +5617,10 @@
       ]
      ]
     ],
-    "value": "0,6"
+    "value": "0,004"
    },
    {
-    "say": "Verilen p=0,4 değerini kullanarak beklenen değeri (ilk reddedilen talebe kadar geçen toplam arayan sayısı) hesaplamak için 1'e bölmeyi gerçekleştiririz.",
-    "tree": [
-     "math",
-     {
-      "display": "block"
-     },
-     [
-      [
-       "mrow",
-       {},
-       [
-        [
-         "mfrac",
-         {},
-         [
-          [
-           "mrow",
-           {},
-           [
-            [
-             "mn",
-             {},
-             "1"
-            ]
-           ]
-          ],
-          [
-           "mrow",
-           {},
-           [
-            [
-             "mn",
-             {},
-             "0,4"
-            ]
-           ]
-          ]
-         ]
-        ]
-       ]
-      ]
-     ]
-    ],
-    "value": "2,5"
-   },
-   {
-    "say": "Varyansı hesaplamak için önce p'nin tamamlayıcısını (başarısızlık olasılığını) buluruz, ardından bunu p'nin karesine böleriz.",
+    "say": "p·r / (p·r + R) = sonsal olasılık denklemini r için çöz",
     "tree": [
      "math",
      {
@@ -4961,34 +5646,7 @@
               [
                "mn",
                {},
-               "1"
-              ],
-              [
-               "mo",
-               {},
-               "−"
-              ],
-              [
-               "mn",
-               {},
-               "0,4"
-              ]
-             ]
-            ]
-           ]
-          ],
-          [
-           "mrow",
-           {},
-           [
-            [
-             "mrow",
-             {},
-             [
-              [
-               "mn",
-               {},
-               "0,4"
+               "0,96"
               ],
               [
                "mo",
@@ -4998,7 +5656,66 @@
               [
                "mn",
                {},
-               "0,4"
+               "0,004"
+              ]
+             ]
+            ]
+           ]
+          ],
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mrow",
+             {},
+             [
+              [
+               "mn",
+               {},
+               "0,8"
+              ],
+              [
+               "mo",
+               {},
+               "⋅"
+              ],
+              [
+               "mrow",
+               {},
+               [
+                [
+                 "mo",
+                 {},
+                 "("
+                ],
+                [
+                 "mrow",
+                 {},
+                 [
+                  [
+                   "mn",
+                   {},
+                   "1"
+                  ],
+                  [
+                   "mo",
+                   {},
+                   "−"
+                  ],
+                  [
+                   "mn",
+                   {},
+                   "0,96"
+                  ]
+                 ]
+                ],
+                [
+                 "mo",
+                 {},
+                 ")"
+                ]
+               ]
               ]
              ]
             ]
@@ -5010,39 +5727,41 @@
       ]
      ]
     ],
-    "value": "3,75"
+    "value": "0,12"
    }
-  ]
+  ],
+  "sort": "family"
  },
  "missed": {
-  "prompt": "Bir fabrikada, her 4 saate bir kez kontrol edilen 3 farklı üretim hattı vardır. Her kontrolde, bir hattan rastgele bir ürün seçilir. Bir 'olay', seçilen ürünün arızalı olmasıdır. Hattın 1'i için arızalı ürün olasılığı 0.05, hattın 2'si için 0.10 ve hattın 3'ü için 0.02'dir. Her iki arıza türünün (hattın 1 veya 2'den gelen) aynı anda gerçekleşmesi imkansızdır (ayrık olaylar). Hattın 1'den veya hattın 2'den gelen bir arızanın oluşma olasılığı nedir?",
+  "prompt": "Bir öğrenci her biri 4 seçenekli 10 soruyu tamamen rastgele işaretliyor. En az bir soruyu doğru yaptığı biliniyor. Buna göre tam olarak 2 soruyu doğru yapma olasılığı kaçtır?",
   "options": [
-   "0,005",
-   "0,13",
-   "0,17",
-   "0,15"
+   "0,3725",
+   "0,2984",
+   "0,2816",
+   "0,2657"
   ],
-  "answer": "0,15",
+  "answer": "0,2984",
   "prompt_parts": [
    [
-    "Bir fabrikada, her 4 saate bir kez kontrol edilen 3 farklı üretim hattı vardır. Her kontrolde, bir hattan rastgele bir ürün seçilir. Bir 'olay', seçilen ürünün arızalı olmasıdır. Hattın 1'i için arızalı ürün olasılığı 0.05, hattın 2'si için 0.10 ve hattın 3'ü için 0.02'dir. Her iki arıza türünün (hattın 1 veya 2'den gelen) aynı anda gerçekleşmesi imkansızdır (ayrık olaylar). Hattın 1'den veya hattın 2'den gelen bir arızanın oluşma olasılığı nedir?"
+    "Bir öğrenci her biri 4 seçenekli 10 soruyu tamamen rastgele işaretliyor. En az bir soruyu doğru yaptığı biliniyor. Buna göre tam olarak 2 soruyu doğru yapma olasılığı kaçtır?"
    ]
   ],
   "options_parts": [
    [
-    "0,005"
+    "0,3725"
    ],
    [
-    "0,13"
+    "0,2984"
    ],
    [
-    "0,17"
+    "0,2816"
    ],
    [
-    "0,15"
+    "0,2657"
    ]
   ],
-  "picked": "0,005",
-  "why": "Ayrık olaylar için birleşim yerine kesişim formülü kullanılmıştır (olasılıklar çarpılmıştır)."
+  "picked": "0,3725",
+  "why": "“En az bir”i yanlış saymak",
+  "sort": "family"
  }
 }
