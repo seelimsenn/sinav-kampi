@@ -502,7 +502,10 @@ class Checker:
         ):
             page = next(p.text for p in self.material.pages if p.number == evidence.page)
             known = numbers(page) | {Decimal(n) for n in range(11)}
-            if verdict == "contradicted":
+            said = numbers(sentences[i]["text"])
+            # A figure it worked out itself from what it quotes: nothing has checked that sum.
+            summed = len(said) >= 2 and bool(said - numbers(evidence.quote) - set(self.computed))
+            if verdict == "contradicted" or summed:
                 found[i] = None
             elif verdict != "backed" or not numbers(sentences[i]["text"]) <= known:
                 found[i] = {**sentences[i], "page": None, "quote": "", "start": 0, "end": 0}

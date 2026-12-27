@@ -338,3 +338,12 @@ def test_no_lesson_is_made_up_for_a_slide_that_is_all_picture():
     with pytest.raises(ModelUnavailable) as refused:
         lesson(bare, model)
     assert refused.value.reason == "thin_topic" and not model.prompts
+
+
+def test_a_figure_worked_out_from_the_quoted_line_is_not_shown():
+    summed = only(
+        {"text": "İşlemci 64 baytı 2 adımda arar.", "quote": QUOTE},
+        {"text": "Blok boyutu 64 bayttır.", "quote": ""},
+    )
+    made = lesson(material(), FakeModel(PLAN, summed, YES))
+    assert [s["text"] for s in said(made)] == ["Blok boyutu 64 bayttır."]
