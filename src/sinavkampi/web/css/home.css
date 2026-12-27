@@ -46,7 +46,7 @@
 .shelf .confirm { grid-column: 1 / -1; }
 
 /* scenes: one under the other, as long as their content; nothing is cut off */
-.scene { align-items: start; min-height: 80svh; padding-top: 72px; padding-bottom: 72px;
+.scene { display: grid; column-gap: 32px; align-items: start; min-height: 80svh; padding: 72px 28px;
   grid-template-columns: minmax(220px, 1fr) minmax(0, 1040px) minmax(90px, 0.45fr);
   border-top: 1px solid var(--line); }
 .scene > h2 { position: sticky; top: calc(var(--bar) + 40px); font-size: clamp(24px, 2.2vw, 34px);
