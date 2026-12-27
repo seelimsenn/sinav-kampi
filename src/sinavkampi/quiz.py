@@ -396,6 +396,7 @@ def check_question(
             "answer": problem.answer,
             "why": "",
             "steps": problem.steps,
+            "notes": problem.notes,
         }
     if computed:
         for attempt in range(2):

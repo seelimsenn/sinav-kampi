@@ -18,7 +18,7 @@ from sinavkampi.ollama import ModelUnavailable, Ollama, as_data, keep_latex
 from sinavkampi.outline import Topic, is_thin, text_of
 from sinavkampi.quotes import locate, numbers
 from sinavkampi.solution import compare, drawn, same_result, solve, stray_numbers
-from sinavkampi.textnorm import fold, search_terms, words
+from sinavkampi.textnorm import fold, foreign_letters, search_terms, words
 from sinavkampi.types import Evidence, Page
 
 MAX_SOURCE_CHARS = 7000
@@ -470,7 +470,9 @@ class Checker:
             return None
         text = " ".join(text.split())
         terms = set(search_terms(text))
-        if not text or self._said(terms) or self.invented(text) or _SELF_SWAP.search(text):
+        if not _ENDED.search(text) or foreign_letters(text):  # broken off, or unreadable
+            return None
+        if self._said(terms) or self.invented(text) or _SELF_SWAP.search(text):
             return None
         self.shown.append(terms)
         sentence = {"text": text, "page": None, "quote": "", "start": 0, "end": 0}

@@ -35,7 +35,8 @@ class _Refused(ValueError):
 _IN_TEXT = re.compile(
     r"\$(?P<latex>[^$]{1,200})\$"
     r"|(?<![\w\\])(?P<call>(?:P|E|F|Var)\([^()$]{1,60}\))"
-    r"|(?<![\w\\])(?P<base>[A-Z])_?(?P<sub>\d{1,2}|n|(?<=_)[ij])(?!\w)"
+    # Bare "n" only after a consonant: "En", "In", "An" and "On" are words.
+    r"|(?<![\w\\])(?P<base>[A-Z])_?(?P<sub>\d{1,2}|(?<=_)[nij]|(?<=[B-DF-HJ-NP-TV-Z])n)(?!\w)"
 )
 _PLAIN = str.maketrans({"|": r" \mid ", "λ": r"\lambda ", "≤": r"\le ", "≥": r"\ge "})
 

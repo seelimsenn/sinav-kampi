@@ -104,8 +104,21 @@ class ExamRoom:
             "total": len(self._store.get_exam_questions(exam.id)),
         }
 
+    def retry(self, doc_id: str, exam_id: int, position: int, given: str) -> Grade:
+        """A new try at a question of the list of mistakes. A right one takes it off the list;
+        the exam it came from keeps its score."""
+        if self._require(exam_id).document_id != doc_id:
+            raise WrongState
+        result = self._grade_one(self._question(exam_id, position).question, given)
+        if result.correct:
+            with self._changing:
+                solved = self._store.get_setting(f"solved:{doc_id}", [])
+                self._store.set_setting(f"solved:{doc_id}", [*solved, f"{exam_id}:{position}"])
+        return result
+
     def missed(self, doc_id: str) -> list[dict]:
         """Questions answered wrongly and not answered rightly since, newest first."""
+        solved = set(self._store.get_setting(f"solved:{doc_id}", []))
         state: dict[str, dict] = {}
         for exam in reversed(self._store.list_exams(doc_id)):
             responses = self._store.get_responses(exam.id)
@@ -123,7 +136,11 @@ class ExamRoom:
                         "question": item.question,
                         "given": response.given,
                     }
-        return list(reversed(state.values()))
+        return [
+            entry
+            for entry in reversed(state.values())
+            if f"{entry['exam']}:{entry['position']}" not in solved
+        ]
 
     def view(self, exam_id: int) -> dict:
         """What the interface may see: a question's answer and solution only once it is graded."""

@@ -3,6 +3,7 @@
 import asyncio
 import copy
 import json
+import re
 import threading
 import zlib
 from collections.abc import AsyncIterator, Iterator
@@ -29,6 +30,7 @@ from sinavkampi.reading import UnreadablePdf, highlight_rects, page_ratios, rend
 from sinavkampi.route import route
 from sinavkampi.store import Document, Store
 from sinavkampi.studio import Studio
+from sinavkampi.textnorm import fold
 from sinavkampi.tutor import reply as tutor_reply
 from sinavkampi.types import Evidence, Hit
 
@@ -124,11 +126,19 @@ def app_examples(title: str, note: str, seed: int, language: str) -> list[Proble
     ]
 
 
-def unsolved_pages(topic, lesson: dict) -> list[int]:
+_SOLUTION_WORD = re.compile(r"\b(cozum|cevap|yanit|solution|answer)\b")
+
+
+def unsolved_pages(topic, lesson: dict, texts: dict[int, str] | None = None) -> list[int]:
     """The pages of a worked example of the note that the lesson could not work out itself."""
     if not is_worked(topic) or any(s["solution"] for s in lesson["sections"]):
         return []
-    return list(topic.pages)
+    # The first slide of an example usually only asks; the solution follows it.
+    pages = list(topic.pages)
+    for at, page in enumerate(pages):
+        if _SOLUTION_WORD.search(fold((texts or {}).get(page, ""))):
+            return pages[at:]
+    return pages[1:] or pages
 
 
 def create_app(settings: Settings, llm: Ollama | None = None, *, prepare: bool = True) -> FastAPI:
@@ -423,7 +433,8 @@ def _routes(
         checking = studio.checking(doc_id, topic)
         topics = studio.topics(doc_id)
         examples = solved_elsewhere(topics, topic, lesson)
-        unsolved = unsolved_pages(topics[topic], lesson)
+        texts = {page.number: page.text for page in library.pages(doc_id)}
+        unsolved = unsolved_pages(topics[topic], lesson, texts)
         own = app_examples(
             topics[topic].title,
             studio.material(doc_id, [topics[topic]]).note,
@@ -622,6 +633,11 @@ def _routes(
             row["topic_id"] = topics.get(row["topic"])
             found.append(shown_question(row))
         return found
+
+    @api.post("/docs/{doc_id}/missed/{exam_id}/{position}")
+    def retry_missed(doc_id: str, exam_id: int, position: int, body: Given) -> dict:
+        ready_document(doc_id)
+        return {"correct": exams.retry(doc_id, exam_id, position, body.given).correct}
 
     @api.get("/exams/{exam_id}")
     def exam(exam_id: int) -> dict:

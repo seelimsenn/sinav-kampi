@@ -143,7 +143,11 @@ _POLICY = {
 def _policy(policy: str, quantum: int, tr: bool) -> str:
     name = _POLICY[policy][0 if tr else 1]
     if policy == "rr":
-        name += f", zaman dilimi {quantum}" if tr else f" with a time quantum of {quantum}"
+        name = (
+            f"zaman dilimi {quantum} olan {name}"
+            if tr
+            else f"{name} with a time quantum of {quantum}"
+        )
     if policy == "priority":
         name += " (küçük sayı yüksek öncelik)" if tr else " (a lower number is more urgent)"
     return name

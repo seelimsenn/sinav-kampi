@@ -688,5 +688,23 @@ def test_an_example_the_lesson_could_not_solve_points_at_its_page():
     example = Topic(0, "Örnek 1", "example", (Segment(7, 0, 5),))
     concept = Topic(1, "Tanım", "concept", (Segment(2, 0, 5),))
     assert unsolved_pages(example, {"sections": [{"solution": None}]}) == [7]
+    long = Topic(0, "Örnek 2", "example", (Segment(7, 0, 5), Segment(8, 0, 5), Segment(9, 0, 5)))
+    assert unsolved_pages(long, {"sections": []}) == [8, 9]
+    texts = {7: "Soru", 8: "Verilenler", 9: "Çözüm: ..."}
+    assert unsolved_pages(long, {"sections": []}, texts) == [9]
     assert unsolved_pages(example, {"sections": [{"solution": {"steps": []}}]}) == []
     assert unsolved_pages(concept, {"sections": [{"solution": None}]}) == []
+
+
+def test_a_mistake_put_right_leaves_the_list_and_stays_off(client, doc_id, exam_id):
+    finish(client, exam_id)
+    before = client.get(f"/api/docs/{doc_id}/missed").json()
+    first = before[0]
+    url = f"/api/docs/{doc_id}/missed/{first['exam']}/{first['position']}"
+    assert client.post(url, json={"given": "bambaşka bir şey"}).json() == {"correct": False}
+    assert len(client.get(f"/api/docs/{doc_id}/missed").json()) == len(before)
+    assert client.post(url, json={"given": first["answer"]}).json() == {"correct": True}
+    assert len(client.get(f"/api/docs/{doc_id}/missed").json()) == len(before) - 1
+    assert client.get(f"/api/docs/{doc_id}").json()["missed"] == len(before) - 1
+    sat = client.get(f"/api/exams/{first['exam']}").json()["questions"]
+    assert not any(q["grade"]["correct"] for q in sat)  # the exam keeps what was answered then

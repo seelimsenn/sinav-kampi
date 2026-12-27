@@ -361,3 +361,12 @@ def test_a_run_of_the_slide_s_own_words_is_tied_to_its_page():
     line = " ".join(PAGES[0].text.split()[:8])
     copied = only({"text": f"Yani {line}", "quote": ""})
     assert said(lesson(material(), FakeModel(PLAN, copied, YES)))[0]["page"] == 1
+
+
+@pytest.mark.parametrize(
+    "text", ["Bu olay gerçekleşmiş条件下 bulunur.", "Bu kural toplam olasılığıyla çâ"]
+)
+def test_an_unreadable_or_broken_sentence_is_not_shown(text):
+    checker = tutor.Checker(material())
+    assert checker.sentence({"text": text}) is None
+    assert checker.sentence({"text": "P(B) sıfırdan büyüktür, λ da öyle."}) is not None

@@ -10,7 +10,7 @@ export class MissedView {
     this.context = context;
     this.docId = context.address.docId;
     this.alive = true;
-    this.retrying = new Map(); // question index -> what was picked in a new try
+    this.tried = new Map(); // question index -> {given, correct} of this visit's try
   }
 
   async open(main) {
@@ -54,43 +54,50 @@ export class MissedView {
     );
   }
 
+  async retry(question, i, given) {
+    const attempt = { given, correct: undefined };
+    this.tried.set(i, attempt);
+    this.render();
+    const reply = await api.post(`/docs/${this.docId}/missed/${question.exam}/${question.position}`, { given });
+    attempt.correct = reply.correct;
+    if (this.alive) this.render();
+  }
+
   item(question, i) {
-    const trying = this.retrying.has(i);
-    const picked = this.retrying.get(i);
-    // A new try hides the answer until an option is picked.
-    const shown = trying && !picked ? { ...question, answer: undefined } : question;
-    const chosen = trying ? (picked ?? "") : question.given;
+    const attempt = this.tried.get(i);
+    // Closed until the student answers again: the list is for trying, not for reading off.
+    const shown = attempt ? question : { ...question, answer: undefined };
     return h(
       "article",
       { class: "question" },
       h("p", { class: "about" }, [question.topic, question.level && t(`levels.${question.level}`)].filter(Boolean).join(" · ")),
       questionBody(shown, {
-        chosen,
+        chosen: attempt?.given ?? "",
         name: `missed-${i}`,
-        choose: (value) => {
-          this.retrying.set(i, value);
-          this.render();
-        },
+        choose: (value) => this.retry(question, i, value),
       }),
-      shown.answer !== undefined && [
-        explanation(question, chosen, (evidence) => openPage(this.docId, this.doc.sheets, evidence)),
+      attempt && [
+        attempt.correct !== undefined &&
+          h("p", { class: "verdict", role: "status" }, attempt.correct ? t("leftList") : t("stillOnList")),
+        explanation(question, attempt.given, (evidence) => openPage(this.docId, this.doc.sheets, evidence)),
         h(
           "p",
           { class: "actions" },
-          h(
-            "button",
-            {
-              class: "button ghost",
-              type: "button",
-              on: {
-                click: () => {
-                  this.retrying.set(i, "");
-                  this.render();
+          attempt.correct === false &&
+            h(
+              "button",
+              {
+                class: "button ghost",
+                type: "button",
+                on: {
+                  click: () => {
+                    this.tried.delete(i);
+                    this.render();
+                  },
                 },
               },
-            },
-            t("retry"),
-          ),
+              t("retry"),
+            ),
           question.topic_id !== null &&
             question.topic_id !== undefined &&
             h("a", { href: `#/d/${this.docId}/t/${question.topic_id}` }, t("readTopic")),

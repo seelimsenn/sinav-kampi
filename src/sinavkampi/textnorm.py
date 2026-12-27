@@ -83,3 +83,15 @@ def language_of(text: str) -> str | None:
     if max(english, turkish) < 2 or english == turkish:
         return None
     return "English" if english > turkish else "Turkish"
+
+
+_SCRIPTS = (
+    "LATIN", "GREEK", "MATHEMATICAL", "DOUBLE-STRUCK", "SCRIPT", "BLACK-LETTER", "MODIFIER",
+    "FEMININE", "MASCULINE", "MICRO", "PLANCK", "EULER", "INFORMATION", "OHM", "KELVIN", "ANGSTROM",
+)  # fmt: skip
+
+
+def foreign_letters(text: str) -> bool:
+    """Whether a text has letters of a script that neither a Turkish nor an English note uses:
+    a small model sometimes slips into Chinese in the middle of a sentence."""
+    return any(c.isalpha() and not unicodedata.name(c, "").startswith(_SCRIPTS) for c in text)

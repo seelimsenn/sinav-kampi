@@ -62,7 +62,7 @@ def processes_of(prompt: str) -> dict:
 
 
 def quantum_of(prompt: str) -> int:
-    got = re.search(r"zaman dilimi (\d+)", prompt)
+    got = re.search(r"[Zz]aman dilimi (\d+)", prompt)
     return int(got[1]) if got else 0
 
 

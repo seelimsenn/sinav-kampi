@@ -187,10 +187,12 @@ const TEXT = {
     },
 
     missedTitle: "Yanlışların.",
-    missedMore: "Bir sonraki sınavda doğru yaptığında buradan düşer.",
+    missedMore: "Cevaplar kapalı. Burada ya da bir sınavda doğru yaptığın soru listeden düşer.",
+    leftList: "Doğru. Bu soru listeden düştü.",
+    stillOnList: "Yanlış. Soru listede kalıyor.",
     noMissed: "Yanlışın yok.",
     noMissedMore: "Sınavda yanlış yaptığın sorular çözümleriyle burada birikir.",
-    retry: "Cevabı gizle, tekrar dene",
+    retry: "Tekrar dene",
     readTopic: "Konuyu oku",
 
     modelTitle: "Dil modeli",
@@ -409,10 +411,12 @@ const TEXT = {
     },
 
     missedTitle: "Your mistakes.",
-    missedMore: "A question leaves this list once you get it right in a later exam.",
+    missedMore: "The answers are hidden. A question leaves this list once you get it right, here or in an exam.",
+    leftList: "Right. This question has left the list.",
+    stillOnList: "Wrong. The question stays on the list.",
     noMissed: "No mistakes.",
     noMissedMore: "Questions you miss in an exam collect here with their solutions.",
-    retry: "Hide the answer and try again",
+    retry: "Try again",
     readTopic: "Read the topic",
 
     modelTitle: "Language model",

@@ -391,7 +391,7 @@ export class StudyView {
               type: "button",
               on: { click: () => openPage(this.docId, this.doc.sheets, { page: lesson.unsolved[0] }) },
             },
-            t("page", lesson.unsolved[0]),
+            t("page", listPages(lesson.unsolved)),
           ),
         ),
       ...(lesson.own_examples ?? []).map((example) =>
@@ -433,7 +433,16 @@ export class StudyView {
       h("p", {}, rich(check, "question")),
     );
     if (check.options) {
-      const why = h("p", { class: "quiet", hidden: true }, rich(check, "why"));
+      const verdict = h("p", { class: "verdict", role: "status" });
+      const note = h("p", { class: "why" });
+      const why = h(
+        "div",
+        { class: "explanation", hidden: true },
+        verdict,
+        note,
+        check.why && h("p", { class: "quiet" }, rich(check, "why")),
+        check.steps?.length > 0 && [h("h3", {}, t("solution")), steps(check.steps)],
+      );
       const buttons = check.options.map((option, i) =>
         h(
           "button",
@@ -446,7 +455,10 @@ export class StudyView {
                   button.disabled = true;
                   if (check.options[k] === check.answer) button.classList.add("right");
                 });
-                if (option !== check.answer) event.currentTarget.classList.add("bad");
+                const right = option === check.answer;
+                if (!right) event.currentTarget.classList.add("bad");
+                verdict.textContent = right ? t("right") : `${t("wrongAnswer")} ${t("rightIs", check.answer)}`;
+                note.textContent = right ? "" : (check.notes?.[option] ?? "");
                 why.hidden = false;
               },
             },
