@@ -251,7 +251,7 @@ def _scheduling(policy: str) -> tuple[Callable, Callable]:
 
     def hard(rng: random.Random, tr: bool) -> _Draft | None:
         processes, quantum = _processes(rng), rng.choice((2, 3, 4))
-        against = "sjf" if policy == "fcfs" else "fcfs"
+        against = rng.choice([p for p in ("fcfs", "sjf", "srtf", "rr") if p != policy])
         found = _feasible(processes, [policy, against], quantum)
         if not found:
             return None
@@ -305,6 +305,7 @@ def _scheduling(policy: str) -> tuple[Callable, Callable]:
                 else "Not dividing the total difference by the number of processes",
             ),
         ]
+        ask = ask[0].upper() + ask[1:]
         return _Draft(f"{head}\n{_table(processes, policy, tr)}\n{ask}", steps, mistakes)
 
     return medium, hard

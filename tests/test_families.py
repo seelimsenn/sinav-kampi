@@ -78,8 +78,16 @@ def expected_scheduling(key: str, level: str, prompt: str) -> float:
         if "tamamlanma süresi" in prompt:
             return average([waited[n] + table[n][1] for n in table])
         return average(waited.values())
-    against = "sjf" if key == "fcfs" else "fcfs"
-    return abs(average(waited.values()) - average(ticks(table, against).values()))
+    named = {
+        "fcfs": "FCFS",
+        "sjf": "kesmeyen SJF",
+        "srtf": "SRTF",
+        "priority": "kesmeyen öncelikli",
+        "rr": "Round Robin",
+    }
+    others = [p for p in POLICIES if p != key and named[p] in prompt]
+    assert len(others) == 1, prompt
+    return abs(average(waited.values()) - average(ticks(table, others[0], quantum).values()))
 
 
 def expected_bayes(level: str, prompt: str) -> float:
