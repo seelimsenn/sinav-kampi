@@ -5,12 +5,15 @@
     uv run python evaluation/run.py tutor
     uv run python evaluation/run.py exams [--resume]
     uv run python evaluation/run.py checks
+    uv run python evaluation/run.py tidy FILE
     uv run python evaluation/run.py report [--results FOLDER]
 
 The first four need Ollama and write evaluation/results/<name>.json. `lessons`, `tutor` and
 `exams` drive the app through its own web interface on the document named in heldout.json.
 `checks` hands the two second readings the cases of review_cases.json: labelled sentences, which
 it counts, and formulas, whose new sentences are read by hand against the right ones.
+`tidy` applies the two repairs of a written lesson (sinavkampi/tidy.py) to a saved lessons file,
+for a run made before the app applied them itself, and says so in the file. It needs no model.
 `report` needs no model: it counts the results with the hand verdicts in results/verdicts.json,
 by the rules in criteria.md. With --results it does the same for another folder of results, such
 as the second run in results/after-fixes.
@@ -42,6 +45,7 @@ from sinavkampi.ollama import ModelUnavailable, Ollama
 from sinavkampi.outline import Segment, Topic
 from sinavkampi.solution import solve
 from sinavkampi.store import Store
+from sinavkampi.tidy import tidy as lesson_tidy
 from sinavkampi.tutor import Material, review, reword
 from sinavkampi.types import Page
 
@@ -309,6 +313,14 @@ def exams(args: argparse.Namespace, held: dict, sample: Path) -> None:
 # Report
 
 
+def tidy(args: argparse.Namespace) -> None:
+    saved = json.loads(args.file.read_text(encoding="utf-8"))
+    for row in saved["rows"]:
+        row["lesson"] = lesson_tidy(row["lesson"])
+    saved["repaired_afterwards"] = "evaluation/run.py tidy"
+    args.file.write_text(json.dumps(saved, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 def report(args: argparse.Namespace, held: dict, sample: Path) -> None:
     parts = []
     folder = args.results or RESULTS
@@ -529,7 +541,12 @@ def main() -> None:
             sub.add_argument("--resume", action="store_true", help="go on with an earlier run")
         if command in (lessons, tutor, exams):
             sub.add_argument("--heldout", type=Path, default=HELD_OUT, help="what to measure")
+    repair = commands.add_parser("tidy")
+    repair.set_defaults(run=None)
+    repair.add_argument("file", type=Path, help="a saved lessons result")
     args = parser.parse_args()
+    if args.command == "tidy":
+        return tidy(args)
     if args.command in ("retrieval", "checks"):
         data = json.loads((QUESTIONS if args.command == "retrieval" else CASES).read_text("utf-8"))
     else:

@@ -20,6 +20,7 @@ from sinavkampi.outline import Topic, is_thin, text_of
 from sinavkampi.quotes import locate, numbers
 from sinavkampi.solution import compare, drawn, printed_results, same_result, solve, stray_numbers
 from sinavkampi.textnorm import fold, foreign_letters, search_terms, words
+from sinavkampi.tidy import tidy
 from sinavkampi.types import Evidence, Page
 
 MAX_SOURCE_CHARS = 7000
@@ -925,14 +926,16 @@ def lesson(
         )
     if not sections:
         raise ModelUnavailable("bad_output", "the lesson has no usable sentence")
-    return {
-        "topic": topic.id,
-        "title": topic.title,
-        "pages": topic.pages,
-        "sections": sections,
-        "mistake": mistake,
-        "check": None,  # written and checked afterwards: quiz.check_question
-    }
+    return tidy(
+        {
+            "topic": topic.id,
+            "title": topic.title,
+            "pages": topic.pages,
+            "sections": sections,
+            "mistake": mistake,
+            "check": None,  # written and checked afterwards: quiz.check_question
+        }
+    )
 
 
 def reply(
