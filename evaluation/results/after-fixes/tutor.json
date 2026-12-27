@@ -1,8 +1,8 @@
 {
- "date": "2026-12-27T04:01:49+00:00",
+ "date": "2026-12-27T06:17:10+00:00",
  "document": "sample/surekli-degiskenler.pdf",
  "document_sha256": "35913cc7674d4853d8515caa1464841823da28a008e75287107fea3b23b1bca7",
- "code_sha256": "3f4ecbfe3a8dffefb44fec69a319a7f07dd1c6ba4e30b8f15e021e19e865a79d",
+ "code_sha256": "e5e0790604d26d0149dd11ce5f4c3c87d6a665f13978405683b2e044fbc3d7b3",
  "chat_model": "qwen3.5:9b",
  "embed_model": "qwen3-embedding:0.6b",
  "complete": true,
@@ -10,28 +10,33 @@
  "rows": [
   {
    "question": "örnek 4 ü anlamadım açıkla",
-   "seconds": 38.3,
+   "seconds": 188.1,
    "events": [
     "topic",
     "sentence",
     "sentence",
     "sentence",
     "sentence",
-    "formulas",
+    "sentence",
+    "sentence",
+    "solution",
     "source",
     "source",
     "drop",
+    "source",
+    "source",
+    "solution",
     "done"
    ],
    "turn": {
     "id": 1,
-    "document_id": "5a6bf09d1483f0b22b86eecaca29493f",
+    "document_id": "f714326d8fd943b378ad8bc2aa4173ba",
     "question": "örnek 4 ü anlamadım açıkla",
     "reply": {
      "status": "answered",
      "sentences": [
       {
-       "text": "Bu örnekte bir tramvay durağı her 12 dakikada bir gelir ve yolcu bu aralığın içinde rastgele bir anda oraya varır.",
+       "text": "Bu örnekte bir tramvay durağına her 12 dakikada bir tramvay gelir ve yolcu bu aralığın içinde rastgele bir anda durakta bulunur.",
        "page": 2,
        "quote": "Bir durağa tramvay 12 dakikada bir geliyor ve yolcu durağa rastgele bir anda varıyor.",
        "start": 1096,
@@ -52,7 +57,7 @@
        ]
       },
       {
-       "text": "Yolcunun beklemesi 0 ile 12 dakika arasında değişir ve bu süreler düzgün dağılıma sahiptir.",
+       "text": "Yolcunun beklediği süre 0 ile 12 dakika arasında değişir ve bu süreler düzgün dağılıma sahiptir.",
        "page": 2,
        "quote": "Bekleme süresi 0 ile 12 arasında düzgün dağılımlıdır.",
        "start": 1182,
@@ -73,295 +78,107 @@
        ]
       },
       {
-       "text": "Bu durumun olasılığı, bu uzun sürelerin kapladığı aralığın toplam aralıktan payını alarak (12 - 9) / 12 hesaplanır.",
-       "page": null
-      }
-     ],
-     "formulas": [
-      {
-       "latex": "E[X] = \\frac{a + b}{2}",
-       "tree": [
-        "math",
+       "text": "Beklenen bekleme süresi, 0 ile 12 arasındaki aralığın tam ortası olan 6 dakikadır.",
+       "page": 2,
+       "quote": "Beklenen bekleme süresi (0 + 12) / 2 = 6 dakika, varyans 12^2 / 12 = 12 bulunur.",
+       "start": 1298,
+       "end": 1378,
+       "rects": [
         {
-         "display": "block"
-        },
-        [
-         [
-          "mrow",
-          {},
-          [
-           [
-            "mi",
-            {},
-            "E"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            "["
-           ],
-           [
-            "mi",
-            {},
-            "X"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            "]"
-           ],
-           [
-            "mo",
-            {},
-            "="
-           ],
-           [
-            "mfrac",
-            {},
-            [
-             [
-              "mrow",
-              {},
-              [
-               [
-                "mi",
-                {},
-                "a"
-               ],
-               [
-                "mo",
-                {},
-                "+"
-               ],
-               [
-                "mi",
-                {},
-                "b"
-               ]
-              ]
-             ],
-             [
-              "mrow",
-              {},
-              [
-               [
-                "mn",
-                {},
-                "2"
-               ]
-              ]
-             ]
-            ]
-           ]
-          ]
-         ]
-        ]
-       ],
-       "meaning": "Beklenen değer formülü",
-       "symbols": [
-        {
-         "latex": "E[X]",
-         "tree": [
-          "math",
-          {
-           "display": "block"
-          },
-          [
-           [
-            "mrow",
-            {},
-            [
-             [
-              "mi",
-              {},
-              "E"
-             ],
-             [
-              "mo",
-              {
-               "stretchy": "false"
-              },
-              "["
-             ],
-             [
-              "mi",
-              {},
-              "X"
-             ],
-             [
-              "mo",
-              {
-               "stretchy": "false"
-              },
-              "]"
-             ]
-            ]
-           ]
-          ]
-         ],
-         "meaning": "Beklenen değer (ortalama)"
+         "x": 0.748633882565817,
+         "y": 0.6367695110791863,
+         "w": 0.07319963140399444,
+         "h": 0.01426078850637269
         },
         {
-         "latex": "a",
-         "tree": [
-          "math",
-          {
-           "display": "block"
-          },
-          [
-           [
-            "mrow",
-            {},
-            [
-             [
-              "mi",
-              {},
-              "a"
-             ]
-            ]
-           ]
-          ]
-         ],
-         "meaning": "Dağılımın başlangıç noktası"
-        },
-        {
-         "latex": "b",
-         "tree": [
-          "math",
-          {
-           "display": "block"
-          },
-          [
-           [
-            "mrow",
-            {},
-            [
-             [
-              "mi",
-              {},
-              "b"
-             ]
-            ]
-           ]
-          ]
-         ],
-         "meaning": "Dağılımın bitiş noktası"
+         "x": 0.17853089352911594,
+         "y": 0.6550462064728646,
+         "w": 0.5486202449985875,
+         "h": 0.01426078850637269
         }
        ]
       },
       {
-       "latex": "Var(X) = \\frac{(b - a)^2}{12}",
-       "tree": [
-        "math",
+       "text": "Varyans ise bu aralığın genişliğinin karesinin 12'ye bölünmesiyle bulunur ve sonuç 12'dir.",
+       "page": 2,
+       "quote": "Beklenen bekleme süresi (0 + 12) / 2 = 6 dakika, varyans 12^2 / 12 = 12 bulunur.",
+       "start": 1298,
+       "end": 1378,
+       "rects": [
         {
-         "display": "block"
+         "x": 0.748633882565817,
+         "y": 0.6367695110791863,
+         "w": 0.07319963140399444,
+         "h": 0.01426078850637269
         },
-        [
+        {
+         "x": 0.17853089352911594,
+         "y": 0.6550462064728646,
+         "w": 0.5486202449985875,
+         "h": 0.01426078850637269
+        }
+       ]
+      },
+      {
+       "text": "Özetle, yolcu ne zaman geleceğini bilmediği için beklemesi gereken süre her an eşit olasılıkla gerçekleşir ve bu yüzden hesaplamalar basitçe aralığın uzunluğuna dayanır.",
+       "page": null
+      }
+     ],
+     "formulas": [],
+     "solution": {
+      "steps": [
+       {
+        "say": "0 ile 12 dakika arasındaki bekleme süresinin yoğunluk fonksiyonudur.",
+        "tree": [
+         "math",
+         {
+          "display": "block"
+         },
          [
-          "mrow",
-          {},
           [
+           "mrow",
+           {},
            [
-            "mi",
-            {},
-            "V"
-           ],
-           [
-            "mi",
-            {},
-            "a"
-           ],
-           [
-            "mi",
-            {},
-            "r"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            "("
-           ],
-           [
-            "mi",
-            {},
-            "X"
-           ],
-           [
-            "mo",
-            {
-             "stretchy": "false"
-            },
-            ")"
-           ],
-           [
-            "mo",
-            {},
-            "="
-           ],
-           [
-            "mfrac",
-            {},
             [
+             "mfrac",
+             {},
              [
-              "mrow",
-              {},
               [
+               "mrow",
+               {},
                [
-                "mo",
-                {
-                 "stretchy": "false"
-                },
-                "("
-               ],
-               [
-                "mi",
-                {},
-                "b"
-               ],
-               [
-                "mo",
-                {},
-                "−"
-               ],
-               [
-                "mi",
-                {},
-                "a"
-               ],
-               [
-                "msup",
-                {},
                 [
-                 [
-                  "mo",
-                  {
-                   "stretchy": "false"
-                  },
-                  ")"
-                 ],
-                 [
-                  "mn",
-                  {},
-                  "2"
-                 ]
+                 "mn",
+                 {},
+                 "1"
                 ]
                ]
-              ]
-             ],
-             [
-              "mrow",
-              {},
+              ],
               [
+               "mrow",
+               {},
                [
-                "mn",
-                {},
-                "12"
+                [
+                 "mrow",
+                 {},
+                 [
+                  [
+                   "mn",
+                   {},
+                   "12"
+                  ],
+                  [
+                   "mo",
+                   {},
+                   "−"
+                  ],
+                  [
+                   "mn",
+                   {},
+                   "0"
+                  ]
+                 ]
+                ]
                ]
               ]
              ]
@@ -369,123 +186,300 @@
            ]
           ]
          ]
-        ]
-       ],
-       "meaning": "Varyans formülü",
-       "symbols": [
-        {
-         "latex": "Var(X)",
-         "tree": [
-          "math",
-          {
-           "display": "block"
-          },
+        ],
+        "value": "0,0833",
+        "sum": "1 / (12 - 0)",
+        "why": "Bekleme süresi 0 ile 12 dakika arasında düzgün dağılımlıdır ve bu aralığın uzunluğu 12 dakikadır, bu yüzden yoğunluk fonksiyonunun yüksekliği 1 bölü 12 eder."
+       },
+       {
+        "say": "9 dakikadan uzun bekleme süresinin olasılığıdır.",
+        "tree": [
+         "math",
+         {
+          "display": "block"
+         },
+         [
           [
+           "mrow",
+           {},
            [
-            "mrow",
-            {},
             [
+             "mrow",
+             {},
              [
-              "mi",
-              {},
-              "V"
-             ],
-             [
-              "mi",
-              {},
-              "a"
-             ],
-             [
-              "mi",
-              {},
-              "r"
-             ],
-             [
-              "mo",
-              {
-               "stretchy": "false"
-              },
-              "("
-             ],
-             [
-              "mi",
-              {},
-              "X"
-             ],
-             [
-              "mo",
-              {
-               "stretchy": "false"
-              },
-              ")"
+              [
+               "mrow",
+               {},
+               [
+                [
+                 "mo",
+                 {},
+                 "("
+                ],
+                [
+                 "mrow",
+                 {},
+                 [
+                  [
+                   "mn",
+                   {},
+                   "12"
+                  ],
+                  [
+                   "mo",
+                   {},
+                   "−"
+                  ],
+                  [
+                   "mn",
+                   {},
+                   "9"
+                  ]
+                 ]
+                ],
+                [
+                 "mo",
+                 {},
+                 ")"
+                ]
+               ]
+              ],
+              [
+               "mo",
+               {},
+               "⋅"
+              ],
+              [
+               "mfrac",
+               {},
+               [
+                [
+                 "mrow",
+                 {},
+                 [
+                  [
+                   "mn",
+                   {},
+                   "1"
+                  ]
+                 ]
+                ],
+                [
+                 "mrow",
+                 {},
+                 [
+                  [
+                   "mrow",
+                   {},
+                   [
+                    [
+                     "mn",
+                     {},
+                     "12"
+                    ],
+                    [
+                     "mo",
+                     {},
+                     "−"
+                    ],
+                    [
+                     "mn",
+                     {},
+                     "0"
+                    ]
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
              ]
             ]
            ]
           ]
-         ],
-         "meaning": "Varyans"
-        },
-        {
-         "latex": "b",
-         "tree": [
-          "math",
-          {
-           "display": "block"
-          },
+         ]
+        ],
+        "value": "0,25",
+        "sum": "(12 - 9) * (1 / (12 - 0))",
+        "why": "9 dakikadan uzun bekleme süresi 9 ile 12 dakika arasını kapsar ve bu aralığın uzunluğu 3 dakikadır, bu uzunluğu toplam uzunluk olan 12'ye bölersek olasılığı buluruz."
+       },
+       {
+        "say": "bekleme süresinin beklenen değeridir.",
+        "tree": [
+         "math",
+         {
+          "display": "block"
+         },
+         [
           [
+           "mrow",
+           {},
            [
-            "mrow",
-            {},
             [
+             "mfrac",
+             {},
              [
-              "mi",
-              {},
-              "b"
+              [
+               "mrow",
+               {},
+               [
+                [
+                 "mrow",
+                 {},
+                 [
+                  [
+                   "mn",
+                   {},
+                   "0"
+                  ],
+                  [
+                   "mo",
+                   {},
+                   "+"
+                  ],
+                  [
+                   "mn",
+                   {},
+                   "12"
+                  ]
+                 ]
+                ]
+               ]
+              ],
+              [
+               "mrow",
+               {},
+               [
+                [
+                 "mn",
+                 {},
+                 "2"
+                ]
+               ]
+              ]
              ]
             ]
            ]
           ]
-         ],
-         "meaning": "Dağılımın bitiş noktası"
-        },
-        {
-         "latex": "a",
-         "tree": [
-          "math",
-          {
-           "display": "block"
-          },
+         ]
+        ],
+        "value": "6",
+        "sum": "(0 + 12) / 2",
+        "why": "Düzgün dağılımda beklenen değer, aralığın başlangıcı ile bitişi toplamının ikiye bölünmesiyle bulunur, yani 0 ile 12'nin ortası alınır."
+       },
+       {
+        "say": "bekleme süresinin varyansını verir.",
+        "tree": [
+         "math",
+         {
+          "display": "block"
+         },
+         [
           [
+           "mrow",
+           {},
            [
-            "mrow",
-            {},
             [
+             "mfrac",
+             {},
              [
-              "mi",
-              {},
-              "a"
+              [
+               "mrow",
+               {},
+               [
+                [
+                 "msup",
+                 {},
+                 [
+                  [
+                   "mrow",
+                   {},
+                   [
+                    [
+                     "mo",
+                     {},
+                     "("
+                    ],
+                    [
+                     "mrow",
+                     {},
+                     [
+                      [
+                       "mn",
+                       {},
+                       "12"
+                      ],
+                      [
+                       "mo",
+                       {},
+                       "−"
+                      ],
+                      [
+                       "mn",
+                       {},
+                       "0"
+                      ]
+                     ]
+                    ],
+                    [
+                     "mo",
+                     {},
+                     ")"
+                    ]
+                   ]
+                  ],
+                  [
+                   "mrow",
+                   {},
+                   [
+                    [
+                     "mn",
+                     {},
+                     "2"
+                    ]
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ],
+              [
+               "mrow",
+               {},
+               [
+                [
+                 "mn",
+                 {},
+                 "12"
+                ]
+               ]
+              ]
              ]
             ]
            ]
           ]
-         ],
-         "meaning": "Dağılımın başlangıç noktası"
-        }
-       ]
-      }
-     ],
-     "solution": null
+         ]
+        ],
+        "value": "12",
+        "sum": "(12 - 0)^2 / 12",
+        "why": "Varyans formülü aralığın uzunluğunun karesini 12'ye bölmeyi gerektirir, burada uzunluk 12 olduğu için hesaplamayı yaparız."
+       }
+      ],
+      "status": "unchecked",
+      "note": "",
+      "agreed": true,
+      "folded": false
+     }
     },
     "topic": 4,
-    "created_at": "2026-12-27T03:58:24.042770+00:00"
+    "created_at": "2026-12-27T06:12:51.930567+00:00"
    }
   },
   {
    "question": "daha ayrıntılı açıkla",
-   "seconds": 110.4,
+   "seconds": 166.2,
    "events": [
     "topic",
-    "sentence",
     "sentence",
     "sentence",
     "sentence",
@@ -494,26 +488,96 @@
     "solution",
     "drop",
     "drop",
+    "sentence",
+    "source",
+    "sentence",
+    "source",
+    "sentence",
+    "sentence",
+    "source",
     "done"
    ],
    "turn": {
     "id": 2,
-    "document_id": "5a6bf09d1483f0b22b86eecaca29493f",
+    "document_id": "f714326d8fd943b378ad8bc2aa4173ba",
     "question": "daha ayrıntılı açıkla",
     "reply": {
      "status": "answered",
      "sentences": [
       {
-       "text": "Öğrenci, tramvay beklemesi örneğindeki 'düzgün dağılım' kavramını ve olasılık hesaplamasını daha detaylı anlamak istiyor.",
+       "text": "Beklenen değer, tüm mümkün bekleme sürelerinin ortalamasıdır ve düzgün dağılımda bu değer aralığın tam ortasında bulunur.",
        "page": null
       },
       {
-       "text": "Tramvay her 12 dakikada bir gelir ve yolcu bu 12 dakikalık sürenin herhangi bir anında oraya varır. Yolcunun beklemesi 0 ile 12 dakika arasında değişir ve bu süreler düzgün dağılıma sahiptir. Bu durumun olasılığı, bu uzun sürelerin kapladığı aralığın toplam aralıktan payını alarak (12 - 9) / 12 hesaplanır.",
+       "text": "Öğrenciler genellikle varyans formülündeki 12'nin sadece aralık genişliğinin karesi olmadığını, bunun bir sabit katsayı olduğunu unutabilirler.",
        "page": null
       },
       {
-       "text": "Öğrenciler genellikle '9 dakikadan uzun bekleme' ifadesini yanlış yorumlayıp 9'dan 12'ye değil, 0'dan 9'a kadar olan kısmı hesaba katma hatası yapabilir.",
+       "text": "Düzgün dağılım, bir aralıktaki her eşit uzunluktaki parçanın aynı olasılığa sahip olduğu durumdur.",
+       "page": 2,
+       "quote": "Tanım (düzgün dağılım). a ile b arasındaki her eşit uzunluktaki aralığın olasılığı aynıysa X değişkeni [a, b] üzerinde düzgün dağılımlıdır.",
+       "start": 776,
+       "end": 915,
+       "rects": [
+        {
+         "x": 0.1476205280817585,
+         "y": 0.45162528178082434,
+         "w": 0.7003901297325847,
+         "h": 0.014260788506372801
+        },
+        {
+         "x": 0.1476205280817585,
+         "y": 0.46990201342340265,
+         "w": 0.37708707960131727,
+         "h": 0.014260788506372746
+        }
+       ]
+      },
+      {
+       "text": "Bu dağılımda yoğunluk fonksiyonunun yüksekliği, toplam alanın 1 olması için aralığın uzunluğunun tersi kadar olmalıdır.",
+       "page": 2,
+       "quote": "Yoğunluk bu aralıkta sabittir ve alanın 1 olması için yüksekliği 1 / (b − a) olmalıdır.",
+       "start": 917,
+       "end": 1004,
+       "rects": [
+        {
+         "x": 0.1476205280817585,
+         "y": 0.49733079484703036,
+         "w": 0.6536769348739797,
+         "h": 0.014260788506372801
+        }
+       ]
+      },
+      {
+       "text": "Beklenen değer formülü, aralığın başlangıcı ve bitişi toplamının ikiye bölünmesiyle bulunur.",
        "page": null
+      },
+      {
+       "text": "Varyans formülü ise aralığın uzunluğunun karesini 12'ye bölmeyi gerektirir.",
+       "page": 2,
+       "quote": "f(x) = 1 / (b − a) E[X] = (a + b) / 2 Var(X) = (b − a)^2 / 12",
+       "start": 1006,
+       "end": 1067,
+       "rects": [
+        {
+         "x": 0.18477092375406223,
+         "y": 0.5213446398969023,
+         "w": 0.12731205046385752,
+         "h": 0.014260788506372801
+        },
+        {
+         "x": 0.1862584816867793,
+         "y": 0.5467244522464966,
+         "w": 0.13511691052991928,
+         "h": 0.014260788506372801
+        },
+        {
+         "x": 0.1862584816867793,
+         "y": 0.5721042645960908,
+         "w": 0.17727094744268304,
+         "h": 0.014260788506372801
+        }
+       ]
       }
      ],
      "formulas": [
@@ -601,7 +665,7 @@
          ]
         ]
        ],
-       "meaning": "Yoğunluk fonksiyonu, aralığın uzunluğunun tersi kadar sabittir.",
+       "meaning": "Yoğunluk fonksiyonu, a ile b arasındaki her x için sabit bir değer alır.",
        "symbols": [
         {
          "latex": "f(x)",
@@ -646,29 +710,6 @@
          "meaning": "Olasılık yoğunluk fonksiyonu"
         },
         {
-         "latex": "a",
-         "tree": [
-          "math",
-          {
-           "display": "block"
-          },
-          [
-           [
-            "mrow",
-            {},
-            [
-             [
-              "mi",
-              {},
-              "a"
-             ]
-            ]
-           ]
-          ]
-         ],
-         "meaning": "Dağılımın başlangıç noktası"
-        },
-        {
          "latex": "b",
          "tree": [
           "math",
@@ -689,7 +730,30 @@
            ]
           ]
          ],
-         "meaning": "Dağılımın bitiş noktası"
+         "meaning": "Aralığın üst sınırı"
+        },
+        {
+         "latex": "a",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "a"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Aralığın alt sınırı"
         }
        ]
       },
@@ -777,7 +841,7 @@
          ]
         ]
        ],
-       "meaning": "Beklenen değer (ortalama), aralığın orta noktasıdır.",
+       "meaning": "Beklenen değer, aralığın alt ve üst sınırlarının ortalamasıdır.",
        "symbols": [
         {
          "latex": "E[X]",
@@ -819,7 +883,7 @@
            ]
           ]
          ],
-         "meaning": "Beklenen değer (ortalama)"
+         "meaning": "Beklenen değer"
         },
         {
          "latex": "a",
@@ -842,7 +906,7 @@
            ]
           ]
          ],
-         "meaning": "Dağılımın başlangıç noktası"
+         "meaning": "Aralığın alt sınırı"
         },
         {
          "latex": "b",
@@ -865,7 +929,7 @@
            ]
           ]
          ],
-         "meaning": "Dağılımın bitiş noktası"
+         "meaning": "Aralığın üst sınırı"
         }
        ]
       }
@@ -873,7 +937,7 @@
      "solution": {
       "steps": [
        {
-        "say": "Tramvay 12 dakikada bir gelir.",
+        "say": "0 ile 12 dakika arasındaki bekleme süresinin yoğunluk fonksiyonudur.",
         "tree": [
          "math",
          {
@@ -885,18 +949,59 @@
            {},
            [
             [
-             "mn",
+             "mfrac",
              {},
-             "12"
+             [
+              [
+               "mrow",
+               {},
+               [
+                [
+                 "mn",
+                 {},
+                 "1"
+                ]
+               ]
+              ],
+              [
+               "mrow",
+               {},
+               [
+                [
+                 "mrow",
+                 {},
+                 [
+                  [
+                   "mn",
+                   {},
+                   "12"
+                  ],
+                  [
+                   "mo",
+                   {},
+                   "−"
+                  ],
+                  [
+                   "mn",
+                   {},
+                   "0"
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ]
             ]
            ]
           ]
          ]
         ],
-        "value": "12"
+        "value": "0,0833",
+        "sum": "1 / (12 - 0)",
+        "why": "Bekleme süresi 0 ile 12 dakika arasında düzgün dağılımlıdır ve bu aralığın uzunluğu 12 dakikadır, bu yüzden yoğunluk fonksiyonunun yüksekliği 1 bölü 12 eder."
        },
        {
-        "say": "Bekleme süresi 9 ile 12 dakika arasındadır.",
+        "say": "9 dakikadan uzun bekleme süresinin olasılığıdır.",
         "tree": [
          "math",
          {
@@ -912,19 +1017,90 @@
              {},
              [
               [
-               "mn",
+               "mrow",
                {},
-               "12"
+               [
+                [
+                 "mo",
+                 {},
+                 "("
+                ],
+                [
+                 "mrow",
+                 {},
+                 [
+                  [
+                   "mn",
+                   {},
+                   "12"
+                  ],
+                  [
+                   "mo",
+                   {},
+                   "−"
+                  ],
+                  [
+                   "mn",
+                   {},
+                   "9"
+                  ]
+                 ]
+                ],
+                [
+                 "mo",
+                 {},
+                 ")"
+                ]
+               ]
               ],
               [
                "mo",
                {},
-               "−"
+               "⋅"
               ],
               [
-               "mn",
+               "mfrac",
                {},
-               "9"
+               [
+                [
+                 "mrow",
+                 {},
+                 [
+                  [
+                   "mn",
+                   {},
+                   "1"
+                  ]
+                 ]
+                ],
+                [
+                 "mrow",
+                 {},
+                 [
+                  [
+                   "mrow",
+                   {},
+                   [
+                    [
+                     "mn",
+                     {},
+                     "12"
+                    ],
+                    [
+                     "mo",
+                     {},
+                     "−"
+                    ],
+                    [
+                     "mn",
+                     {},
+                     "0"
+                    ]
+                   ]
+                  ]
+                 ]
+                ]
+               ]
               ]
              ]
             ]
@@ -932,10 +1108,12 @@
           ]
          ]
         ],
-        "value": "3"
+        "value": "0,25",
+        "sum": "(12 - 9) * (1 / (12 - 0))",
+        "why": "9 dakikadan uzun bekleme süresi 9 ile 12 dakika arasını kapsar ve bu aralığın uzunluğu 3 dakikadır, bu uzunluğu toplam uzunluk olan 12'ye bölersek olasılığı buluruz."
        },
        {
-        "say": "9 dakikadan uzun bekleme olasılığı hesaplanır.",
+        "say": "bekleme süresinin beklenen değeridir.",
         "tree": [
          "math",
          {
@@ -961,17 +1139,114 @@
                   [
                    "mn",
                    {},
-                   "12"
+                   "0"
                   ],
                   [
                    "mo",
                    {},
-                   "−"
+                   "+"
                   ],
                   [
                    "mn",
                    {},
-                   "9"
+                   "12"
+                  ]
+                 ]
+                ]
+               ]
+              ],
+              [
+               "mrow",
+               {},
+               [
+                [
+                 "mn",
+                 {},
+                 "2"
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ],
+        "value": "6",
+        "sum": "(0 + 12) / 2",
+        "why": "Düzgün dağılımda beklenen değer, aralığın başlangıcı ile bitişi toplamının ikiye bölünmesiyle bulunur, yani 0 ile 12'nin ortası alınır."
+       },
+       {
+        "say": "bekleme süresinin varyansını verir.",
+        "tree": [
+         "math",
+         {
+          "display": "block"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mfrac",
+             {},
+             [
+              [
+               "mrow",
+               {},
+               [
+                [
+                 "msup",
+                 {},
+                 [
+                  [
+                   "mrow",
+                   {},
+                   [
+                    [
+                     "mo",
+                     {},
+                     "("
+                    ],
+                    [
+                     "mrow",
+                     {},
+                     [
+                      [
+                       "mn",
+                       {},
+                       "12"
+                      ],
+                      [
+                       "mo",
+                       {},
+                       "−"
+                      ],
+                      [
+                       "mn",
+                       {},
+                       "0"
+                      ]
+                     ]
+                    ],
+                    [
+                     "mo",
+                     {},
+                     ")"
+                    ]
+                   ]
+                  ],
+                  [
+                   "mrow",
+                   {},
+                   [
+                    [
+                     "mn",
+                     {},
+                     "2"
+                    ]
+                   ]
                   ]
                  ]
                 ]
@@ -994,21 +1269,24 @@
           ]
          ]
         ],
-        "value": "0,25"
+        "value": "12",
+        "sum": "(12 - 0)^2 / 12",
+        "why": "Varyans formülü aralığın uzunluğunun karesini 12'ye bölmeyi gerektirir, burada uzunluk 12 olduğu için hesaplamayı yaparız."
        }
       ],
-      "status": "matches",
-      "note": "0,25",
-      "agreed": true
+      "status": "unchecked",
+      "note": "",
+      "agreed": true,
+      "folded": true
      }
     },
     "topic": 4,
-    "created_at": "2026-12-27T04:00:14.471392+00:00"
+    "created_at": "2026-12-27T06:15:38.143638+00:00"
    }
   },
   {
    "question": "düzgün dağılım nedir",
-   "seconds": 94.9,
+   "seconds": 92.6,
    "events": [
     "topic",
     "sentence",
@@ -1028,7 +1306,7 @@
    ],
    "turn": {
     "id": 3,
-    "document_id": "5a6bf09d1483f0b22b86eecaca29493f",
+    "document_id": "f714326d8fd943b378ad8bc2aa4173ba",
     "question": "düzgün dağılım nedir",
     "reply": {
      "status": "answered",
@@ -1648,29 +1926,6 @@
          "meaning": "Olasılık yoğunluğu fonksiyonu"
         },
         {
-         "latex": "1",
-         "tree": [
-          "math",
-          {
-           "display": "block"
-          },
-          [
-           [
-            "mrow",
-            {},
-            [
-             [
-              "mn",
-              {},
-              "1"
-             ]
-            ]
-           ]
-          ]
-         ],
-         "meaning": "Bir"
-        },
-        {
          "latex": "b",
          "tree": [
           "math",
@@ -1715,29 +1970,6 @@
           ]
          ],
          "meaning": "Aralığın alt sınırı"
-        },
-        {
-         "latex": "-",
-         "tree": [
-          "math",
-          {
-           "display": "block"
-          },
-          [
-           [
-            "mrow",
-            {},
-            [
-             [
-              "mo",
-              {},
-              "−"
-             ]
-            ]
-           ]
-          ]
-         ],
-         "meaning": "Eksi"
         }
        ]
       },
@@ -1893,29 +2125,6 @@
          "meaning": "Aralığın alt sınırı"
         },
         {
-         "latex": "+",
-         "tree": [
-          "math",
-          {
-           "display": "block"
-          },
-          [
-           [
-            "mrow",
-            {},
-            [
-             [
-              "mo",
-              {},
-              "+"
-             ]
-            ]
-           ]
-          ]
-         ],
-         "meaning": "Toplama"
-        },
-        {
          "latex": "b",
          "tree": [
           "math",
@@ -1937,52 +2146,6 @@
           ]
          ],
          "meaning": "Aralığın üst sınırı"
-        },
-        {
-         "latex": "/",
-         "tree": [
-          "math",
-          {
-           "display": "block"
-          },
-          [
-           [
-            "mrow",
-            {},
-            [
-             [
-              "mo",
-              {},
-              "/"
-             ]
-            ]
-           ]
-          ]
-         ],
-         "meaning": "Bölme"
-        },
-        {
-         "latex": "2",
-         "tree": [
-          "math",
-          {
-           "display": "block"
-          },
-          [
-           [
-            "mrow",
-            {},
-            [
-             [
-              "mn",
-              {},
-              "2"
-             ]
-            ]
-           ]
-          ]
-         ],
-         "meaning": "İki"
         }
        ]
       }
@@ -1990,7 +2153,7 @@
      "solution": null
     },
     "topic": 4,
-    "created_at": "2026-12-27T04:01:49.429104+00:00"
+    "created_at": "2026-12-27T06:17:10.779691+00:00"
    }
   }
  ]

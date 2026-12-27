@@ -1,32 +1,57 @@
 {
  "judged_by": "read once against the note by a language model, not checked by a person",
  "tutor": {
-  "of": "1a2ca97eb377a03659fb38c03ff13eef886a50516226a93b3d2ea86231eeff11",
+  "of": "fdedcacf152b9c6fc354f7f9e802e49a2780fcce609df86ff7a95d29d53909e2",
   "rows": {
    "0": {
-    "verdict": "fail",
-    "note": "the right example now, but the answer stops before the result"
+    "verdict": "pass",
+    "note": "the right example, every step with its result and a reason under it"
    },
    "1": {
-    "verdict": "pass",
-    "note": "same example, adds the steps; it opens by talking about the student"
+    "verdict": "fail",
+    "note": "six new sentences and the calculation folded away, but they stay general, mostly say again what the first answer said, and one is garbled"
    },
    "2": {
     "verdict": "pass",
-    "note": "definition first, formulas right"
+    "note": "definition first, formulas right; one sentence reads awkwardly"
+   }
+  }
+ },
+ "lessons": {
+  "of": "973fb10300f1d0ff5b61e5bbc3926b13b4d2c8b6328b406437db2ad86cdf9688",
+  "rows": {
+   "1": {
+    "verdict": "flawless",
+    "note": "meets the seven rules; one sentence under 'why' is clumsy"
+   },
+   "3": {
+    "verdict": "flawed",
+    "note": "the explanation of the common mistake is muddled; the worked example does not restate the density it uses"
+   },
+   "4": {
+    "verdict": "flawed",
+    "note": "one sentence under 'why' is muddled: it says the expected time means choosing any moment with equal chance"
+   },
+   "5": {
+    "verdict": "flawless",
+    "note": "one sentence is loose: it says the distribution tells when the next alert comes"
+   },
+   "6": {
+    "verdict": "flawed",
+    "note": "nothing false, but neither a common mistake nor a self-check question was written"
    }
   }
  },
  "exams": {
-  "of": "5aaddc597b1c09893cde7e96eb5a1c5a2684f287ac6938e7b98e08824913dc16",
+  "of": "2d35cc5193f6696b35e802ad5b8e49984d56e2a2d825aababbadc62f803d483f",
   "rows": {
    "medium:0": {
     "verdict": "flawless",
     "note": ""
    },
    "medium:1": {
-    "verdict": "flawless",
-    "note": ""
+    "verdict": "flawed",
+    "note": "same knowledge as question 0: the constant of a density"
    },
    "medium:2": {
     "verdict": "flawless",
@@ -46,19 +71,19 @@
    },
    "medium:6": {
     "verdict": "flawed",
-    "note": "same knowledge as question 4: the exponential tail"
+    "note": "same knowledge as question 3: an exponential probability"
    },
    "medium:7": {
-    "verdict": "flawless",
-    "note": ""
+    "verdict": "flawed",
+    "note": "same knowledge as question 0: the mean of a density"
    },
    "medium:8": {
     "verdict": "flawed",
-    "note": "same knowledge as question 1: a share of a uniform range"
+    "note": "same knowledge as question 4: a share of a uniform range"
    },
    "medium:9": {
     "verdict": "flawed",
-    "note": "same knowledge as questions 0 and 3: the constant of a density"
+    "note": "same knowledge as question 2: the variance of a uniform range"
    },
    "hard:0": {
     "verdict": "flawless",
@@ -82,7 +107,7 @@
    },
    "hard:5": {
     "verdict": "flawless",
-    "note": ""
+    "note": "right; the mean shows as 19,9988 because the given probability is rounded"
    },
    "hard:6": {
     "verdict": "flawless",
@@ -98,7 +123,7 @@
    },
    "hard:9": {
     "verdict": "flawless",
-    "note": "right; the mean shows as 9,9996 because the given probability is rounded"
+    "note": ""
    }
   }
  }

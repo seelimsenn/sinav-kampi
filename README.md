@@ -63,7 +63,31 @@ Without the embedding model the app still works, with keyword search only. On a 
 
 ## Results
 
-Measured on 27 December 2026 with `qwen3.5:9b` on a laptop with 16 GB of memory. The rules were written first, in [evaluation/criteria.md](evaluation/criteria.md). The lesson, tutor and exam numbers come from a second note in `sample/` (three pages on continuous random variables) that was not used while tuning, and every item was read once against the note by a language model, not checked by a person (where the rules say "by hand", this is what was done). **Most of the targets were missed.**
+Measured on 27 December 2026 with `qwen3.5:9b` on a laptop with 16 GB of memory. The rules were written first, in [evaluation/criteria.md](evaluation/criteria.md). The lesson, tutor and exam numbers come from a second note in `sample/` (three pages on continuous random variables), and every item was read once against the note by a language model, not checked by a person (where the rules say "by hand", this is what was done).
+
+### The code as it is now
+
+**The note is no longer unseen:** it was measured once (below), and the code was changed after reading what came out. The lessons were written by commit `a5d2e61`, the exams by `a356e5c` and the answers of the tutor by `ac56f14`; nothing changed in between touches how an exam question is made.
+
+| | Result | Target |
+|---|---|---|
+| Lessons with nothing wrong, after the code's repairs (below) | 2 of 5 | |
+| Questions to the tutor | 2 of 3 | |
+| Exam questions delivered | 20 of 20 | at least 9 of 10 |
+| Exam questions with the right marked answer | 20 of 20 | |
+| Exam questions with nothing wrong | 15 of 20 (75 %) | at least 85 % |
+| Medium exam with nothing wrong | 5 of 10: the other five ask knowledge already asked | at least 85 % |
+| Hard exam with nothing wrong | 10 of 10 | at least 85 % |
+
+All twenty exam questions were built by code; every question the model wrote for these exams was turned down by the checks. With few methods in the note, ten questions cannot all ask something new.
+
+Of the three questions, the worked example asked about now comes with every step, its result and a reason under each step. "Explain it in more detail" still fails: the calculation is folded away instead of being printed again, and six new sentences follow, but they stay general, mostly repeat the first answer, and one is garbled.
+
+**The lessons were repaired after they were written.** [tidy.py](src/sinavkampi/tidy.py) takes out two kinds of false sentence and a linking word with nothing before it, puts limits on integrals written without them, corrects one kind of symbol explanation and drops the table lines that explain a bare number. These rules were written **after reading the lessons of this same note**, so they are fitted to it. The app applies them to every lesson; here they were applied to the saved ones (`uv run python evaluation/run.py tidy`, on a copy of `lessons-as-written.json`). In these five lessons they took out a sentence that called a density value a probability and one that said the variance formula holds only for continuous variables, removed one "Bu yüzden", gave two integrals their limits, corrected the meaning of `x` in the exponential formulas and dropped the lines for "1" and "2".
+
+`uv run python evaluation/run.py report --results evaluation/results/after-fixes` prints these results with the reason for every verdict.
+
+### The first run, on the unseen note
 
 | | Result | Target |
 |---|---|---|
@@ -75,19 +99,9 @@ Measured on 27 December 2026 with `qwen3.5:9b` on a laptop with 16 GB of memory.
 | Exam questions built by code with the right answer | 18 of 18 | |
 | Exam questions written by the model with the right answer | 0 of 2 | |
 
-What went wrong: asked about example 4, the app explained another section; a lesson called a density value a probability; the question under one lesson belonged to another topic; both of the model's exam questions were wrong; and in the medium exam three questions repeated knowledge already asked.
+**Most of the targets were missed.** Asked about example 4, the app explained another section; a lesson called a density value a probability; the question under one lesson belonged to another topic; both of the model's exam questions were wrong; and in the medium exam three questions repeated knowledge already asked. These results are in `evaluation/results/`, and `uv run python evaluation/run.py report` prints them.
 
-The faults of the tutor, of the question under a lesson and of the model's exam questions were then fixed, together with two small wording faults, and the tutor and the exams were run again **on the same note, which is therefore no longer unseen**:
-
-| After the fixes, same note | Result |
-|---|---|
-| Questions to the tutor | 2 of 3: the right example, but the first answer stops before the result |
-| Medium exam | 10 of 10 delivered, 7 with nothing wrong, 3 repeat knowledge, none wrong |
-| Hard exam | 10 of 10 delivered, 10 with nothing wrong |
-
-The lessons were not run again, and nothing was done about the four faulty sentences in them: they are what the small model writes. The first run is in `evaluation/results/`, the second in `evaluation/results/after-fixes/`; `uv run python evaluation/run.py report` prints the tables of the first with the reason for every verdict, and `--results evaluation/results/after-fixes` those of the second.
-
-**Time.** A lesson took 3 to 7 minutes to be written and checked (the app writes them in the background and shows the sentences as they come), an answer 40 to 110 seconds, an exam of ten 3 to 5 minutes, of which the code-built questions are there at once.
+**Time.** A lesson took 4 to 8 minutes to be written and checked (the app writes them in the background and shows the sentences as they come), an answer 1.5 to 3 minutes (the longest are those asked for in detail, which are written in several passes), an exam of ten 2 to 3 minutes, of which the code-built questions are there at once.
 
 **Search** (47 questions on the first sample note): the right page is among the six passages given to the model for 45 of 47 questions with keyword and meaning search together, 42 with meaning alone and 40 with keywords alone.
 
@@ -113,7 +127,7 @@ topic names a known method ─▶ question, steps and wrong options built by cod
 | `reading.py`, `repair.py` | PDF to clean text; each character remembers its place on the page |
 | `outline.py`, `route.py` | topics of a document, and which of them a question is about |
 | `chunking.py`, `search.py` | passages, BM25, meaning, fusion |
-| `tutor.py`, `quotes.py` | lessons and replies, with each sentence's source |
+| `tutor.py`, `quotes.py`, `tidy.py` | lessons and replies, with each sentence's source; repairs of known mistakes |
 | `calc.py`, `solution.py`, `mistakes.py`, `mathtree.py` | arithmetic, step-by-step solutions, wrong options, formulas as MathML |
 | `families.py` | calculation questions built by code, one family per method |
 | `quiz.py`, `examroom.py`, `grading.py` | writing, filtering, sitting and grading exams |
@@ -125,7 +139,7 @@ topic names a known method ─▶ question, steps and wrong options built by cod
 
 ## Limits
 
-- **Do not trust the model's own words without reading the page.** In the test above only one lesson of five had nothing wrong.
+- **Do not trust the model's own words without reading the page.** In the test above only two lessons of five had nothing wrong, even after the code's repairs. The repairs know only the mistakes seen so far.
 - **The checks are the same small model reading itself.** The code proves a quoted sentence's words are on the page; whether they back it, and whether an added explanation is true, is judged by the model that wrote it. It misses some false sentences and takes away some true ones. Read the highlighted line, and do not learn from added explanation alone.
 - **Code-built questions cover only thirteen methods** of operating systems (scheduling) and probability. Their stories are few (a waiting bus, a pump, a battery), so after a few exams they read alike. A note with few methods makes an exam that asks the same knowledge in turned-round ways. A method is found by name: a slide that teaches it without naming it gets nothing, and one that only mentions it can get it.
 - **A computed number can answer the wrong question** (model-written calculations). The arithmetic is right by construction; whether it is the arithmetic the question asks for rests on two solutions by one model agreeing.
