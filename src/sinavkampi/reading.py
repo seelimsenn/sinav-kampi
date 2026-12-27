@@ -25,6 +25,7 @@ from sinavkampi.repair import LOOSE_ACCENTS, is_mojibake, repair
 from sinavkampi.textnorm import lower
 from sinavkampi.types import Page, PageStatus, Rect
 
+VERSION = 2  # raise it when a change here would give a stored document other text
 MAX_PAGES = 600
 MAX_PAGE_CHARS = 50_000  # a dense printed page holds about a tenth of this
 MAX_DOCUMENT_CHARS = 3_000_000

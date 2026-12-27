@@ -178,3 +178,17 @@ def test_going_back_to_the_earlier_model_uses_its_vectors_again(make, pdf_bytes)
     assert again.embed_missing(doc) is True
     assert again.store.get_document(doc).embedded
     assert embed.batches == []
+
+
+def test_a_document_read_by_an_older_reader_is_read_again(make, pdf_bytes):
+    library = make(FakeEmbed())
+    doc = library.add_pdf(pdf_bytes, "not.pdf")
+    library.prepare(doc)
+    library.store.save_reading(doc, 1, "x = 1", "model")
+    library.reread_if_reader_changed()  # read by this reader before versions were noted
+    assert library.store.get_document(doc).status == "preparing"
+    assert library.store.get_readings(doc) == {}
+
+    library.prepare(doc)
+    library.reread_if_reader_changed()
+    assert library.store.get_document(doc).status == "ready"

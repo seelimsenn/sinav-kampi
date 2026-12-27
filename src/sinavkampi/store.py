@@ -199,6 +199,12 @@ class Store:
 
     # pages, chunks, vectors
 
+    def forget_derived(self, doc_id: str) -> None:
+        """Lessons, formula readings and stocked questions, all made from the pages' text."""
+        with self._lock, self._db:
+            for table in ("lessons", "readings", "pool"):
+                self._db.execute(f"DELETE FROM {table} WHERE document_id = ?", (doc_id,))
+
     def save_pages(self, doc_id: str, pages: list[Page]) -> None:
         with self._lock, self._db:
             self._db.execute("DELETE FROM pages WHERE document_id = ?", (doc_id,))

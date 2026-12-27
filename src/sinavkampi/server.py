@@ -107,6 +107,7 @@ def create_app(settings: Settings, llm: Ollama | None = None, *, prepare: bool =
 
     store.move_old_answers()
     exams.resume()
+    library.reread_if_reader_changed()
 
     def read_and_prepare(doc_id: str) -> None:
         library.prepare(doc_id)

@@ -13,7 +13,7 @@ import numpy as np
 
 from sinavkampi.chunking import chunk_pages
 from sinavkampi.config import Settings
-from sinavkampi.reading import UnreadablePdf, garbled_pages, read_pdf
+from sinavkampi.reading import VERSION, UnreadablePdf, garbled_pages, read_pdf
 from sinavkampi.search import SearchIndex
 from sinavkampi.store import Document, Store
 from sinavkampi.types import Chunk, Page
@@ -57,6 +57,17 @@ class Library:
         self._garbled: dict[str, list[int]] = {}
         self._indexes_lock = threading.Lock()
         self._preparing = threading.Lock()  # one heavy job at a time keeps memory low
+
+    def reread_if_reader_changed(self) -> None:
+        """Put documents an older reader read back into preparation. What was written from their
+        old text goes; exams and conversations stay."""
+        if self.store.get_setting("reading", 1) == VERSION:
+            return
+        for document in self.store.list_documents():
+            if document.status == "ready":
+                self.store.forget_derived(document.id)
+                self.store.update_document(document.id, status="preparing", progress=0.0)
+        self.store.set_setting("reading", VERSION)
 
     def add_pdf(self, source: bytes, file_name: str, title: str | None = None) -> str:
         """Store the file and return the document id; the same content gives the same id."""
