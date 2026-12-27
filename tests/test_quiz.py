@@ -8,9 +8,11 @@ from sinavkampi.ollama import ModelUnavailable
 from sinavkampi.outline import Segment, Topic
 from sinavkampi.quiz import (
     REASONS,
+    Calculation,
     _attempt,
     _check_wording,
     _Rejected,
+    _what_if,
     check_question,
     make,
     materials,
@@ -138,13 +140,23 @@ def test_a_question_already_in_the_exam_is_not_asked_again():
 def test_hard_plans_mix_calculations_with_questions_built_from_them():
     slots = plan([EXAMPLE, CONCEPT], "hard", random.Random(0))
     sorts = [next(slots).sort for _ in range(12)]
-    assert {"calc", "find_error", "what_if", "choice"} <= set(sorts)
+    assert set(sorts) == {"calc", "find_error", "what_if"}
 
 
 def built(sort, seed=0):
     material = materials([EXAMPLE], PAGES, {}, "Turkish")[0]
     model = FakeModel(CALC, SECOND)
     return _attempt(material, sort, model, "hard", [], random.Random(seed), 0)
+
+
+def test_a_digit_that_belongs_to_a_name_is_not_a_number_of_the_question():
+    named = "P3 süreci 4 birim bekliyor. Toplam süre nedir?"
+    for seed in range(8):
+        material = materials([EXAMPLE], PAGES, {}, "Turkish")[0]
+        steps = solve([{"say": "topla", "expression": "4 + 3"}])
+        calculation = Calculation(named, steps, [])
+        question = _what_if(material, calculation, "hard", [], random.Random(seed))
+        assert question is None or "Sorudaki 4 " in question.prompt
 
 
 def test_find_the_mistake_is_built_from_a_checked_calculation():

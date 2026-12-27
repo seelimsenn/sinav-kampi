@@ -34,6 +34,20 @@ class ModelUnavailable(RuntimeError):
         self.reason = reason
 
 
+# A backslash that JSON would misread: one of a LaTeX command that begins like an escape (\text
+# is a tab followed by "ext"), or one that is no escape at all (\sum), which loses the reply.
+_LATEX = re.compile(
+    r"(?<!\\)((?:\\\\)*)\\(?:(?=(?:text\w*|times|frac|tfrac|theta|tau|tilde|to|triangle\w*|bar"
+    r"|beta|binom\w*|big\w*|begin|bmatrix|boxed|rho|right\w*|rangle|rceil|rfloor|forall|neq"
+    r'|nabla)(?![a-zA-Z]))|(?!["\\/bfnrtu])|(?=u(?![0-9a-fA-F]{4})))'
+)
+
+
+def keep_latex(text: str) -> str:
+    """The model's JSON with the backslash of its formulas doubled where it wrote only one."""
+    return _LATEX.sub(r"\1\\\\", text)
+
+
 class Ollama:
     def __init__(
         self,
@@ -112,7 +126,7 @@ class Ollama:
             )
         )
         try:
-            value = json.loads(text)
+            value = json.loads(keep_latex(text))
         except ValueError as error:
             raise ModelUnavailable("bad_output", "the model did not finish its JSON") from error
         if not isinstance(value, dict):

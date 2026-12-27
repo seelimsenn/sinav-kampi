@@ -243,7 +243,7 @@ def plan(
             Slot(t.id, "what_if") for t in formulas
         ]
         # A note with nothing to calculate has only questions about ideas to offer.
-        sorts = [calc, derived, calc, choice] if worked or figures or not pages else [choice]
+        sorts = [calc, derived, calc] if worked or figures or not pages else [choice]
     for group in sorts:
         if group is not calc:
             rng.shuffle(group)
@@ -539,7 +539,8 @@ def _what_if(material, calculation: Calculation, level: str, have, rng) -> Quest
     right = steps[-1]["value"]
     if any("comb" in s["expression"] or "C(" in s["expression"] for s in steps):
         return None  # other numbers of the calculation depend on the count of items
-    written = re.findall(r"(?<![\d.,])\d+(?:[.,]\d+)?(?![\d])", prompt)
+    # The 3 of a process called P3 is part of its name, not a number of the question.
+    written = re.findall(r"(?<![\w.,])\d+(?:[.,]\d+)?(?![\d])", prompt)
     for number in rng.sample(written, len(written)):
         if written.count(number) != 1:
             continue

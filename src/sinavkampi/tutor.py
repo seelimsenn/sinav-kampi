@@ -14,7 +14,7 @@ from dataclasses import asdict
 from decimal import Decimal
 
 from sinavkampi.mathtree import from_latex
-from sinavkampi.ollama import ModelUnavailable, Ollama, as_data
+from sinavkampi.ollama import ModelUnavailable, Ollama, as_data, keep_latex
 from sinavkampi.outline import Topic, is_thin, text_of
 from sinavkampi.quotes import locate, numbers
 from sinavkampi.solution import compare, drawn, same_result, solve, stray_numbers
@@ -670,6 +670,7 @@ def _solve_again(
 
 def _whole_sentences(text: str, after: int) -> tuple[list, int]:
     """The sentence objects that have arrived whole since `after`."""
+    text = keep_latex(text)  # only adds characters after what was already read
     decoder = json.JSONDecoder()
     items = []
     for start in _SENTENCE_START.finditer(text, after):
@@ -704,7 +705,7 @@ def _write(
             raise
         cut = True
     try:
-        reply = json.loads(text)
+        reply = json.loads(keep_latex(text))
     except ValueError:
         reply = None
     if isinstance(reply, dict):
@@ -928,7 +929,7 @@ def reply(
                 raise
             cut = True
     try:
-        full = json.loads(text)
+        full = json.loads(keep_latex(text))
     except ValueError:
         full = {}
     if found := formulas(full.get("formulas")):

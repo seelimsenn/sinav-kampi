@@ -5,7 +5,7 @@ import httpx
 import numpy as np
 import pytest
 
-from sinavkampi.ollama import ModelUnavailable, Ollama, as_data
+from sinavkampi.ollama import ModelUnavailable, Ollama, as_data, keep_latex
 
 SCHEMA = {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]}
 
@@ -241,3 +241,17 @@ def test_a_stopped_model_is_asked_for_nothing_more():
         next(pieces)
     assert error.value.reason == "stopped"
     assert list(llm.stream_json("s", "u", SCHEMA, max_tokens=5)) == ["a", "b"]
+
+
+@pytest.mark.parametrize(
+    ("written", "read"),
+    [
+        (r'"$\text{Var}(X)$"', r"$\text{Var}(X)$"),
+        (r'"$\frac{1}{2} \times \beta$"', r"$\frac{1}{2} \times \beta$"),
+        (r'"$\sum_i \lambda_i \underline{x}$"', r"$\sum_i \lambda_i \underline{x}$"),
+        (r'"$\\text{already}$"', r"$\text{already}$"),
+        (r'"first line\nsecond\tcolumn é"', "first line\nsecond\tcolumn é"),
+    ],
+)
+def test_a_formula_keeps_its_backslashes_when_the_model_writes_one(written, read):
+    assert json.loads(keep_latex(written)) == read
