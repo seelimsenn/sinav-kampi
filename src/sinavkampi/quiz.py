@@ -47,6 +47,7 @@ REASONS = {
     "solver_disagrees": "a second reading picked another option, or more than one",
     "one_word": "the answer is a single word to recall",
     "two_questions": "asks two things at once, but has one answer",
+    "unchecked_sum": "a question about an idea that needs arithmetic, which code cannot check",
 }
 
 _SOURCE_REFERENCE = re.compile(
@@ -739,6 +740,10 @@ def _choice(material, llm, level, have, rng, seed) -> Question:
     try:
         _check_wording(prompt, have)
         _check_options(options)
+        # Numbers make it a calculation, and nothing here works one out: the second reading is
+        # the same model, and it has agreed with wrong sums.
+        if len(numbers(prompt)) >= 2:
+            raise _Rejected("unchecked_sum")
         if level != "easy" and len(words(options[0])) < 2 and not numbers(options[0]):
             raise _Rejected("one_word")
         if _share(options[0], prompt) >= 0.75:

@@ -343,3 +343,14 @@ def test_a_neighbours_method_read_from_the_slide_picture_is_not_this_topics():
     assert not families_of(topic.title, about.own())
     bare = materials([topic], [Page(1, "Beklenen değer", "text")], readings, "Turkish")[0]
     assert "Üstel" in bare.own()  # a slide that is only a picture still says what it is about
+
+
+def test_a_question_about_an_idea_may_not_hide_a_sum():
+    asked = "0 ile 10 arasında yoğunluk x/200 ise 5'ten küçük olma olasılığı hangi yolla bulunur?"
+    model = FakeModel({"question": asked, "answer": "Alanların oranı alınır",
+                       "wrong": ["Uçlar toplanır", "Orta nokta alınır", "Yoğunluk okunur"],
+                       "why": "", "quote": ""})  # fmt: skip
+    with pytest.raises(_Rejected) as rejected:
+        quiz._choice(materials([ROUND_ROBIN], SCHEDULING, {}, "Turkish")[0], model, "hard", [],
+                     random.Random(1), 1)  # fmt: skip
+    assert rejected.value.reason == "unchecked_sum"

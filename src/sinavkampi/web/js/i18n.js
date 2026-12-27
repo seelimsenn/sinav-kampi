@@ -185,6 +185,7 @@ const TEXT = {
       solver_disagrees: "ikinci okuma başka şıkkı seçti",
       one_word: "tek kelimelik ezber sorusuydu",
       two_questions: "aynı anda iki şey soruyordu",
+      unchecked_sum: "hesap istiyordu ama kod o hesabı denetleyemiyordu",
     },
 
     missedTitle: "Yanlışların.",
@@ -410,6 +411,7 @@ const TEXT = {
       solver_disagrees: "a second reading picked another option",
       one_word: "it only asked to recall one word",
       two_questions: "it asked two things at once",
+      unchecked_sum: "it needed a sum that code could not check",
     },
 
     missedTitle: "Your mistakes.",

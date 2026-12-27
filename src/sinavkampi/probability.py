@@ -828,8 +828,15 @@ def _exponential_time(rng: random.Random, tr: bool) -> Draft | None:
         else f"A device's lifetime is exponential with a mean of {mean} months. After how many "
         f"months are {percent(keep, tr)} of the devices still working?"
     )
+    logs = (
+        f"e^(−t/{mean}) = {number_text(keep, tr)} denkleminde iki tarafın doğal logaritması "
+        f"−t/{mean} eder"
+        if tr
+        else f"Taking the natural logarithm of both sides of e^(−t/{mean}) = "
+        f"{number_text(keep, tr)} gives −t/{mean}"
+    )
     steps = [
-        ("P(X > t) = e^(−t/ortalama)" if tr else "P(X > t) = e^(−t/mean)", "L", f"ln({keep:g})"),
+        (logs, "L", f"ln({keep:g})"),
         ("t için çöz" if tr else "Solve for t", "", f"0 - {mean} * L"),
     ]
     mistakes = [
@@ -954,7 +961,11 @@ def _uniform_time(rng: random.Random, tr: bool) -> Draft:
 
 def _uniform_variance(rng: random.Random, tr: bool) -> Draft:
     a, b, _, _, head = _bus(rng, tr)
-    ask = "E[X²] kaçtır?" if tr else "What is E[X²]?"
+    ask = (
+        "Bekleme süresine X dersek E[X²] kaçtır?"
+        if tr
+        else "Calling the waiting time X, what is E[X²]?"
+    )
     mean, variance = (a + b) / 2, (b - a) ** 2 / 12
     steps = [
         ("Ortalama" if tr else "The mean", "m", f"({a} + {b}) / 2"),
@@ -1707,7 +1718,11 @@ def _uniform_beyond(rng: random.Random, tr: bool) -> Draft:
 
 def _uniform_moment(rng: random.Random, tr: bool) -> Draft:
     a, b, _, _, head = _bus(rng, tr)
-    ask = "Var(X) kaçtır?" if tr else "What is Var(X)?"
+    ask = (
+        "Bekleme süresine X dersek Var(X) kaçtır?"
+        if tr
+        else "Calling the waiting time X, what is Var(X)?"
+    )
     steps = [
         (
             "Düzgün dağılımın varyansı: (b − a)² / 12"
