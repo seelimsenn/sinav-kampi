@@ -1,5 +1,5 @@
 from sinavkampi.outline import Segment, Topic
-from sinavkampi.route import route, wants_example
+from sinavkampi.route import asks_example, example_text, route, wants_example
 from sinavkampi.types import Chunk, Hit
 
 
@@ -44,6 +44,20 @@ def test_a_request_for_another_example_is_recognised():
         "4. örnek nasıl çözülür",
     ):
         assert not wants_example(question), question
+
+
+def test_an_example_inside_a_section_is_found_with_its_own_words():
+    text = (
+        "Düzgün dağılım\nÖrnek 4 (tramvay). Tramvay 12 dakikada bir gelir.\n"
+        "Bekleme (12 − 9) / 12 = 0,25 olur.\nÖrnek 5 (masa). Başka bir soru.\n"
+    )
+    topics = [Topic(0, "Düzgün dağılım", "concept", (Segment(1, 0, len(text)),))]
+    for question in ("örnek 4 ü anlamadım", "4. örneği anlat", "örnek4", "example 4"):
+        assert asks_example(question), question
+        found = example_text(question, topics, {1: text})
+        assert found.startswith("Örnek 4") and "0,25" in found and "Örnek 5" not in found
+    assert example_text("örnek 9 nedir", topics, {1: text}) == ""
+    assert asks_example("bu örneği anlamadım") and not asks_example("bir örnek daha ver")
 
 
 def test_a_title_in_the_question_wins():

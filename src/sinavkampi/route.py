@@ -18,12 +18,17 @@ from sinavkampi.types import Hit
 
 TITLE_SHARE = 0.75  # of a topic title's terms that the question must contain
 
-_NUMBERED = re.compile(r"\b(ornek|example|soru|uygulama|problem)\s*(\d{1,2})\b")
+_NUMBERED = re.compile(r"\b(ornek|orneg\w*|example|soru|uygulama|problem)\s*(\d{1,2})\b")
 _REVERSED = re.compile(
-    r"\b(\d{1,2})\s*\.?\s*(?:inci |nci |uncu |ncu )?(ornek|example|soru|uygulama)"
+    r"\b(\d{1,2})\s*\.?\s*(?:inci |nci |uncu |ncu )?(ornek|orneg\w*|example|soru|uygulama)"
 )
+_THIS_EXAMPLE = re.compile(r"\bbu (ornek|ornegi|soru|uygulama)\w*|\bthis (worked )?example\b")
+_OPENS_ANOTHER = re.compile(r"^[\s\d.)•-]*(ornek|example|soru|uygulama|problem)\s*\d")
+_HEADING = re.compile(r"^\s*\d+(\.\d+)*\.?\s+[A-ZÇĞİÖŞÜ]")
+EXAMPLE_CHARS = 1200  # of an example's own text
 _FOLLOW_UP = re.compile(
     r"\b(daha (ayrinti|detay|acik|basit|yavas)|ayrintili|detayli|anlamadim|anlamiyorum|tekrar|"
+    r"bu (ornek|ornegi|soru)\w*|this example|"
     r"bir daha|baska (bir )?(ornek|sekilde|turlu)|(bir )?ornek (ver|daha)|bunu|bunun|buna|"
     r"burada|peki|nasil yani|ne demek bu|devam|ozetle|"
     r"(more|in) detail|again|another example|did not (get|understand)|don'?t (get|understand)|"
@@ -45,6 +50,36 @@ class Route:
     topics: tuple[int, ...]
     follow_up: bool
     named: bool  # the question or the conversation points at the topic, not only the search
+
+
+def asks_example(question: str) -> bool:
+    """Whether the question is about a worked example of the note: by number, or "this one"."""
+    folded = fold(question)
+    return bool(
+        _NUMBERED.search(folded) or _REVERSED.search(folded) or _THIS_EXAMPLE.search(folded)
+    )
+
+
+def example_text(question: str, topics: Sequence[Topic], pages: Mapping[int, str]) -> str:
+    """The note's own words of the example the question numbers; "" if it numbers none."""
+    folded = fold(question)
+    topic = _by_number(folded, topics, pages)
+    if topic is None:
+        return ""
+    lines = _topic_text(topic, pages).split("\n")
+    if topic.kind == "example":
+        return "\n".join(lines)[:EXAMPLE_CHARS]
+    kind, number = _asked_number(folded)
+    opening = re.compile(rf"^[\s\d.)•-]*{kind}\s*{number}(?![\d'’])")
+    starts = [i for i, line in enumerate(lines) if opening.search(fold(line))]
+    if not starts:
+        return ""
+    taken = [lines[starts[0]]]
+    for line in lines[starts[0] + 1 :]:
+        if _OPENS_ANOTHER.search(fold(line)) or _HEADING.search(line):
+            break
+        taken.append(line)
+    return "\n".join(taken)[:EXAMPLE_CHARS]
 
 
 def wants_example(question: str) -> bool:
@@ -78,24 +113,33 @@ def route(
     return Route(found, follow_up=False, named=False)
 
 
-def _by_number(folded: str, topics: Sequence[Topic], pages: Mapping[int, str]) -> Topic | None:
-    match = _NUMBERED.search(folded)
-    if match:
+def _asked_number(folded: str) -> tuple[str, str] | None:
+    """A pattern for the word and the number, ("...ornek...", "4"), if the question numbers one."""
+    if match := _NUMBERED.search(folded):
         kind, number = match[1], match[2]
     elif match := _REVERSED.search(folded):
         number, kind = match[1], match[2]
     else:
         return None
+    # "4. örneği" and "example 4" both mean the note's "Örnek 4" (or "Example 4").
+    return ("(?:ornek|example)" if kind.startswith(("orne", "example")) else kind), number
+
+
+def _topic_text(topic: Topic, pages: Mapping[int, str]) -> str:
+    return "\n".join(pages.get(s.page, "")[s.start : s.end] for s in topic.segments)
+
+
+def _by_number(folded: str, topics: Sequence[Topic], pages: Mapping[int, str]) -> Topic | None:
+    if (asked := _asked_number(folded)) is None:
+        return None
+    kind, number = asked
     wanted = re.compile(rf"\b{kind}\s*{number}\b")
     if titled := next((topic for topic in topics if wanted.search(fold(topic.title))), None):
         return titled
     # Not a topic of its own: the topic in whose text a line opens with it. "Örnek 4 (…)" or
     # "Örnek 4:" first; a line such as "Örnek 4'teki" only refers to it.
     start = rf"(?m)^[\s\d.)•-]*{kind}\s*{number}"
-    texts = [
-        (topic, fold("\n".join(pages.get(s.page, "")[s.start : s.end] for s in topic.segments)))
-        for topic in topics
-    ]
+    texts = [(topic, fold(_topic_text(topic, pages))) for topic in topics]
     for end in (r"[ \t]*(?=[(:.–—-]|\r?$)", r"(?![\d'’])"):
         if opened := next((t for t, text in texts if re.search(start + end, text)), None):
             return opened

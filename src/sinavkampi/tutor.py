@@ -13,11 +13,12 @@ from contextlib import closing
 from dataclasses import asdict
 from decimal import Decimal
 
+from sinavkampi.calc import CalcError, evaluate, show
 from sinavkampi.mathtree import from_latex
 from sinavkampi.ollama import ModelUnavailable, Ollama, as_data, keep_latex
 from sinavkampi.outline import Topic, is_thin, text_of
 from sinavkampi.quotes import locate, numbers
-from sinavkampi.solution import compare, drawn, same_result, solve, stray_numbers
+from sinavkampi.solution import compare, drawn, printed_results, same_result, solve, stray_numbers
 from sinavkampi.textnorm import fold, foreign_letters, search_terms, words
 from sinavkampi.types import Evidence, Page
 
@@ -207,6 +208,42 @@ def _more_schema(schema: dict) -> dict:
 # A sentence the length limit cut off has no ending.
 _ENDED = re.compile(r"""[.!?…:)\]$"'”’]\s*$""")
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+
+
+# "The student wants to understand…": the answer is read by that student.
+_ABOUT_READER = re.compile(
+    r"^((bu|burada|bu soruda|ozetle),? )?(ogrenci|kullanici)(nin|nun)?\b(?!ler).*"
+    r"\b(istiyor|istemekte|soruyor|sormakta|anlamadi\w*|merak ediyor|talep ediyor)\b|"
+    r"^the (student|user) (wants|asks|is asking|did not|does not understand)\b"
+)
+_NUM = r"\d+(?:[.,]\d+)?"
+_TERM = rf"(?:\(\s*{_NUM}(?:\s*[+\-−*/×·÷]\s*{_NUM})+\s*\)|{_NUM})"
+# Arithmetic in a sentence: a dash without spaces is a range ("3-4"), not a subtraction.
+_SUM = re.compile(
+    rf"(?<![\w.,^]){_TERM}(?:\s*[/×·÷*]\s*{_TERM}|\s+[+\-−]\s+{_TERM})+(?![\w^]|[.,]\d)"
+)
+
+
+def with_results(text: str) -> tuple[str, list[float]]:
+    """A sum the sentence leaves open gets its result, worked out by code."""
+    values: list[float] = []
+
+    def closed(match: re.Match) -> str:
+        after = text[match.end() :].lstrip()
+        if after.startswith(("=", "≈")):
+            return match[0]
+        written = match[0].replace("−", "-").replace("×", "*").replace("·", "*").replace("÷", "/")
+        try:
+            value = evaluate(re.sub(r"(?<=\d),(?=\d)", ".", written))
+        except CalcError:
+            return match[0]
+        result = show(value)
+        if re.search(rf"(?<![\d.,]){re.escape(result)}(?![\d]|[.,]\d)", text):
+            return match[0]
+        values.append(value)
+        return f"{match[0]} = {result}"
+
+    return _SUM.sub(closed, text), values
 
 
 def _said_before(text: str, earlier: list[set[str]]) -> bool:
@@ -472,6 +509,8 @@ class Checker:
         terms = set(search_terms(text))
         if not _ENDED.search(text) or foreign_letters(text):  # broken off, or unreadable
             return None
+        if _ABOUT_READER.search(fold(text)):
+            return None
         if self._said(terms) or self.invented(text) or _SELF_SWAP.search(text):
             return None
         self.shown.append(terms)
@@ -577,6 +616,7 @@ def solution(
     needs_one: bool,
     seed: int = 0,
     problem: str = "",
+    printed: str = "",
 ) -> tuple[dict | None, list[float]]:
     """The checked calculation and the values in it.
 
@@ -584,6 +624,8 @@ def solution(
     second time without showing the first solution, and a third time if the two differ; a
     result that no two solutions share is shown with a warning.
     """
+    # The results to hold the calculation against: the example's own, if it prints any.
+    note = printed if printed_results(printed) else material.text
     first = _usable(solve(steps), material)
     if first is None:
         if not needs_one:
@@ -591,7 +633,7 @@ def solution(
         first = _solve_again(material, llm, seed + 1, problem)
         if first is None:
             return None, []
-    verdict = compare(first, material.text)
+    verdict = compare(first, note)
     agreed = verdict["status"] == "matches"
     chosen = first
     if not agreed:
@@ -604,7 +646,7 @@ def solution(
                 if one and other and same_result(one[-1]["value"], other[-1]["value"]):
                     chosen, agreed = other, True
                     break
-            verdict = compare(chosen, material.text)
+            verdict = compare(chosen, note)
             agreed = agreed or verdict["status"] == "matches"
     chosen = reword(chosen, material.prompt(), material.language, llm, problem)
     return (
@@ -881,6 +923,7 @@ def reply(
     previous: tuple[str, str] | None = None,
     named: bool = True,
     solved: dict | None = None,
+    example: str = "",
 ) -> Iterator[dict]:
     """Yield "sentence" events as the model writes them, then "formulas", "solution", a "source"
     for each sentence found in the note or a "drop" for one the note contradicts, and at last
@@ -889,12 +932,22 @@ def reply(
     `named` says that the question or the conversation points at these topics; only then is the
     model's "not in the note" overruled, because the topic is certainly there. `solved` is the
     calculation already checked for this example: it is shown as it is, not worked out again.
+    `example` is the note's own text of the example asked about: it is worked out first, so
+    that the answer always has its steps and result and the sentences can speak of them.
     """
     user = material.prompt()
     if previous:
         user += "\n" + as_data("PREVIOUS", f"Question: {previous[0]}\nAnswer: {previous[1]}")
     system, schema = material.system(_REPLY), _REPLY_SCHEMA
     values = []
+    if example:
+        user += "\n" + as_data("EXAMPLE asked about", example)
+        for seed in (0, 10):  # asked once more if nothing that can be computed comes back
+            if solved:
+                break
+            solved, _ = solution(
+                None, material, llm, needs_one=True, seed=seed, problem=example, printed=example
+            )
     if solved:
         lines = [f"{step['say']} = {step['value']}" for step in solved["steps"]]
         user += "\n" + as_data("SOLVED", "\n".join(lines))
@@ -921,6 +974,10 @@ def reply(
                     text_of = str(item.get("text") or "")
                     if not _ENDED.search(text_of) or _said_before(text_of, said):
                         continue
+                    if example:
+                        closed, results = with_results(text_of)
+                        item = {**item, "text": closed}
+                        checker.computed += [Decimal(str(round(v, 6))) for v in results]
                     if sentence := checker.sentence(item):
                         said.append(set(words(fold(sentence["text"]))))
                         shown.append(sentence)

@@ -8,7 +8,15 @@ from sinavkampi.ollama import ModelUnavailable
 from sinavkampi.outline import Segment, Topic
 from sinavkampi.solution import solve
 from sinavkampi.textnorm import fold
-from sinavkampi.tutor import _WORKED_EXAMPLE, Material, formulas, lesson, reply, reword
+from sinavkampi.tutor import (
+    _WORKED_EXAMPLE,
+    Material,
+    formulas,
+    lesson,
+    reply,
+    reword,
+    with_results,
+)
 from sinavkampi.types import Page
 
 PAGES = sample_pages()
@@ -370,3 +378,31 @@ def test_an_unreadable_or_broken_sentence_is_not_shown(text):
     checker = tutor.Checker(material())
     assert checker.sentence({"text": text}) is None
     assert checker.sentence({"text": "P(B) sıfırdan büyüktür, λ da öyle."}) is not None
+
+
+@pytest.mark.parametrize(
+    ("text", "shown"),
+    [
+        ("Olasılık (12 - 9) / 12 hesaplanır.", "Olasılık (12 - 9) / 12 = 0,25 hesaplanır."),
+        ("Beklenen değer 64 / 24 olur.", "Beklenen değer 64 / 24 = 2,6667 olur."),
+        ("Sonuç 3 / 12 = 0,25 olur.", "Sonuç 3 / 12 = 0,25 olur."),
+        ("Cevap 0,25 çünkü 3 / 12 alınır.", "Cevap 0,25 çünkü 3 / 12 alınır."),
+        ("Sayfa 3-4'te 2 kez geçer.", "Sayfa 3-4'te 2 kez geçer."),
+    ],
+)
+def test_a_sum_left_open_gets_its_result(text, shown):
+    assert with_results(text)[0] == shown
+
+
+def test_an_asked_example_is_worked_out_first_and_has_its_result():
+    open_sum = {"text": "Ceza payı 200 × 5 ile bulunur.", "quote": ""}
+    about = {"text": "Öğrenci, bu örneği daha ayrıntılı anlamak istiyor.", "quote": ""}
+    answer = {"found": True, "sentences": [about, open_sum], "formulas": []}
+    model = FakeModel({"steps": STEPS}, {"steps": STEPS}, answer)
+    task = "Örnek 1. Yüz erişimin 5 tanesi ıskadır."
+    events = list(reply("örnek 1'i anlamadım", material(), model, example=task))
+    assert [e["type"] for e in events] == ["sentence", "solution", "done"]
+    assert events[0]["text"] == "Ceza payı 200 × 5 = 1000 ile bulunur."
+    assert [s["value"] for s in events[1]["solution"]["steps"]] == ["0,05", "14"]
+    assert "Örnek 1. Yüz erişimin" in model.prompts[0][1]  # the task it solves is the example's
+    assert "SOLVED" in model.prompts[-1][1]

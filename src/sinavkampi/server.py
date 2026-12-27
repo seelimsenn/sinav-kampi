@@ -27,7 +27,7 @@ from sinavkampi.mathtree import inline
 from sinavkampi.ollama import ModelUnavailable, Ollama
 from sinavkampi.quiz import has_methods, is_worked, materials
 from sinavkampi.reading import UnreadablePdf, highlight_rects, page_ratios, render_page
-from sinavkampi.route import route, wants_example
+from sinavkampi.route import asks_example, example_text, route, wants_example
 from sinavkampi.store import Document, Store
 from sinavkampi.studio import Studio
 from sinavkampi.textnorm import fold
@@ -522,9 +522,13 @@ def _routes(
 
         return StreamingResponse(lines(), media_type="application/x-ndjson")
 
-    def solved_before(doc_id: str, chosen: list, turns: list[dict]) -> dict | None:
+    def solved_before(doc_id: str, chosen: list, turns: list[dict], again: bool) -> dict | None:
         """The checked calculation of an example: its lesson's, else the last answer's. So a
-        second question neither waits for it again nor gets another one."""
+        second question neither waits for it again nor gets another one. `again` says that the
+        question follows up the last one."""
+        last = turns[-1] if turns else None
+        if again and last and last["topic"] == chosen[0].id and last["reply"].get("solution"):
+            return last["reply"]["solution"]
         if len(chosen) != 1 or chosen[0].kind != "example":
             return None
         lesson = store.get_lesson(doc_id, chosen[0].id)
@@ -572,6 +576,9 @@ def _routes(
             if found.follow_up and last:
                 said = " ".join(s["text"] for s in last["reply"]["sentences"])
                 previous = (last["question"], last["reply"].get("said", said))
+            asked = body.question if asks_example(body.question) else ""
+            if not asked and found.follow_up and last and asks_example(last["question"]):
+                asked = last["question"]  # "explain it again" is still about that example
             if built := asked_example(doc_id, topic, body.question, len(turns)):
                 reply |= {"status": "answered", **built}
                 yield {"type": "example", "example": built["example"]}
@@ -584,7 +591,8 @@ def _routes(
                     model,
                     previous=previous,
                     named=found.named,
-                    solved=solved_before(doc_id, chosen, turns),
+                    solved=solved_before(doc_id, chosen, turns, found.follow_up),
+                    example=example_text(asked, topics, texts) if asked else "",
                 )
             )
             for event in events:

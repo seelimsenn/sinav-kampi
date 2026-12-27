@@ -302,7 +302,7 @@ def test_opening_a_document_prepares_its_lessons(settings, llm, tmp_path, monkey
 
 
 def reply_stub(seen):
-    def reply(question, material, llm, previous=None, named=False, solved=None):
+    def reply(question, material, llm, previous=None, named=False, solved=None, example=""):
         seen.append((question, [t.title for t in material.topics], previous, named))
         quote = "Veri oradaysa buna isabet denir."
         source = evidence_for(material.pages, quote)
