@@ -1,15 +1,15 @@
-# Sample lecture notes
+# Örnek ders notları
 
-`olasiligin-temelleri.pdf` is a 13-page introduction to discrete probability in Turkish. The text,
-examples, numbers and figures were written from scratch for this project; nothing was taken from a
-book, slide deck or website. The note and its source are licensed under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+**Türkçe** · [English](README.en.md)
 
-`surekli-degiskenler.pdf` is a second note, on continuous distributions, written the same way. It
-is kept for the final measurement: the app was not run on it while it was being built (see
-`evaluation/criteria.md`).
+`olasiligin-temelleri.pdf`, kesikli olasılığa 13 sayfalık Türkçe bir giriş. Metin, örnekler, sayılar ve
+şekiller bu proje için sıfırdan yazıldı; bir kitaptan, slayttan ya da siteden hiçbir şey alınmadı. Not ve
+kaynağı [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) lisanslı.
 
-Build the PDFs from their sources (no network needed, the result is identical every time):
+`surekli-degiskenler.pdf`, sürekli dağılımlar üzerine aynı şekilde yazılmış ikinci bir not. Son ölçüm için
+ayrıldı: uygulama geliştirilirken bu not üzerinde çalıştırılmadı (bkz. `evaluation/criteria.tr.md`).
+
+PDF'leri kaynaklarından üretmek için (internet gerekmez, sonuç her seferinde birebir aynıdır):
 
 ```
 uv run python sample/build.py
