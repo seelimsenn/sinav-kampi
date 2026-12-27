@@ -222,7 +222,7 @@ def test_a_calculation_already_checked_is_not_worked_out_again():
     said_again = {"text": "Iskaların payı 0,05 çıkar.", "quote": ""}
     model = FakeModel({"found": True, "sentences": [said_again], "formulas": []})
     events = list(reply("örnek 1'i anlamadım", material("example"), model, solved=solved))
-    assert [e["type"] for e in events] == ["sentence", "solution", "done"]
+    assert [e["type"] for e in events] == ["sentence", "solution", "solution", "done"]
     assert events[1]["solution"] == solved and len(model.prompts) == 1
     assert "SOLVED" in model.prompts[0][1]
 
@@ -388,6 +388,8 @@ def test_an_unreadable_or_broken_sentence_is_not_shown(text):
         ("Sonuç 3 / 12 = 0,25 olur.", "Sonuç 3 / 12 = 0,25 olur."),
         ("Cevap 0,25 çünkü 3 / 12 alınır.", "Cevap 0,25 çünkü 3 / 12 alınır."),
         ("Sayfa 3-4'te 2 kez geçer.", "Sayfa 3-4'te 2 kez geçer."),
+        ("Sınav 27/12/2026 günü, 24/7 açık.", "Sınav 27/12/2026 günü, 24/7 açık."),
+        ("Pay (12 - 9)/12 olur.", "Pay (12 - 9)/12 = 0,25 olur."),
     ],
 )
 def test_a_sum_left_open_gets_its_result(text, shown):
@@ -401,8 +403,50 @@ def test_an_asked_example_is_worked_out_first_and_has_its_result():
     model = FakeModel({"steps": STEPS}, {"steps": STEPS}, answer)
     task = "Örnek 1. Yüz erişimin 5 tanesi ıskadır."
     events = list(reply("örnek 1'i anlamadım", material(), model, example=task))
-    assert [e["type"] for e in events] == ["sentence", "solution", "done"]
+    assert [e["type"] for e in events] == ["sentence", "solution", "solution", "done"]
     assert events[0]["text"] == "Ceza payı 200 × 5 = 1000 ile bulunur."
     assert [s["value"] for s in events[1]["solution"]["steps"]] == ["0,05", "14"]
     assert "Örnek 1. Yüz erişimin" in model.prompts[0][1]  # the task it solves is the example's
     assert "SOLVED" in model.prompts[-1][1]
+
+
+def test_a_detailed_answer_gives_reasons_under_the_steps_and_is_not_a_summary():
+    solved = {
+        "steps": [{"say": "Iskaların payı.", "tree": None, "value": "0,05", "sum": "5/100"}],
+        "status": "x",
+    }
+    said = ["Önbellek işlemcinin yanındaki küçük bir depodur.", "Aranan veri önce orada aranır."]
+    written = {"found": True, "plain": [{"text": t, "quote": ""} for t in said]}
+    why = "Yüz erişimin 5 tanesi ıska olduğu için 5 yüze bölünür."
+    more = [
+        {"text": "Iska olursa ana belleğe gidilir.", "quote": ""},
+        {"text": "Ana bellek önbellekten çok daha yavaştır.", "quote": ""},
+        {"text": "Bu yüzden ıska sayısı azaldıkça program hızlanır.", "quote": ""},
+    ]
+    whys = {"whys": [{"n": 1, "text": why}]}
+    model = FakeModel(written, whys, {"sentences": more})
+    events = list(
+        reply(
+            "daha ayrıntılı açıkla",
+            material("example"),
+            model,
+            previous=("örnek 1", "Iskaların payı hesaplanır."),
+            solved=solved,
+            seen=True,
+        )
+    )
+    (shown,) = [e["solution"] for e in events if e["type"] == "solution"]  # only with reasons
+    assert shown["steps"][0]["why"] == why and not shown["folded"]
+    told = [e["text"] for e in events if e["type"] == "sentence"]
+    assert len(told) + 1 >= tutor.DETAILED and told[:2] == said
+    assert "5/100" in model.prompts[1][1]
+
+
+def test_a_calculation_already_on_the_screen_is_folded_away():
+    solved = {"steps": [{"say": "Iskaların payı.", "tree": None, "value": "0,05"}], "status": "x"}
+    answer = {"found": True, "sentences": [{"text": "Iska payı 0,05 olur.", "quote": ""}]}
+    events = list(
+        reply("peki neden", material("example"), FakeModel(answer), solved=solved, seen=True)
+    )
+    (shown,) = [e["solution"] for e in events if e["type"] == "solution"]
+    assert shown["folded"]

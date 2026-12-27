@@ -45,6 +45,9 @@ class FakeModel:
     def _nothing_wrong(self, schema: dict) -> str | None:
         """The second readings find nothing unless a test prepares their reply. A translation
         comes back empty, so the sentences are judged as they are."""
+        # what a detailed answer asks for afterwards: nothing is written unless a test prepares it
+        if not self.replies and set(schema.get("properties", {})) in ({"whys"}, {"sentences"}):
+            return "{}"
         if "sound" in schema.get("properties", {}):
             if self.replies and isinstance(self.replies[0], dict) and "sound" in self.replies[0]:
                 return None

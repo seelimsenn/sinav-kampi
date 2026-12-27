@@ -49,6 +49,15 @@ def solve(steps: Sequence[object]) -> list[dict] | None:
     return solved
 
 
+def _filled(expression: str, known: dict[str, float]) -> str:
+    """The expression as text, with the numbers of earlier steps in place of their names."""
+    return re.sub(
+        r"[^\W\d]\w*(?!\s*\()",
+        lambda m: show(known[name_of(m[0])]) if name_of(m[0]) in known else m[0],
+        expression,
+    )
+
+
 def drawn(solved: Iterable[dict]) -> list[dict]:
     """Each step as the page shows it: the sentence, the formula with the numbers of earlier
     steps filled in, and the computed value."""
@@ -58,6 +67,7 @@ def drawn(solved: Iterable[dict]) -> list[dict]:
         if step["expression"]:
             tree = to_tree(step["expression"], known)
             row = {"say": step["say"], "tree": tree, "value": show(step["value"])}
+            row["sum"] = _filled(step["expression"], known)
         else:  # a step that only says something
             row = {"say": step["say"], "tree": None, "value": ""}
         if gantt := step.get("gantt"):

@@ -68,6 +68,8 @@
   font-variant-numeric: tabular-nums; }
 .steps li.bad { color: var(--wrong); }
 .steps p { white-space: pre-line; }
+.steps p.step-why { color: var(--added); margin-top: 8px; }
+details.worked > summary { cursor: pointer; color: var(--dim); margin-bottom: 14px; }
 .calc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 4px; }
 .calc > math { max-width: 100%; overflow-x: auto; }
 .calc .eq { color: var(--dim); }

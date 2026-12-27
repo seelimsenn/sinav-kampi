@@ -5620,7 +5620,7 @@
     "value": "0,004"
    },
    {
-    "say": "p·r / (p·r + R) = sonsal olasılık denklemini r için çöz",
+    "say": "Aranan orana r diyelim; p bu kaynağın payı, R öteki kaynaklardan gelen toplam. p·r / (p·r + R) = sonsal olasılık denklemini r için çöz",
     "tree": [
      "math",
      {

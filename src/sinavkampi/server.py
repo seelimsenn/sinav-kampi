@@ -249,6 +249,7 @@ def _routes(
     def shown_solution(solution: dict | None) -> dict | None:
         for step in solution["steps"] if solution else ():
             typeset(step, "say")
+            typeset(step, "why")
         return typeset(solution, "problem")
 
     def shown_formulas(formulas: list[dict]) -> list[dict]:
@@ -581,6 +582,7 @@ def _routes(
             if built := asked_example(doc_id, topic, body.question, len(turns)):
                 reply |= {"status": "answered", **built}
                 yield {"type": "example", "example": built["example"]}
+            solved = solved_before(doc_id, chosen, turns, found.follow_up)
             events = (
                 ()
                 if built
@@ -590,8 +592,9 @@ def _routes(
                     model,
                     previous=previous,
                     named=found.named,
-                    solved=solved_before(doc_id, chosen, turns, found.follow_up),
+                    solved=solved,
                     example=about,
+                    seen=bool(solved) and solved == (last or {}).get("reply", {}).get("solution"),
                 )
             )
             for event in events:

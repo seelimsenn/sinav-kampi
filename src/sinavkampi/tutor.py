@@ -210,6 +210,23 @@ _ENDED = re.compile(r"""[.!?…:)\]$"'”’]\s*$""")
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 
 
+# "Explain it in more detail", "I did not get it": such an answer may not be a summary.
+_WANTS_DETAIL = re.compile(
+    r"\b(daha (ayrinti|detay|acik|basit)\w*|ayrintili|detayli|anlamadim|anlamiyorum|"
+    r"(more|in) detail|did not (get|understand)|don'?t (get|understand))\b"
+)
+DETAILED = 5  # sentences such an answer has at least, after the checks
+
+_WHY_STEPS = """For each STEP of the calculation write one short sentence saying why this step \
+is taken and where each number in it comes from: which length, count or value of the NOTE it is, \
+and why it is added, subtracted or divided by. For instance: "From 9 to 12 there are 3 minutes \
+and the whole range is 12 minutes, so the share is 3/12." Do not work out anything new and do \
+not repeat the step's own title. "n" is the number of the step."""
+
+_ADD = """The student asked for a detailed explanation, and ANSWER is all they have so far. \
+Write {n} more short sentences that explain what ANSWER leaves unexplained: what a symbol or a \
+number stands for, why this method fits here, where one goes wrong. Each sentence is new."""
+
 # "The student wants to understand…": the answer is read by that student.
 _ABOUT_READER = re.compile(
     r"^((bu|burada|bu soruda|ozetle),? )?(ogrenci|kullanici)(nin|nun)?\b(?!ler).*"
@@ -231,6 +248,9 @@ def with_results(text: str) -> tuple[str, list[float]]:
     def closed(match: re.Match) -> str:
         after = text[match.end() :].lstrip()
         if after.startswith(("=", "≈")):
+            return match[0]
+        # "27/12/2026" and "24/7" are not sums: a bare slash counts only in spaces or brackets.
+        if "(" not in match[0] and re.search(r"\S/|/\S", match[0]):
             return match[0]
         written = match[0].replace("−", "-").replace("×", "*").replace("·", "*").replace("÷", "/")
         try:
@@ -924,6 +944,7 @@ def reply(
     named: bool = True,
     solved: dict | None = None,
     example: str = "",
+    seen: bool = False,
 ) -> Iterator[dict]:
     """Yield "sentence" events as the model writes them, then "formulas", "solution", a "source"
     for each sentence found in the note or a "drop" for one the note contradicts, and at last
@@ -934,7 +955,12 @@ def reply(
     calculation already checked for this example: it is shown as it is, not worked out again.
     `example` is the note's own text of the example asked about: it is worked out first, so
     that the answer always has its steps and result and the sentences can speak of them.
+
+    An answer asked for in more detail says under every step why it is taken, and has at least
+    `DETAILED` sentences. `seen` says the student already has this calculation on the screen: it
+    comes again only with those reasons, else folded away.
     """
+    detail = bool(_WANTS_DETAIL.search(fold(question)))
     user = material.prompt()
     if previous:
         user += "\n" + as_data("PREVIOUS", f"Question: {previous[0]}\nAnswer: {previous[1]}")
@@ -997,18 +1023,102 @@ def reply(
         t.kind == "example" for t in material.topics
     )
     worked = solved or solution(full.get("steps"), material, llm, needs_one=needs_one)[0]
-    if worked:
+    if worked and seen:  # reasons written for an earlier answer are not repeated
+        bare = [{k: v for k, v in s.items() if k != "why"} for s in worked["steps"]]
+        worked = {**worked, "steps": bare, "folded": not detail}
+    if worked and not (seen and detail):
         yield {"type": "solution", "solution": worked}
-    kept = 0
+    kept: list[str] = []
     for i, confirmed in enumerate(checker.confirm(shown, llm)):
         if confirmed is None:
             yield {"type": "drop", "i": i}
             continue
-        kept += 1
+        kept.append(confirmed["text"])
         if confirmed["page"] is not None:
             yield {"type": "source", "i": i, **confirmed}
+    if detail and (kept or worked):
+        whys: list[str] = []
+        if worked:
+            steps = [dict(step) for step in worked["steps"]]
+            _explain_steps(steps, material, llm, checker)
+            whys = [step["why"] for step in steps if "why" in step]
+            worked = {**worked, "steps": steps, "folded": seen and not whys}
+            yield {"type": "solution", "solution": worked}
+        missing = DETAILED - len(kept) - len(whys)
+        for sentence in _more_sentences([*kept, *whys], missing, material, llm, checker):
+            i = len(shown)
+            shown.append(sentence)
+            kept.append(sentence["text"])
+            yield {"type": "sentence", "i": i, "text": sentence["text"]}
+            if sentence["page"] is not None:
+                yield {"type": "source", "i": i, **sentence}
     status = "answered" if kept or worked else "unverified"
     yield {"type": "done", "status": status}
+
+
+def _checked(texts: Sequence[object], checker: Checker, llm: Ollama) -> list[dict | None]:
+    """Sentences written after the answer, held to the same checks as the answer's own."""
+    found: list[dict | None] = []
+    for item in texts:
+        item = item if isinstance(item, dict) else {}
+        closed, results = with_results(str(item.get("text") or ""))
+        checker.computed += [Decimal(str(round(v, 6))) for v in results]
+        found.append(checker.sentence({"text": closed, "quote": item.get("quote")}))
+    kept = [s for s in found if s]
+    confirmed = iter(checker.confirm(kept, llm))
+    return [next(confirmed) if s else None for s in found]
+
+
+def _asked_json(llm: Ollama, system: str, user: str, schema: dict, items: int, seed: int) -> dict:
+    """The reply, or nothing if the model broke it off: the answer stands without it."""
+    try:
+        return llm.chat_json(system, user, schema, max_tokens=300 + 170 * items, seed=seed)
+    except ModelUnavailable as error:
+        if error.reason != "bad_output":
+            raise
+        return {}
+
+
+def _explain_steps(steps: list[dict], material: Material, llm: Ollama, checker: Checker) -> None:
+    """Under each step, why it is taken and where its numbers come from. Only the steps left
+    without are asked about again."""
+    for seed in (0, 10):
+        waiting = [n for n, step in enumerate(steps, start=1) if "why" not in step]
+        if not waiting:
+            return
+        lines = [
+            f"STEP {n}: {steps[n - 1]['say']} {steps[n - 1].get('sum', '')} "
+            f"= {steps[n - 1]['value']}"
+            for n in waiting
+        ]
+        why = _obj(n={"type": "integer"}, text={"type": "string", "maxLength": 300})
+        schema = _obj(whys=_list(why, len(waiting), len(waiting)))
+        user = material.prompt() + "\n" + as_data("STEPS", "\n".join(lines))
+        reply = _asked_json(llm, material.system(_WHY_STEPS), user, schema, len(waiting), seed)
+        written = {w.get("n"): w for w in reply.get("whys") or [] if isinstance(w, dict)}
+        for n, sentence in zip(
+            waiting, _checked([written.get(n) for n in waiting], checker, llm), strict=True
+        ):
+            if sentence:
+                steps[n - 1]["why"] = sentence["text"]
+
+
+def _more_sentences(
+    so_far: Sequence[str], missing: int, material: Material, llm: Ollama, checker: Checker
+) -> Iterator[dict]:
+    """Sentences added to a detailed answer that came out too short."""
+    for seed in (1, 11):
+        if missing <= 0:
+            return
+        user = material.prompt() + "\n" + as_data("ANSWER", "\n".join(so_far))
+        schema = _obj(sentences=_list(_SHORT_SENTENCE, missing, missing + 2))
+        system = material.system(_ADD.format(n=missing))
+        reply = _asked_json(llm, system, user, schema, missing + 2, seed)
+        for sentence in _checked(reply.get("sentences") or [], checker, llm):
+            if sentence:
+                missing -= 1
+                so_far = [*so_far, sentence["text"]]
+                yield sentence
 
 
 def evidence_of(sentence: dict) -> dict:

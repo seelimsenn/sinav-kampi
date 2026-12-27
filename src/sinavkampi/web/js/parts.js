@@ -154,6 +154,7 @@ export function steps(list, wrong = -1) {
         step.say && h("p", {}, rich(step, "say")),
         step.tree &&
           h("div", { class: "calc" }, math(step.tree), h("span", { class: "eq" }, "="), h("b", {}, step.value)),
+        step.why && h("p", { class: "step-why" }, rich(step, "why")),
       ),
     ),
   );
@@ -174,9 +175,9 @@ export function solutionBlock(solution) {
     unchecked: () => t("unchecked"),
   };
   return h(
-    "section",
+    solution.folded ? "details" : "section",
     { class: "worked" },
-    h("h2", {}, t("worked")),
+    solution.folded ? h("summary", {}, t("workedBefore")) : h("h2", {}, t("worked")),
     solution.problem && h("p", { class: "problem" }, rich(solution, "problem")),
     steps(solution.steps),
     h("p", { class: `verdict ${solution.status}` }, verdicts[solution.status]?.() ?? ""),
