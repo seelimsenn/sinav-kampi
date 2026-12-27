@@ -64,6 +64,8 @@ _RULES_OUT = re.compile(
     r"(for|to|when|if)\b|\bonly (applies|works|holds) (for|to|when|if)\b|"
     r"\b(cannot|can't) (use|apply) (this|the|these|that) (formula|method|rule)"
 )
+# "Holds only for x ≥ 0" gives the range a formula is defined on, which is true and needed.
+_RANGE = re.compile(r"[<>≤≥=]|\\[lg]eq?|negatif|negative|aralik|aralig|interval|\d")
 _SENTENCES = re.compile(r"(?<=[.!?])\s+")
 
 
@@ -77,9 +79,11 @@ def trusted(text: str, densities: bool) -> str:
     kept = []
     for sentence in _SENTENCES.split(text):
         said = fold(sentence)
-        wrong = _RULES_OUT.search(said) or (
-            densities and _HEIGHT_AS_CHANCE.search(said) and not _SAID_RIGHT.search(said)
-        )
+        ruled_out = _RULES_OUT.search(said)
+        # in English the range follows the words matched, in Turkish it is inside them
+        wrong = (
+            ruled_out and not _RANGE.search(said[ruled_out.start() : ruled_out.end() + 30])
+        ) or (densities and _HEIGHT_AS_CHANCE.search(said) and not _SAID_RIGHT.search(said))
         if not wrong:
             kept.append(sentence)
     return text if len(kept) == len(_SENTENCES.split(text)) else " ".join(kept)

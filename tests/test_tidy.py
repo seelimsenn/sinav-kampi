@@ -94,6 +94,9 @@ def test_what_the_model_gets_wrong_is_taken_out(text):
         "Bu formülü kullanmak için olasılıklar gerekir.",
         "Varyans kesikli değişkenlerde de aynı formülle bulunur.",
         "Yalnızca toplam alanın 1 olmasına bakılır.",
+        "Bu fonksiyon sadece x ≥ 0 (süre negatif olamaz) için geçerlidir.",
+        "Formül yalnız [a, b] aralığındaki değerler için geçerlidir.",
+        "This density is valid only for x >= 0.",
     ],
 )
 def test_what_is_right_stays(text):
