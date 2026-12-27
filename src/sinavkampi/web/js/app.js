@@ -5,6 +5,7 @@ import { HomeView, TourView } from "./home.js";
 import { errorText, lang, switchLang, t } from "./i18n.js";
 import { MissedView } from "./missed.js";
 import { StudyView } from "./study.js";
+import { WaitingView } from "./waiting.js";
 
 // Addresses: #/  ·  #/tour  ·  #/d/<doc>  ·  #/d/<doc>/t/<topic>  ·  #/d/<doc>/test  ·  #/d/<doc>/test/<exam>
 //            #/d/<doc>/missed
@@ -55,6 +56,19 @@ async function route() {
     report(error);
     if (error.code === "not_found") go("/");
   }
+}
+
+/** Show the note's progress in place of a page that cannot be drawn yet. */
+function wait() {
+  if (app.view instanceof WaitingView) return;
+  app.view?.close();
+  app.key = ""; // the page asked for is built anew when the note is ready
+  const reopen = () => {
+    app.view = null;
+    route();
+  };
+  app.view = new WaitingView({ address: readAddress(), go, report, clear, reopen });
+  app.view.open(main);
 }
 
 /** What the bar needs to know about the open document: {id, title, missed, place}. */
@@ -191,6 +205,7 @@ function clear() {
 // Problems are shown as a line under the bar, with the command that fixes them.
 function report(error) {
   if (error.name === "AbortError") return;
+  if (error.code === "not_ready" && readAddress().docId) return wait();
   if (!error.code) console.error(error);
   app.problem = error.code ?? "unexpected";
   // These two come with a command, which the fresh status knows.

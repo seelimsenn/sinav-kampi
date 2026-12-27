@@ -35,6 +35,11 @@ const TEXT = {
     addAnother: "Yeni PDF ekle",
     pages: (n) => `${n} sayfa`,
     preparing: (percent) => `Hazırlanıyor, %${percent}`,
+    waiting: {
+      title: "Belge hâlâ hazırlanıyor",
+      more: "Hazır olunca bu sayfa kendiliğinden açılır.",
+      back: "Ana sayfaya dön",
+    },
     prepareFailed: "Bu belge okunamadı.",
     lastExam: (correct, total) => `son sınav ${correct}/${total}`,
     removeDoc: (title) => `${title} belgesini sil`,
@@ -263,6 +268,11 @@ const TEXT = {
     addAnother: "Add a PDF",
     pages: (n) => (n === 1 ? "1 page" : `${n} pages`),
     preparing: (percent) => `Preparing, ${percent}%`,
+    waiting: {
+      title: "The note is still being prepared",
+      more: "This page opens by itself when it is ready.",
+      back: "Back to the first page",
+    },
     prepareFailed: "This document could not be read.",
     lastExam: (correct, total) => `last exam ${correct}/${total}`,
     removeDoc: (title) => `Delete ${title}`,

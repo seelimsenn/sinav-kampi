@@ -16,6 +16,7 @@ from test_server import BODY, FakeOllama, maker, wait_for
 
 from sinavkampi import examroom, server, studio
 from sinavkampi.config import Settings
+from sinavkampi.store import Store
 
 sync_api = pytest.importorskip("playwright.sync_api")
 
@@ -147,4 +148,29 @@ def test_the_count_of_mistakes_falls_as_soon_as_one_is_put_right(browser, app, m
         "n => Number(document.querySelector('nav.flow sup')?.textContent ?? 0) === n",
         arg=before - 1,
     )
+    page.close()
+
+
+@pytest.mark.parametrize("place", ["/t/0", "/test", "/missed", ""])
+def test_a_note_still_being_read_says_so_and_then_opens_by_itself(browser, app, place):
+    """As after an update that reads the notes again, with a page of one of them open."""
+    doc_id = add(app)
+    store = Store(app.tmp / "data" / "sinav-kampi.db")
+    store.update_document(doc_id, status="preparing", progress=0.4)
+    page = shown(browser, app, f"/d/{doc_id}{place}", 1200, 900)
+    page.get_by_role("heading", name="Belge hâlâ hazırlanıyor").wait_for()
+    percent = page.get_by_text("Hazırlanıyor, %40")
+    heading = page.get_by_role("heading", name="Belge hâlâ hazırlanıyor")
+    for width, height in ((1200, 900), (390, 844)):
+        page.set_viewport_size({"width": width, "height": height})
+        bar = page.get_by_role("progressbar").bounding_box()
+        assert heading.bounding_box()["y"] < percent.bounding_box()["y"] < bar["y"]
+        assert bar["width"] > 200 and overflow(page) <= 0
+    store.update_document(doc_id, progress=0.75)
+    page.get_by_text("Hazırlanıyor, %75").wait_for()
+    store.update_document(doc_id, status="ready", progress=1.0)
+    drawn = {"/t/0": ".study .center h1", "/test": ".setup h1", "/missed": ".missed-list h1"}
+    page.locator(drawn.get(place, ".study.overview")).wait_for()
+    assert page.locator("#notices").inner_text() == ""
+    assert page.evaluate("location.hash") == f"#/d/{doc_id}{place}"
     page.close()
