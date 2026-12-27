@@ -132,8 +132,8 @@ const TEXT = {
     levels: { easy: "Kolay", medium: "Orta", hard: "Zor" },
     levelMore: {
       easy: "Tanımlar ve kavramlar.",
-      medium: "Sayıları değiştirilmiş örnekler, birkaç adımlı hesap, kavram ayırt etme.",
-      hard: "Çok adımlı hesap, hatalı çözümde hatayı bulma, \"şu değişseydi ne olurdu\".",
+      medium: "Notundaki yöntemlerden yeni sayılarla hesaplar, birkaç da kavram sorusu.",
+      hard: "Notundaki yöntemlerle çok adımlı hesaplar ve karşılaştırmalar; yeterli hesap yoksa bunu söyler.",
     },
     makeExam: "Sınavı başlat",
     exams: "Önceki sınavlar",
@@ -354,8 +354,8 @@ const TEXT = {
     levels: { easy: "Easy", medium: "Medium", hard: "Hard" },
     levelMore: {
       easy: "Definitions and concepts.",
-      medium: "Examples with other numbers, calculations of a few steps, telling concepts apart.",
-      hard: "Longer calculations, finding the mistake in a solution, \"what if this changed\".",
+      medium: "The methods of your note with new numbers, and a few questions about ideas.",
+      hard: "Calculations of several steps and comparisons by your note's methods; it says when there are too few.",
     },
     makeExam: "Start the exam",
     exams: "Earlier exams",
