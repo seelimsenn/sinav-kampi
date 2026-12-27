@@ -8,15 +8,15 @@ code from a calculation that already passed, so their marked answer is right by 
 """
 
 import ast
-import itertools
 import math
 import random
 import re
+from collections import Counter
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
 from sinavkampi.calc import evaluate, show
-from sinavkampi.families import build, families_of
+from sinavkampi.families import BY_KEY, SCHEDULING, build, families_of
 from sinavkampi.mistakes import wrong_solutions
 from sinavkampi.ollama import ModelUnavailable, Ollama, as_data
 from sinavkampi.outline import Topic, is_front_matter, is_thin, text_of
@@ -27,7 +27,9 @@ from sinavkampi.tutor import reword
 from sinavkampi.types import Evidence, Page, Question
 
 LEVELS = ("easy", "medium", "hard")
-IDEA_ATTEMPTS = 2  # tries for each question about an idea
+IDEA_ATTEMPTS = 2
+# A code-built exam asks one kind of question at most this often, and never twice in a row.
+SAME_KIND = 2  # tries for each question about an idea
 ATTEMPTS_PER_QUESTION = 4
 SAME_QUESTION = 0.65  # share of common terms from which two prompts ask the same thing
 
@@ -357,8 +359,10 @@ def _computed(topics: Sequence[Topic], found: dict[int, Material]) -> list[tuple
     return [(found[topic_id], key) for key, (_, topic_id) in best.items()]
 
 
-def family_question(material: Material, key: str, level: str, seed: int, language: str) -> Question:
-    problem = build(key, level, seed, language)
+def family_question(
+    material: Material, key: str, level: str, seed: int, language: str, form: str | None = None
+) -> Question:
+    problem = build(key, level, seed, language, form)
     return Question(
         kind="choice",
         prompt=problem.prompt,
@@ -373,13 +377,37 @@ def family_question(material: Material, key: str, level: str, seed: int, languag
     )
 
 
+def _kind(key: str, form: str) -> str:
+    """What a student would call the same kind of question: the average waiting time is one kind
+    whichever policy it is asked about."""
+    return form if key in SCHEDULING else f"{key}.{form}"
+
+
 def _from_code(computed, level: str, rng: random.Random, language: str) -> Iterator[Question]:
-    """One method after another, every time with new numbers."""
-    order = list(computed)
-    rng.shuffle(order)
-    for turn in itertools.count():
-        material, key = order[turn % len(order)]
-        yield family_question(material, key, level, rng.randrange(1 << 30), language)
+    """Kind after kind and method after method, every time with new numbers. It ends when every
+    kind has been asked often enough."""
+    pool = [
+        (material, key, form) for material, key in computed for form in BY_KEY[key].forms(level)
+    ]
+    rng.shuffle(pool)
+    kinds, methods, sentences, last = Counter(), Counter(), Counter(), None
+    while True:
+        allowed = [
+            entry
+            for entry in pool
+            if (kind := _kind(entry[1], entry[2])) != last and kinds[kind] < SAME_KIND
+        ]
+        if not allowed:
+            return
+        material, key, form = min(
+            allowed,
+            key=lambda e: (kinds[_kind(e[1], e[2])], methods[e[1]], sentences[e[1], e[2]]),
+        )
+        last = _kind(key, form)
+        kinds[last] += 1
+        methods[key] += 1
+        sentences[key, form] += 1
+        yield family_question(material, key, level, rng.randrange(1 << 30), language, form)
 
 
 def check_question(

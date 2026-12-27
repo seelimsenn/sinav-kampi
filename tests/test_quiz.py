@@ -1,9 +1,13 @@
+import itertools
 import random
+import re
+from collections import Counter
 
 import pytest
 from fakes import FakeModel
 
 from sinavkampi import quiz
+from sinavkampi.families import BY_KEY
 from sinavkampi.ollama import ModelUnavailable
 from sinavkampi.outline import Segment, Topic
 from sinavkampi.quiz import (
@@ -287,3 +291,33 @@ def test_the_question_under_a_lesson_comes_from_code_for_a_known_method(methods)
     material = materials([ROUND_ROBIN], SCHEDULING, {}, "Turkish")[0]
     check = check_question(material, FakeModel(), computed=False)
     assert check["answer"] in check["options"] and check["steps"]
+
+
+@pytest.mark.parametrize("level", ["medium", "hard"])
+def test_an_exam_on_one_method_does_not_repeat_one_sentence(methods, level):
+    methods()
+    model = FakeModel(*[ModelUnavailable("bad_output")] * 20)
+    for seed in range(20):
+        model.replies = [ModelUnavailable("bad_output")] * 20
+        events = list(make([ROUND_ROBIN], SCHEDULING, {}, model, count=10, level=level, seed=seed))
+        made = [e["question"] for e in events if e["type"] == "question"]
+        asked = [_question_of(q) for q in made]
+        assert len(made) == 10, seed
+        assert max(Counter(asked).values()) <= quiz.SAME_KIND, asked
+        assert all(a != b for a, b in itertools.pairwise(asked)), asked
+
+
+def _question_of(question) -> str:
+    """The sentence that asks, with its numbers taken out."""
+    return re.sub(r"\d+(,\d+)?|P\d", "#", question.prompt.split("\n\n")[-1])
+
+
+def test_an_exam_is_shorter_rather_than_repetitive_when_a_method_has_few_kinds(methods):
+    methods()
+    page = Page(1, "Binom dağılımı n denemede başarı sayısını verir.", "text")
+    topic = Topic(0, "Binom Dağılımı", "concept", (Segment(1, 0, len(page.text)),))
+    model = FakeModel(*[ModelUnavailable("bad_output")] * 20)
+    events = list(make([topic], [page], {}, model, count=10, level="hard", seed=1))
+    made = [e["question"] for e in events if e["type"] == "question"]
+    assert len(made) == 2 * len(BY_KEY["binomial"].hard)
+    assert events[-1]["type"] == "done"

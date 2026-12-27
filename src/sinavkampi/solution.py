@@ -55,8 +55,14 @@ def drawn(solved: Iterable[dict]) -> list[dict]:
     known: dict[str, float] = {}
     shown = []
     for step in solved:
-        tree = to_tree(step["expression"], known)
-        shown.append({"say": step["say"], "tree": tree, "value": show(step["value"])})
+        if step["expression"]:
+            tree = to_tree(step["expression"], known)
+            row = {"say": step["say"], "tree": tree, "value": show(step["value"])}
+        else:  # a step that only says something
+            row = {"say": step["say"], "tree": None, "value": ""}
+        if gantt := step.get("gantt"):
+            row["gantt"] = gantt
+        shown.append(row)
         if step["name"]:
             known[name_of(step["name"])] = step["value"]
     return shown

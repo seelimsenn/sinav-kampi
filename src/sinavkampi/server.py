@@ -118,11 +118,8 @@ def solved_elsewhere(topics: list, topic: int, lesson: dict) -> list[dict]:
 
 def app_examples(title: str, note: str, seed: int, language: str) -> list[Problem]:
     """The app's own worked examples of the methods a topic is about, built by code."""
-    # With a single answer to find, a whole-method example needs the longer form for these.
-    longer = {"bayes", "discrete", "linear"}
     return [
-        build(f.key, "hard" if f.key in longer else "medium", seed, language)
-        for f in families_of(title, note)[:2]
+        build(f.key, f.shows[0], seed, language, f.shows[1]) for f in families_of(title, note)[:2]
     ]
 
 
