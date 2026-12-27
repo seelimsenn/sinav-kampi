@@ -1,5 +1,5 @@
 from sinavkampi.outline import Segment, Topic
-from sinavkampi.route import asks_example, example_text, route, wants_example
+from sinavkampi.route import asked_about, asks_example, example_text, route, wants_example
 from sinavkampi.types import Chunk, Hit
 
 
@@ -58,6 +58,21 @@ def test_an_example_inside_a_section_is_found_with_its_own_words():
         assert found.startswith("Örnek 4") and "0,25" in found and "Örnek 5" not in found
     assert example_text("örnek 9 nedir", topics, {1: text}) == ""
     assert asks_example("bu örneği anlamadım") and not asks_example("bir örnek daha ver")
+
+
+def test_this_example_takes_its_number_from_the_conversation():
+    text = "Başlık\nÖrnek 3 (ilk). Birinci.\nÖrnek 4 (tramvay). İkinci.\n"
+    topics = [Topic(0, "Düzgün dağılım", "concept", (Segment(1, 0, len(text)),))]
+
+    def asked(question, follow_up, *earlier):
+        return asked_about(question, follow_up, earlier, topics, topics, {1: text})[:7]
+
+    assert asked("bu örneği anlamadım", True, "örnek 4 nedir") == "Örnek 4"
+    assert asked("tekrar anlat", True, "örnek 4 nedir", "daha ayrıntılı") == "Örnek 4"
+    assert asked("bu örneği anlamadım", False) == "Örnek 3"  # the first of the topic
+    assert asked("tekrar anlat", True, "düzgün dağılım nedir") == ""
+    assert asked("bir örnek daha ver", True, "örnek 4 nedir") == ""
+    assert asked("örnek 9 nedir", False) == ""
 
 
 def test_a_title_in_the_question_wins():

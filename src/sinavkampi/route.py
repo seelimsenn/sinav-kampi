@@ -66,20 +66,64 @@ def example_text(question: str, topics: Sequence[Topic], pages: Mapping[int, str
     topic = _by_number(folded, topics, pages)
     if topic is None:
         return ""
-    lines = _topic_text(topic, pages).split("\n")
     if topic.kind == "example":
-        return "\n".join(lines)[:EXAMPLE_CHARS]
+        return _topic_text(topic, pages)[:EXAMPLE_CHARS]
     kind, number = _asked_number(folded)
     opening = re.compile(rf"^[\s\d.)•-]*{kind}\s*{number}(?![\d'’])")
-    starts = [i for i, line in enumerate(lines) if opening.search(fold(line))]
-    if not starts:
+    return _block(_topic_text(topic, pages), opening)
+
+
+def _block(text: str, opening: re.Pattern) -> str:
+    """From the line that opens with `opening` to the next example or heading."""
+    lines = text.split("\n")
+    start = next((i for i, line in enumerate(lines) if opening.search(fold(line))), None)
+    if start is None:
         return ""
-    taken = [lines[starts[0]]]
-    for line in lines[starts[0] + 1 :]:
+    taken = [lines[start]]
+    for line in lines[start + 1 :]:
         if _OPENS_ANOTHER.search(fold(line)) or _HEADING.search(line):
             break
         taken.append(line)
     return "\n".join(taken)[:EXAMPLE_CHARS]
+
+
+def asked_about(
+    question: str,
+    follow_up: bool,
+    earlier: Sequence[str],
+    topics: Sequence[Topic],
+    chosen: Sequence[Topic],
+    pages: Mapping[int, str],
+) -> str:
+    """The note's text of the worked example a question is about, "" if it is about none.
+
+    `earlier` are the questions asked before about the same topic, oldest first. "This example"
+    and "explain that again" take their number from them; with no number anywhere it is the first
+    example of the topic being read."""
+    if wants_example(question):  # asks for a new one, not about the note's
+        return ""
+    trail = [question]
+    if asks_example(question):
+        trail += reversed(earlier)
+    elif follow_up:
+        for before in reversed(earlier):
+            trail.append(before)
+            if asks_example(before) or not _FOLLOW_UP.search(fold(before)):
+                break
+        if not asks_example(trail[-1]):
+            return ""
+    else:
+        return ""
+    for asked in trail:
+        if _asked_number(fold(asked)):
+            return example_text(asked, topics, pages)
+    for topic in chosen:
+        text = _topic_text(topic, pages)
+        if topic.kind == "example":
+            return text[:EXAMPLE_CHARS]
+        if found := _block(text, _OPENS_ANOTHER):
+            return found
+    return ""
 
 
 def wants_example(question: str) -> bool:

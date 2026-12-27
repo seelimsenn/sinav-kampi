@@ -27,7 +27,7 @@ from sinavkampi.mathtree import inline
 from sinavkampi.ollama import ModelUnavailable, Ollama
 from sinavkampi.quiz import has_methods, is_worked, materials
 from sinavkampi.reading import UnreadablePdf, highlight_rects, page_ratios, render_page
-from sinavkampi.route import asks_example, example_text, route, wants_example
+from sinavkampi.route import asked_about, route, wants_example
 from sinavkampi.store import Document, Store
 from sinavkampi.studio import Studio
 from sinavkampi.textnorm import fold
@@ -576,9 +576,8 @@ def _routes(
             if found.follow_up and last:
                 said = " ".join(s["text"] for s in last["reply"]["sentences"])
                 previous = (last["question"], last["reply"].get("said", said))
-            asked = body.question if asks_example(body.question) else ""
-            if not asked and found.follow_up and last and asks_example(last["question"]):
-                asked = last["question"]  # "explain it again" is still about that example
+            earlier = [turn["question"] for turn in turns if turn["topic"] == topic]
+            about = asked_about(body.question, found.follow_up, earlier, topics, chosen, texts)
             if built := asked_example(doc_id, topic, body.question, len(turns)):
                 reply |= {"status": "answered", **built}
                 yield {"type": "example", "example": built["example"]}
@@ -592,7 +591,7 @@ def _routes(
                     previous=previous,
                     named=found.named,
                     solved=solved_before(doc_id, chosen, turns, found.follow_up),
-                    example=example_text(asked, topics, texts) if asked else "",
+                    example=about,
                 )
             )
             for event in events:
