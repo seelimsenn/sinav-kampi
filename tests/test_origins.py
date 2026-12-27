@@ -4,20 +4,15 @@ from decimal import Decimal
 
 import pytest
 
-from sinavkampi.origins import example_start, printed_before, with_origins
+from sinavkampi.origins import example_span, printed_before, with_origins
 from sinavkampi.reading import Page
 from sinavkampi.solution import drawn, solve
 
-NOTE = [
-    Page(1, "Ağaçta sisli ve gecikmeli yol 0,2 · 0,7 = 0,14 olur.", "text"),
-    Page(
-        2,
-        "Sisli olma olasılığı 0,2 · 0,7 = 0,14 idi. Gecikme 0,2 · 0,7 +\n0,8 · 0,1 = 0,22.",
-        "text",
-    ),
-    Page(3, "Örnek 2. Sorulan oran 0,14 / 0,22 = 7/11 ≈ 0,636 olur.", "text"),
-]
-EXAMPLE = (3, 0)
+TREE = "Ağaçta sisli ve gecikmeli yol 0,2 · 0,7 = 0,14 olur."
+BEFORE = "Sisli olma olasılığı 0,2 · 0,7 = 0,14 idi. Gecikme 0,2 · 0,7 +\n0,8 · 0,1 = 0,22.\n"
+OWN = "Örnek 2. Sorulan oran 0,14 / 0,22 = 7/11 ≈ 0,636 olur."
+NOTE = [Page(1, TREE, "text"), Page(2, BEFORE + OWN, "text")]
+EXAMPLE = (2, len(BEFORE))
 
 
 def found(text: str) -> dict[str, str]:
@@ -39,7 +34,7 @@ def sources(solution: dict) -> list[list[tuple[str, str, int]]]:
 
 
 def test_each_number_names_the_operation_and_the_first_page_that_has_it():
-    shown = with_origins(solved(("", "0.14 / 0.22")), NOTE, EXAMPLE)
+    shown = with_origins(solved(("", "0.14 / 0.22")), NOTE, EXAMPLE, OWN)
     assert sources(shown) == [[("0,14", "0,2 · 0,7", 1), ("0,22", "0,2 · 0,7 + 0,8 · 0,1", 2)]]
     first = shown["steps"][0]["sources"][0]
     assert NOTE[0].text[first["start"] : first["end"]] == "0,2 · 0,7 = 0,14"
@@ -100,7 +95,34 @@ def test_a_number_the_example_itself_gives_is_not_traced():
 
 def test_an_example_is_found_by_the_result_it_computes():
     text = "Toplam 0,22.\nÖrnek 12 (vapur). Oran 0,14 / 0,22 = 0,636.\nÖrnek 13. 1 − 0,4 = 0,6."
-    assert example_start(text, "0,636") == text.index("Örnek 12")
-    assert example_start(text, "0,6") == text.index("Örnek 13")
-    assert example_start(text, "0,5") is None
-    assert example_start(text, "") is None
+    first, second = text.index("Örnek 12"), text.index("Örnek 13")
+    assert example_span(text, "0,636") == (first, second)
+    assert example_span(text, "0,6") == (second, len(text))
+    assert example_span(text, "0,5") is None
+    assert example_span(text, "") is None
+
+
+def test_a_line_two_pages_back_is_too_far_to_be_meant():
+    pages = [Page(1, "Oran 30/80 = 0,375 olur.", "text")]
+    assert printed_before(pages, (2, 0))
+    assert printed_before(pages, (3, 0)) == {}
+
+
+@pytest.mark.parametrize(
+    "own",
+    [
+        "Örnek 4. Bekleme (12 − 9) / 12 = 0,25 olur.",  # the example computes it itself
+        "Örnek 5. Kapların %75'i dolu; kalanı için 1,5 puan: 0,25 · 1,5.",  # 1 − 0,75
+        "Örnek 6. 3 kutudan 12'sini 0,25 ile çarpın.",  # 3 / 12
+    ],
+)
+def test_a_number_the_example_can_make_itself_is_not_traced(own):
+    pages = [Page(1, "Tramvay için 2 · 0,25 / 2 = 0,25 bulunur.", "text")]
+    assert printed_before(pages, (2, 0))
+    assert printed_before(pages, (2, 0), own) == {}
+
+
+def test_numbers_written_after_it_may_come_from_it():
+    pages = [Page(1, "Varyans 5,05 − 3,8025 = 1,2475 olur.", "text")]
+    own = "Örnek 18. Varyans 225 · 1,2475 = 280,6875 olur; 280,6875 / 225 de odur."
+    assert Decimal("1.2475") in printed_before(pages, (2, 0), own)

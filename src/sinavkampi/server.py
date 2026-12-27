@@ -25,7 +25,7 @@ from sinavkampi.families import Problem, build, families_of
 from sinavkampi.library import Library
 from sinavkampi.mathtree import inline
 from sinavkampi.ollama import ModelUnavailable, Ollama
-from sinavkampi.origins import example_start, with_origins
+from sinavkampi.origins import example_span, with_origins
 from sinavkampi.outline import Topic
 from sinavkampi.quiz import has_methods, is_worked, materials
 from sinavkampi.reading import Page, UnreadablePdf, highlight_rects, page_ratios, render_page
@@ -254,9 +254,10 @@ def _routes(
         texts = {page.number: page.text for page in pages}
         own = "\n".join(texts[s.page][s.start : s.end] for s in topic.segments)
         for segment in topic.segments:
-            at = example_start(texts[segment.page][segment.start : segment.end], result)
-            if at is not None:
-                return {"at": [segment.page, segment.start + at], "own": own}
+            part = texts[segment.page][segment.start : segment.end]
+            if (found := example_span(part, result)) is not None:
+                start, end = found
+                return {"at": [segment.page, segment.start + start], "own": part[start:end]}
         return {"at": [topic.segments[0].page, topic.segments[0].start], "own": own}
 
     def place_of_example(example: str, chosen: list[Topic], pages: list[Page]) -> dict | None:

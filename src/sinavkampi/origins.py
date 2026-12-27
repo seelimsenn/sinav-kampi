@@ -5,6 +5,10 @@ printed "0,2 · 0,7 = 0,14" before the example, that line is shown under the ste
 asked. A wrong source is worse than none, so whatever is doubtful is left out: whole numbers, a
 number the step before worked out, a number the note computes in two different ways, and a number
 the note also states as data: that one may be the datum and not the result of anything.
+
+Two numbers can be equal by chance, so three more things must hold: the line is on the page of the
+example or the one before, the example does not compute the number itself, and it does not follow
+by one operation from what the example says before it first writes it.
 """
 
 import copy
@@ -26,6 +30,8 @@ _GOES_ON = tuple("+−-·×⋅*/÷^!%(")
 _DECIMAL = re.compile(r"\d+[.,]\d+")
 _PERCENT = re.compile(r"%\s?(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s?%")
 _BESIDE = "+−-·×⋅*/÷^=≈"
+_NUMBER = re.compile(r"(%\s?)?(\d+(?:[.,]\d+)?)(\s?%)?")
+_LABEL = re.compile(r"(?i)(?:[öo]rnek|example)\s*\d+")
 _EXAMPLE = re.compile(r"(?im)^\s*(?:[öo]rnek|example)\s*\d")
 
 
@@ -118,13 +124,33 @@ def _stated(text: str) -> set[Decimal]:
     return found
 
 
+def _one_step_away(value: Decimal, own: str) -> bool:
+    """Whether one operation on the numbers the example writes before `value` gives it."""
+    before = []
+    for match in _NUMBER.finditer(_LABEL.sub(" ", own)):
+        number = Decimal(match[2].replace(",", "."))
+        if match[1] or match[3]:
+            number /= 100
+        if number == value:
+            break  # what follows may be computed from it
+        before.append(number)
+    made = {1 - a for a in before}
+    for a in before:
+        for b in before:
+            made |= {a + b, a - b, a * b}
+            if b:
+                made.add(a / b)
+    return any(abs(result - value) < Decimal("1e-9") for result in made)
+
+
 def printed_before(
     pages: Sequence[Page], place: tuple[int, int], own: str = ""
 ) -> dict[Decimal, Origin]:
-    """The results the note computes before (page, offset), each with its one operation.
-    `own` is the text of the example that starts there."""
+    """The results the note computes before (page, offset), each with its one operation, where
+    they can be what the example that starts there means. `own` is that example's text."""
     ways: dict[Decimal, dict[str, Origin]] = {}
     given = _stated(own)
+    given |= {value for value, _ in _on_page(place[0], own)}  # the example computes these itself
     for page in pages:
         if page.number > place[0]:
             continue
@@ -132,19 +158,24 @@ def printed_before(
         given |= _stated(text)
         for value, origin in _on_page(page.number, text):
             ways.setdefault(value, {}).setdefault(_same(origin.operation), origin)
+    known = {v: next(iter(found.values())) for v, found in ways.items() if len(found) == 1}
     return {
-        value: next(iter(found.values()))
-        for value, found in ways.items()
-        if len(found) == 1 and value not in given
+        value: origin
+        for value, origin in known.items()
+        if value not in given and origin.page >= place[0] - 1 and not _one_step_away(value, own)
     }
 
 
-def example_start(text: str, result: str) -> int | None:
-    """Where the example begins in which the text first computes `result`."""
+def example_span(text: str, result: str) -> tuple[int, int] | None:
+    """Where the example begins and ends in which the text first computes `result`."""
     found = re.search(rf"[=≈]\s*{re.escape(result)}(?![\d]|[.,]\d)", text) if result else None
     if not found:
         return None
-    return max((m.start() for m in _EXAMPLE.finditer(text, 0, found.start())), default=None)
+    start = max((m.start() for m in _EXAMPLE.finditer(text, 0, found.start())), default=None)
+    if start is None:
+        return None
+    later = _EXAMPLE.search(text, found.end())
+    return start, later.start() if later else len(text)
 
 
 def _numbers(tree: list | str) -> list[str]:
