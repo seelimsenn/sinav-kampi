@@ -69,6 +69,12 @@ _RANGE = re.compile(r"[<>≤≥=]|\\[lg]eq?|negatif|negative|aralik|aralig|inter
 _SENTENCES = re.compile(r"(?<=[.!?])\s+")
 
 
+# The letter a formula takes a value in, explained as the expectation of the variable.
+_VALUE_LETTER = {"x", "t", "y"}
+_EXPECTATION = re.compile(r"beklenen|expected")
+_A_VALUE = {"Turkish": "Değişkenin aldığı bir değer", "English": "A value the variable takes"}
+
+
 def continuous(text: str) -> bool:
     """Whether a topic deals with densities, where a height is not a probability."""
     return bool(_CONTINUOUS.search(fold(text)))
@@ -170,8 +176,21 @@ def _section(section: dict, language: str, densities: bool) -> dict:
         if paragraph:
             paragraph[0] = _said(paragraph[0], opening(paragraph[0]["text"]))
         made[name] = paragraph
-    made["formulas"] = [_bounded(f, language) for f in section["formulas"]]
+    made["formulas"] = [_explained(_bounded(f, language), language) for f in section["formulas"]]
     return made
+
+
+def _explained(formula: dict, language: str) -> dict:
+    """With no value letter explained as an expectation."""
+    symbols = []
+    for symbol in formula["symbols"]:
+        letter = symbol["latex"].strip("$ ")
+        if letter in _VALUE_LETTER and _EXPECTATION.search(fold(symbol["meaning"])):
+            meaning = _A_VALUE.get(language, _A_VALUE["English"])
+            symbol = {k: v for k, v in symbol.items() if k != "meaning_parts"}
+            symbol["meaning"] = meaning
+        symbols.append(symbol)
+    return formula if symbols == formula["symbols"] else {**formula, "symbols": symbols}
 
 
 def _said(sentence: dict, text: str) -> dict:

@@ -124,3 +124,17 @@ def test_a_quoted_line_stays_and_a_part_left_empty_is_gone():
     made = tidy(lesson, "Turkish")
     assert [(s["title"], s["why"], s["what"]) for s in made["sections"]] == [("Dolu", [], [quoted])]
     assert made["mistake"] == ""
+
+
+def test_a_value_letter_is_not_explained_as_an_expectation():
+    symbols = [
+        {"latex": "$x$", "meaning": "Beklenen süre", "meaning_parts": ["Beklenen süre"]},
+        {"latex": r"$E[X]$", "meaning": "Beklenen değer"},
+        {"latex": "t", "meaning": "geçen süre"},
+    ]
+    section = {"why": [], "what": [], "how": [], "formulas": [formula("P(X > x) = 1")]}
+    section["formulas"][0]["symbols"] = symbols
+    (made,) = tidy({"sections": [section]}, "Turkish")["sections"]
+    value, expectation, time = made["formulas"][0]["symbols"]
+    assert value == {"latex": "$x$", "meaning": "Değişkenin aldığı bir değer"}
+    assert [expectation, time] == symbols[1:]
