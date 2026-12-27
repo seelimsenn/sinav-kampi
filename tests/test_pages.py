@@ -12,7 +12,7 @@ import httpx
 import pytest
 import uvicorn
 from pdf_fixtures import typst_pdf
-from test_server import BODY, FakeOllama, maker, wait_for
+from test_server import BODY, FakeOllama, Silent, chain_example, maker, wait_for
 
 from sinavkampi import examroom, server, studio
 from sinavkampi.config import Settings
@@ -173,4 +173,32 @@ def test_a_note_still_being_read_says_so_and_then_opens_by_itself(browser, app, 
     page.locator(drawn.get(place, ".study.overview")).wait_for()
     assert page.locator("#notices").inner_text() == ""
     assert page.evaluate("location.hash") == f"#/d/{doc_id}{place}"
+    page.close()
+
+
+@pytest.mark.parametrize("width,height", WIDTHS)
+def test_a_step_names_the_line_of_the_note_and_opens_its_page(
+    browser, app, width, height, monkeypatch
+):
+    monkeypatch.setattr(FakeOllama, "stream_json", Silent.stream_json)
+    settings = SimpleNamespace(data_dir=app.tmp / "data")
+    doc_id, topic = chain_example(app.client, settings, app.tmp)
+    app.client.post(f"/api/docs/{doc_id}/ask", json={"question": "Örnek 1 nasıl çözülür?"})
+    page = shown(browser, app, f"/d/{doc_id}/t/{topic}", width, height)
+    for place in (".lesson", ".talk"):  # the lesson's solution, and the answer's
+        lines = page.locator(f"{place} .came-from")
+        lines.first.wait_for()
+        assert [" ".join(line.inner_text().split()) for line in lines.all()] == [
+            "0,14 = 0,2 · 0,7 (s. 1)",
+            "0,22 = 0,2 · 0,7 + 0,8 · 0,1 (s. 1)",
+        ]
+    assert overflow(page) <= 0
+    page.locator(".lesson .came-from button").first.click()
+    page.locator(".side .sheet .hl").first.wait_for()
+    assert page.locator(".side").get_by_text("Sayfa 1", exact=True).first.is_visible()
+    if width > 1080:
+        page.locator(".tools button[lang=en]").click()
+        english = page.locator(".lesson .came-from").first
+        page.wait_for_function("document.querySelector('.came-from').innerText.includes('p. 1')")
+        assert "(p. 1)" in english.inner_text()
     page.close()

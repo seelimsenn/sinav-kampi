@@ -17,6 +17,7 @@ from sinavkampi import examroom, server, studio
 from sinavkampi.config import Settings
 from sinavkampi.ollama import ModelUnavailable, Ollama
 from sinavkampi.outline import Segment, Topic
+from sinavkampi.solution import drawn, solve
 from sinavkampi.store import Store
 from sinavkampi.types import Evidence, Grade, Question
 
@@ -755,3 +756,71 @@ def test_an_exam_on_a_named_method_starts_without_the_model(client, llm, tmp_pat
     assert [q["sort"] for q in exam["questions"]] == ["family"] * 4
     easy = client.post(f"/api/docs/{doc_id}/exams", json={"count": 4, "level": "easy"})
     assert easy.status_code == 503
+
+
+# A note that computes numbers on one page and uses them in an example on the next.
+CHAIN = """
+= Ağaç
+Sisli ve gecikmeli olma olasılığı 0,2 · 0,7 = 0,14 olur. Gecikme olasılığı ise
+0,2 · 0,7 + 0,8 · 0,1 = 0,22 bulunur.
+#pagebreak()
+= Örnek 1
+Örnek 1 (vapur gecikti). Sisli olma olasılığı 0,14 / 0,22 = 0,636 olur.
+"""
+
+
+class Silent(FakeOllama):
+    """Writes no sentence, so that a reply is the calculation alone."""
+
+    def stream_json(self, system, user, schema, **kwargs):
+        yield '{"found": true, "sentences": []}'
+
+
+def chain_example(client, settings, tmp_path) -> tuple[str, int]:
+    """The note, its example's topic, and that topic's lesson as the app would have kept it."""
+    path = typst_pdf(tmp_path, CHAIN)
+    doc_id = client.post("/api/docs", files={"file": ("zincir.pdf", path.read_bytes())}).json()[
+        "id"
+    ]
+    wait_for(lambda: client.get("/api/docs").json()[0], lambda d: d["status"] == "ready")
+    topics = client.get(f"/api/docs/{doc_id}").json()["topics"]
+    topic = next(t["id"] for t in topics if t["title"].startswith("Örnek"))
+    worked = {
+        "steps": drawn(solve([{"say": "Bölelim.", "expression": "0.14 / 0.22"}])),
+        "status": "matches",
+        "note": "0,636",
+        "agreed": True,
+    }
+    section = {"title": "Vapur", "why": [], "what": [], "how": [], "formulas": []}
+    lesson = {"topic": topic, "title": "Örnek 1", "pages": [2], "mistake": "", "check": None}
+    lesson["sections"] = [{**section, "solution": worked}]
+    Store(settings.data_dir / "sinav-kampi.db").save_lesson(doc_id, topic, lesson, "small")
+    return doc_id, topic
+
+
+def brought(solution: dict) -> list[tuple[str, str, int, bool]]:
+    return [
+        (s["value"], s["operation"], s["page"], bool(s["rects"]))
+        for step in solution["steps"]
+        for s in step.get("sources", [])
+    ]
+
+
+EXPECTED = [("0,14", "0,2 · 0,7", 1, True), ("0,22", "0,2 · 0,7 + 0,8 · 0,1", 1, True)]
+
+
+def test_a_lesson_and_an_answer_name_where_the_numbers_of_a_step_come_from(settings, tmp_path):
+    client = start(settings, Silent())
+    doc_id, topic = chain_example(client, settings, tmp_path)
+    shown = client.get(f"/api/docs/{doc_id}/topics/{topic}").json()["lesson"]
+    assert brought(shown["sections"][0]["solution"]) == EXPECTED
+
+    response = client.post(f"/api/docs/{doc_id}/ask", json={"question": "Örnek 1 nasıl çözülür?"})
+    events = [json.loads(line) for line in response.text.splitlines()]
+    [sent] = [e for e in events if e["type"] == "solution"]
+    assert brought(sent["solution"]) == EXPECTED
+    [saved] = client.get(f"/api/docs/{doc_id}/turns").json()
+    assert brought(saved["reply"]["solution"]) == EXPECTED
+    # Worked out when shown: what is kept holds no source of its own.
+    [kept] = Store(settings.data_dir / "sinav-kampi.db").list_turns(doc_id)
+    assert not brought(kept["reply"]["solution"])

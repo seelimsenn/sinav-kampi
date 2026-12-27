@@ -141,8 +141,28 @@ function timeline(segments) {
   );
 }
 
-/** Numbered steps, each with the formula and the value the computer got. `wrong` marks one. */
-export function steps(list, wrong = -1) {
+/** The line of the note that computed a number a step brings in, with the way to its page. */
+function cameFrom(source, onPage) {
+  const open = (event) => onPage(source.page, source.rects ?? [], event.currentTarget.parentElement);
+  return h(
+    "p",
+    { class: "came-from" },
+    h("span", {}, `${source.value} = ${source.operation}`),
+    onPage
+      ? h(
+          "button",
+          { type: "button", "aria-label": t("page", source.page), on: { click: open } },
+          `(${t("pageShort", source.page)})`,
+        )
+      : h("span", {}, `(${t("pageShort", source.page)})`),
+  );
+}
+
+/**
+ * Numbered steps, each with the formula and the value the computer got. `wrong` marks one;
+ * `onPage` shows the page a number comes from.
+ */
+export function steps(list, wrong = -1, onPage = null) {
   return h(
     "ol",
     { class: "steps" },
@@ -154,6 +174,7 @@ export function steps(list, wrong = -1) {
         step.say && h("p", {}, rich(step, "say")),
         step.tree &&
           h("div", { class: "calc" }, math(step.tree), h("span", { class: "eq" }, "="), h("b", {}, step.value)),
+        step.sources?.map((source) => cameFrom(source, onPage)),
         step.why && h("p", { class: "step-why" }, rich(step, "why")),
       ),
     ),
@@ -166,7 +187,7 @@ export function garbledNote(doc, pages) {
   return bad.length ? h("p", { class: "garbled" }, t("garbled", listPages(bad))) : null;
 }
 
-export function solutionBlock(solution) {
+export function solutionBlock(solution, onPage = null) {
   if (!solution) return null;
   const last = solution.steps.at(-1);
   const verdicts = {
@@ -179,7 +200,7 @@ export function solutionBlock(solution) {
     { class: "worked" },
     solution.folded ? h("summary", {}, t("workedBefore")) : h("h2", {}, t("worked")),
     solution.problem && h("p", { class: "problem" }, rich(solution, "problem")),
-    steps(solution.steps),
+    steps(solution.steps, -1, onPage),
     h("p", { class: `verdict ${solution.status}` }, verdicts[solution.status]?.() ?? ""),
     !solution.agreed && h("p", { class: "verdict differs" }, t("agreedNot")),
   );

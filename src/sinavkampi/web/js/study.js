@@ -390,7 +390,7 @@ export class StudyView {
         ...prose(section.what, this.pointing),
         formulaList(section.formulas, { titled: false }),
         ...prose(section.how, this.pointing),
-        solutionBlock(section.solution),
+        solutionBlock(section.solution, this.pointing.onPage),
       ]),
       lesson.unsolved?.length &&
         h(
@@ -615,7 +615,7 @@ export class StudyView {
       reply.formulas?.length || reply.solution ? garbledNote(this.doc, this.doc.topics[turn.topic]?.pages ?? []) : null,
       prose(reply.sentences.filter(Boolean), this.pointing),
       formulaList(reply.formulas),
-      solutionBlock(reply.solution),
+      solutionBlock(reply.solution, this.pointing.onPage),
       reply.example && h("div", { class: "worked" }, ...ownExample(reply.example)),
       messages[reply.status] && h("p", { class: "quiet" }, messages[reply.status]),
       turn.error && h("p", { class: "wrong" }, this.explain(turn.error)),

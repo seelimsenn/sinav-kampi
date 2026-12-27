@@ -69,6 +69,11 @@
 .steps li.bad { color: var(--wrong); }
 .steps p { white-space: pre-line; }
 .steps p.step-why { color: var(--added); margin-top: 8px; }
+.steps p.came-from { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-top: 6px;
+  color: var(--dim); font-variant-numeric: tabular-nums; }
+.came-from button { background: none; border: 0; padding: 4px 0; cursor: pointer; font: inherit;
+  color: var(--mark-text); }
+.came-from button:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 details.worked > summary { cursor: pointer; color: var(--dim); margin-bottom: 14px; }
 .calc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 4px; }
 .calc > math { max-width: 100%; overflow-x: auto; }

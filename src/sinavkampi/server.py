@@ -25,8 +25,10 @@ from sinavkampi.families import Problem, build, families_of
 from sinavkampi.library import Library
 from sinavkampi.mathtree import inline
 from sinavkampi.ollama import ModelUnavailable, Ollama
+from sinavkampi.origins import example_start, with_origins
+from sinavkampi.outline import Topic
 from sinavkampi.quiz import has_methods, is_worked, materials
-from sinavkampi.reading import UnreadablePdf, highlight_rects, page_ratios, render_page
+from sinavkampi.reading import Page, UnreadablePdf, highlight_rects, page_ratios, render_page
 from sinavkampi.route import asked_about, route, wants_example
 from sinavkampi.store import Document, Store
 from sinavkampi.studio import Studio
@@ -246,7 +248,37 @@ def _routes(
                 item[f"{key}_parts"] = parts
         return item
 
-    def shown_solution(solution: dict | None) -> dict | None:
+    def place_of_topic(topic: Topic, pages: list[Page], result: str = "") -> dict:
+        """Where a solution of a topic's lesson stands in the note, and the topic's own words.
+        In a topic of several examples that is the one that computes `result`, else the start."""
+        texts = {page.number: page.text for page in pages}
+        own = "\n".join(texts[s.page][s.start : s.end] for s in topic.segments)
+        for segment in topic.segments:
+            at = example_start(texts[segment.page][segment.start : segment.end], result)
+            if at is not None:
+                return {"at": [segment.page, segment.start + at], "own": own}
+        return {"at": [topic.segments[0].page, topic.segments[0].start], "own": own}
+
+    def place_of_example(example: str, chosen: list[Topic], pages: list[Page]) -> dict | None:
+        """Where the example of the note that was asked about begins."""
+        first = example.strip().split("\n")[0].strip()
+        texts = {page.number: page.text for page in pages}
+        for segment in (s for topic in chosen for s in topic.segments):
+            at = texts[segment.page].find(first, segment.start, segment.end) if first else -1
+            if at >= 0:
+                return {"at": [segment.page, at], "own": example}
+        return None
+
+    def shown_solution(
+        solution: dict | None, doc_id: str, place: dict | None, pages: list[Page]
+    ) -> dict | None:
+        """`place` is where the note's example that is solved begins; only what the note
+        computed before it can be where a number comes from."""
+        if solution and place:
+            solution = with_origins(solution, pages, tuple(place["at"]), place["own"])
+            for step in solution["steps"]:
+                if "sources" in step:
+                    step["sources"] = [with_rects(doc_id, source) for source in step["sources"]]
         for step in solution["steps"] if solution else ():
             typeset(step, "say")
             typeset(step, "why")
@@ -259,13 +291,17 @@ def _routes(
                 typeset(symbol, "meaning")
         return formulas
 
-    def shown_lesson(doc_id: str, lesson: dict) -> dict:
+    def shown_lesson(doc_id: str, lesson: dict, topic: Topic) -> dict:
+        pages = library.pages(doc_id)
         for section in lesson["sections"]:
             typeset(section, "title")
             for name in ("why", "what", "how"):
                 section[name] = [typeset(s, "text") for s in with_sources(doc_id, section[name])]
             shown_formulas(section["formulas"])
-            shown_solution(section["solution"])
+            if worked := section["solution"]:
+                result = worked["note"] if worked["status"] == "matches" else ""
+                place = place_of_topic(topic, pages, result)
+                section["solution"] = shown_solution(worked, doc_id, place, pages)
         typeset(lesson, "mistake")
         if check := lesson["check"]:
             typeset(check, "answer", "why")
@@ -467,7 +503,7 @@ def _routes(
             studio.language(doc_id),
         )
         lesson = {
-            **shown_lesson(doc_id, lesson),
+            **shown_lesson(doc_id, lesson, topics[topic]),
             "examples": examples,
             "unsolved": unsolved,
             "own_examples": [shown_example(problem) for problem in own],
@@ -583,6 +619,12 @@ def _routes(
                 reply |= {"status": "answered", **built}
                 yield {"type": "example", "example": built["example"]}
             solved = solved_before(doc_id, chosen, turns, found.follow_up)
+            pages = library.pages(doc_id)
+            place = place_of_example(about, chosen, pages)
+            if not place and solved and last and solved == last["reply"].get("solution"):
+                place = last["reply"].get("place")
+            elif not place and solved and len(chosen) == 1 and chosen[0].kind == "example":
+                place = place_of_topic(chosen[0], pages)
             events = (
                 ()
                 if built
@@ -615,6 +657,8 @@ def _routes(
                         yield event
                     case "formulas" | "solution":
                         reply[event["type"]] = event[event["type"]]
+                        if event["type"] == "solution" and place:
+                            reply["place"] = place
                         if event["type"] == "formulas":
                             event = {
                                 **event,
@@ -623,7 +667,9 @@ def _routes(
                         if event["type"] == "solution":
                             event = {
                                 **event,
-                                "solution": shown_solution(copy.deepcopy(event["solution"])),
+                                "solution": shown_solution(
+                                    copy.deepcopy(event["solution"]), doc_id, place, pages
+                                ),
                             }
                         yield event
                     case "done":
@@ -639,13 +685,16 @@ def _routes(
         """Oldest first."""
         ready_document(doc_id)
         found = store.list_turns(doc_id)
+        pages = library.pages(doc_id)
         for turn in found:
             reply = turn["reply"]
             reply["sentences"] = [
                 typeset(s, "text") for s in with_sources(doc_id, reply["sentences"])
             ]
             shown_formulas(reply.get("formulas") or [])
-            shown_solution(reply.get("solution"))
+            if solution := reply.get("solution"):
+                place = reply.pop("place", None)
+                reply["solution"] = shown_solution(solution, doc_id, place, pages)
         return found
 
     @api.delete("/turns/{turn_id}", status_code=204)
