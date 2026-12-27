@@ -302,3 +302,11 @@ def test_the_words_of_a_step_are_written_from_its_formula_alone():
     assert "Yanlış anlatım" not in llm.prompts[0][1]
     invented = {"wordings": [{"n": 1, "say": "Oran 37 olur."}]}
     assert reword(solve(steps[:1]), "0,05", "Turkish", FakeModel(invented))[0]["say"] == ""
+
+
+def test_a_sentence_that_swaps_a_thing_for_itself_is_not_shown():
+    nonsense = {"text": "Ceza yerine doğrudan ceza alınır.", "quote": ""}
+    fine = {"text": "Ceza yerine isabet süresi alınır.", "quote": ""}
+    answer = {"found": True, "sentences": [nonsense, fine], "formulas": [], "steps": []}
+    events = list(reply("Hata ne?", material(), FakeModel(answer)))
+    assert [e["text"] for e in events if e["type"] == "sentence"] == [fine["text"]]
