@@ -363,6 +363,9 @@ export class ExamView {
       "div",
       { class: "fewer" },
       h("p", {}, t("made", exam.questions.length, exam.count)),
+      exam.level === "hard" &&
+        !exam.questions.some((q) => q.sort === "family") &&
+        h("p", {}, t("noHardSums")),
       reasons.length > 0 && [
         h("p", { class: "quiet" }, t("whyFewer")),
         h("ul", { class: "quiet" }, reasons.map(([code, n]) => h("li", {}, `${n} × ${t(`rejected.${code}`)}`))),

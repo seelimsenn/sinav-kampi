@@ -69,7 +69,7 @@ class Question:
     answer: str  # the correct option's text, or the model answer
     evidence: Evidence
     level: str = ""  # "easy", "medium" or "hard"; empty in exams saved before levels
-    sort: str = ""  # "calc", "choice", "find_error" or "what_if"
+    sort: str = ""  # "family" (built by code), "calc", "choice", "find_error" or "what_if"
     topic: str = ""  # the title of the topic it came from
     steps: list = field(default_factory=list)  # the worked solution, ready to be drawn
     shown: list = field(default_factory=list)  # a wrong solution printed with the question

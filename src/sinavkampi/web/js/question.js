@@ -46,6 +46,7 @@ export function questionBody(question, { chosen = "", choose, locked = false, na
       });
   return [
     h("div", { class: "prompt" }, question.prompt_parts.map((parts) => h("p", {}, drawParts(parts)))),
+    question.sort === "family" && h("p", { class: "quiet" }, t("ownQuestion")),
     question.shown?.length > 0 &&
       h("section", { class: "given-solution" }, h("h3", {}, t("asSolved")), steps(question.shown, wrongStep)),
     options,
@@ -65,7 +66,7 @@ export function explanation(question, given, openPage) {
       h(
         "button",
         { class: "plain", type: "button", on: { click: () => openPage(question.evidence) } },
-        t("fromNote", question.evidence.page),
+        t(question.sort === "family" ? "methodInNote" : "fromNote", question.evidence.page),
       ),
   );
 }

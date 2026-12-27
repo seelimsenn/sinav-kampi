@@ -8,6 +8,7 @@ code from a calculation that already passed, so their marked answer is right by 
 """
 
 import ast
+import itertools
 import math
 import random
 import re
@@ -15,6 +16,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
 from sinavkampi.calc import evaluate, show
+from sinavkampi.families import build, families_of
 from sinavkampi.mistakes import wrong_solutions
 from sinavkampi.ollama import ModelUnavailable, Ollama, as_data
 from sinavkampi.outline import Topic, is_front_matter, is_thin, text_of
@@ -25,6 +27,7 @@ from sinavkampi.tutor import reword
 from sinavkampi.types import Evidence, Page, Question
 
 LEVELS = ("easy", "medium", "hard")
+IDEA_ATTEMPTS = 3  # tries for each question about an idea
 ATTEMPTS_PER_QUESTION = 4
 SAME_QUESTION = 0.65  # share of common terms from which two prompts ask the same thing
 
@@ -277,10 +280,47 @@ def make(
     """
     rng = random.Random(seed)
     have = list(made)
-    topics = [t for t in topics if not (is_thin(t, pages) or is_front_matter(t, pages))]
+    topics = [t for t in topics if t.segments and not is_front_matter(t, pages)]
+    # A question built by code needs no text from the slide, only its name.
+    every = materials(topics, pages, readings, language) if topics else {}
+    computed = _computed(topics, every) if every and level != "easy" else []
+    topics = [t for t in topics if not is_thin(t, pages)]
     found = materials(topics, pages, readings, language) if topics else {}
     fresh = 0
-    if found:
+    if computed:
+        # Calculations come from code, at once and certainly right; at most a third of the
+        # questions are about ideas, written by the model and read a second time.
+        need = count - len(have)
+        ideas = need // 3 if found else 0
+        from_code = _from_code(computed, level, rng, language)
+        for _ in range(need - ideas):
+            question = next(from_code, None)
+            if question is None:
+                break
+            have.append(question)
+            fresh += 1
+            yield {"type": "question", "question": question}
+        slots = (s for s in plan(topics, "easy", rng) if s.sort == "choice") if ideas else iter(())
+        for attempt in range(ideas * IDEA_ATTEMPTS):
+            if not ideas:
+                break
+            slot = next(slots)
+            try:
+                question = _attempt(
+                    found[slot.topic], "choice", llm, level, have, rng, seed + attempt
+                )
+            except _Rejected as rejection:
+                yield {"type": "rejected", "reason": rejection.reason, "prompt": rejection.prompt}
+            else:
+                ideas -= 1
+                have.append(question)
+                fresh += 1
+                yield {"type": "question", "question": question}
+        while len(have) < count and (question := next(from_code, None)):
+            have.append(question)
+            fresh += 1
+            yield {"type": "question", "question": question}
+    elif found:
         slots = plan(topics, level, rng, pages)
         for attempt in range((count - len(have)) * ATTEMPTS_PER_QUESTION):
             if len(have) >= count:
@@ -299,12 +339,58 @@ def make(
     yield {"type": "done", "made": fresh, "asked": count}
 
 
+def _computed(topics: Sequence[Topic], found: dict[int, Material]) -> list[tuple[Material, str]]:
+    """The methods of this note that code can write questions about, each with the topic that
+    names it best."""
+    best: dict[str, tuple[int, int]] = {}
+    for topic in topics:
+        for family in families_of(topic.title, found[topic.id].note):
+            rank = 0 if family.pattern.search(fold(topic.title)) else 1
+            if family.key not in best or rank < best[family.key][0]:
+                best[family.key] = (rank, topic.id)
+    return [(found[topic_id], key) for key, (_, topic_id) in best.items()]
+
+
+def family_question(material: Material, key: str, level: str, seed: int, language: str) -> Question:
+    problem = build(key, level, seed, language)
+    return Question(
+        kind="choice",
+        prompt=problem.prompt,
+        options=problem.options,
+        answer=problem.answer,
+        evidence=material.evidence(),
+        level=level,
+        sort="family",
+        topic=material.topic.title,
+        steps=problem.steps,
+        notes=problem.notes,
+    )
+
+
+def _from_code(computed, level: str, rng: random.Random, language: str) -> Iterator[Question]:
+    """One method after another, every time with new numbers."""
+    order = list(computed)
+    rng.shuffle(order)
+    for turn in itertools.count():
+        material, key = order[turn % len(order)]
+        yield family_question(material, key, level, rng.randrange(1 << 30), language)
+
+
 def check_question(
     material: Material, llm: Ollama, *, computed: bool, seed: int = 0
 ) -> dict | None:
     """The "test yourself" question under a lesson. It passes the same checks as a question of an
     exam, or there is none: a calculation if the topic has numbers to work with, else a question
     about the idea with options."""
+    if methods := families_of(material.topic.title, material.note):
+        problem = build(methods[0].key, "medium", seed, material.language)
+        return {
+            "question": problem.prompt,
+            "options": list(problem.options),
+            "answer": problem.answer,
+            "why": "",
+            "steps": problem.steps,
+        }
     if computed:
         for attempt in range(2):
             try:

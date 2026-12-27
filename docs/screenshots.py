@@ -115,8 +115,12 @@ def take_all(browser) -> None:
     for width, size in (("1440", DESK), ("830", SIDE), ("390", PHONE)):
         for view in ("light", "dark"):
             page = browser.new_page(
-                viewport=size, locale="tr-TR", color_scheme=view, is_mobile=width == "390",
-                has_touch=width == "390", device_scale_factor=2 if width == "390" else 1,
+                viewport=size,
+                locale="tr-TR",
+                color_scheme=view,
+                is_mobile=width == "390",
+                has_touch=width == "390",
+                device_scale_factor=2 if width == "390" else 1,
             )
             page.on("pageerror", lambda error: problems.append(str(error)))
             suffix = f"{width}{'-dark' if view == 'dark' else ''}"

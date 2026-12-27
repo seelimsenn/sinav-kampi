@@ -41,6 +41,14 @@ CALC = {"question": PROMPT, "steps": STEPS, "wrong": []}
 SECOND = {"steps": STEPS}
 
 
+@pytest.fixture(autouse=True)
+def methods(monkeypatch):
+    """Most of these tests are about questions the model writes, so no method is recognised."""
+    real = quiz.families_of
+    monkeypatch.setattr(quiz, "families_of", lambda title, note: [])
+    return lambda: monkeypatch.setattr(quiz, "families_of", real)
+
+
 def run(*replies, count=1, level="medium", seed=1, topics=(EXAMPLE,), made=()):
     model = FakeModel(*replies, *[ModelUnavailable("bad_output")] * 40)
     events = list(make(topics, PAGES, {}, model, count=count, level=level, seed=seed, made=made))
@@ -241,3 +249,41 @@ def test_one_relationship_written_from_both_ends_is_not_a_choice():
 def test_a_plain_total_does_not_count_as_hard(prompt, expressions, answer, simple):
     steps = [{"expression": e} for e in expressions]
     assert quiz._too_simple(prompt, steps, answer) is simple
+
+
+SCHEDULING = [
+    Page(
+        1,
+        "Round Robin ile her süreç sırayla bir zaman dilimi çalışır, süre dolunca kuyruğa döner.",
+        "text",
+    )
+]
+ROUND_ROBIN = Topic(0, "Round Robin", "concept", (Segment(1, 0, len(SCHEDULING[0].text)),))
+
+
+@pytest.mark.parametrize("level", ["medium", "hard"])
+def test_a_known_method_gets_its_questions_from_code(methods, level):
+    methods()
+    model = FakeModel()  # has no reply prepared: asking it anything would fail
+    events = list(make([ROUND_ROBIN], SCHEDULING, {}, model, count=2, level=level, seed=4))
+    made = [e["question"] for e in events if e["type"] == "question"]
+    assert [q.sort for q in made] == ["family", "family"]
+    assert made[0].prompt != made[1].prompt
+    assert all(q.answer in q.options and q.steps and q.level == level for q in made)
+    assert model.prompts == []
+
+
+def test_questions_about_ideas_are_at_most_a_third_and_code_fills_the_gap(methods):
+    methods()
+    model = FakeModel(*[ModelUnavailable("bad_output")] * 12)  # every try of the model fails
+    events = list(make([ROUND_ROBIN], SCHEDULING, {}, model, count=6, level="hard", seed=4))
+    made = [e["question"] for e in events if e["type"] == "question"]
+    assert len(made) == 6 and {q.sort for q in made} == {"family"}
+    assert len(model.prompts) == 2 * quiz.IDEA_ATTEMPTS
+
+
+def test_the_question_under_a_lesson_comes_from_code_for_a_known_method(methods):
+    methods()
+    material = materials([ROUND_ROBIN], SCHEDULING, {}, "Turkish")[0]
+    check = check_question(material, FakeModel(), computed=False)
+    assert check["answer"] in check["options"] and check["steps"]
