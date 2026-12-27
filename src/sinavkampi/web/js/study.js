@@ -391,7 +391,7 @@ export class StudyView {
               type: "button",
               on: { click: () => openPage(this.docId, this.doc.sheets, { page: lesson.unsolved[0] }) },
             },
-            t("fromPage", lesson.unsolved[0]),
+            t("page", lesson.unsolved[0]),
           ),
         ),
       ...(lesson.own_examples ?? []).map((example) =>

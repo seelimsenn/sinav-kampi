@@ -42,3 +42,8 @@ def test_a_bare_command_in_a_sentence_is_shown_as_its_sign():
     parts = inline("Sonuç 0,2 \\cdot 0,7 olur ve $B_1$ \\dots sürer.")
     assert parts[0] == "Sonuç 0,2 · 0,7 olur ve " and parts[-1] == " … sürer."
     assert inline("Sadece \\cdot var.") == ["Sadece · var."]
+
+
+def test_a_decimal_comma_stays_inside_its_number():
+    assert "0,5" in json.dumps(from_latex("P(X > 0,5)"))
+    assert "1,2" not in json.dumps(from_latex("f(1, 2)"))

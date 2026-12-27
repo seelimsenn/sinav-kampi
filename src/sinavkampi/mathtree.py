@@ -90,10 +90,37 @@ def from_latex(latex: str, display: str = "block") -> list | None:
     try:
         root = ElementTree.fromstring(convert(latex, display="block"))
         tree = _tree(root, [MAX_NODES])
+        if _DECIMAL_COMMA.search(latex):
+            _join_decimals(tree)
         tree[1]["display"] = display
         return tree
     except Exception:  # the converter fails in many ways on a malformed formula
         return None
+
+
+_DECIMAL_COMMA = re.compile(r"\d,\d")  # written without a space: 0,5 and not (1, 2)
+
+
+def _join_decimals(node: list) -> None:
+    """A number with a decimal comma as one number: the converter sets the comma apart."""
+    tag, _, children = node
+    if tag in _LEAVES:
+        return
+    joined: list = []
+    for child in children:
+        _join_decimals(child)
+        if (
+            child[0] == "mn"
+            and len(joined) >= 2
+            and joined[-1][0] == "mo"
+            and joined[-1][2] == ","
+            and joined[-2][0] == "mn"
+        ):
+            joined.pop()
+            joined[-1] = ["mn", joined[-1][1], f"{joined[-1][2]},{child[2]}"]
+        else:
+            joined.append(child)
+    node[2] = joined
 
 
 def _tree(node: ElementTree.Element, budget: list[int]) -> list:
