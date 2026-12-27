@@ -971,7 +971,8 @@ def reply(
 
     An answer asked for in more detail says under every step why it is taken, and has at least
     `DETAILED` sentences. `seen` says the student already has this calculation on the screen: it
-    comes again only with those reasons, else folded away.
+    comes again only with reasons not given yet, else folded away. Reasons already given are not
+    written again and do not count towards the sentences.
     """
     detail = bool(_WANTS_DETAIL.search(fold(question)))
     user = material.prompt()
@@ -1036,10 +1037,11 @@ def reply(
         t.kind == "example" for t in material.topics
     )
     worked = solved or solution(full.get("steps"), material, llm, needs_one=needs_one)[0]
-    if worked and seen:  # reasons written for an earlier answer are not repeated
-        bare = [{k: v for k, v in s.items() if k != "why"} for s in worked["steps"]]
-        worked = {**worked, "steps": bare, "folded": not detail}
-    if worked and not (seen and detail):
+    # The reasons an earlier answer gave are on the screen with its calculation.
+    given = [s["why"] for s in worked["steps"] if "why" in s] if worked and seen else []
+    if worked and seen:
+        worked = {**worked, "folded": bool(given) or not detail}
+    if worked and not (seen and detail and not given):
         yield {"type": "solution", "solution": worked}
     kept: list[str] = []
     for i, confirmed in enumerate(checker.confirm(shown, llm)):
@@ -1051,14 +1053,15 @@ def reply(
             yield {"type": "source", "i": i, **confirmed}
     if detail and (kept or worked):
         whys: list[str] = []
-        if worked:
+        if worked and not given:
             steps = [dict(step) for step in worked["steps"]]
             _explain_steps(steps, material, llm, checker)
             whys = [step["why"] for step in steps if "why" in step]
             worked = {**worked, "steps": steps, "folded": seen and not whys}
             yield {"type": "solution", "solution": worked}
         missing = DETAILED - len(kept) - len(whys)
-        for sentence in _more_sentences([*kept, *whys], missing, material, llm, checker):
+        so_far = [*kept, *whys, *given]
+        for sentence in _more_sentences(so_far, missing, material, llm, checker, said):
             i = len(shown)
             shown.append(sentence)
             kept.append(sentence["text"])
@@ -1117,7 +1120,12 @@ def _explain_steps(steps: list[dict], material: Material, llm: Ollama, checker: 
 
 
 def _more_sentences(
-    so_far: Sequence[str], missing: int, material: Material, llm: Ollama, checker: Checker
+    so_far: Sequence[str],
+    missing: int,
+    material: Material,
+    llm: Ollama,
+    checker: Checker,
+    said: Sequence[set[str]],
 ) -> Iterator[dict]:
     """Sentences added to a detailed answer that came out too short."""
     for seed in (1, 11):
@@ -1128,7 +1136,7 @@ def _more_sentences(
         system = material.system(_ADD.format(n=missing))
         reply = _asked_json(llm, system, user, schema, missing + 2, seed)
         for sentence in _checked(reply.get("sentences") or [], checker, llm):
-            if sentence:
+            if sentence and not _said_before(sentence["text"], said):
                 missing -= 1
                 so_far = [*so_far, sentence["text"]]
                 yield sentence

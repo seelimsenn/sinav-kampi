@@ -450,3 +450,33 @@ def test_a_calculation_already_on_the_screen_is_folded_away():
     )
     (shown,) = [e["solution"] for e in events if e["type"] == "solution"]
     assert shown["folded"]
+
+
+def test_reasons_already_given_are_not_printed_again():
+    why = "Yüz erişimin 5 tanesi ıska olduğu için 5 yüze bölünür."
+    step = {"say": "Iskaların payı.", "tree": None, "value": "0,05", "why": why}
+    solved = {"steps": [step], "status": "x", "folded": False}
+    old = "Önbellek işlemcinin yanındaki küçük bir depodur."
+    written = {"found": True, "plain": [{"text": "Aranan veri önce orada aranır.", "quote": ""}]}
+    more = [
+        old,  # said by the answer before
+        "Iska olursa ana belleğe gidilir.",
+        "Ana bellek önbellekten çok daha yavaştır.",
+        "Iska sayısı azaldıkça program hızlanır.",
+        "Sık kullanılan veri bu yüzden yakında tutulur.",
+    ]
+    model = FakeModel(written, {"sentences": [{"text": t, "quote": ""} for t in more]})
+    events = list(
+        reply(
+            "daha ayrıntılı açıkla",
+            material("example"),
+            model,
+            previous=("örnek 1 anlamadım", old),
+            solved=solved,
+            seen=True,
+        )
+    )
+    (shown,) = [e["solution"] for e in events if e["type"] == "solution"]
+    assert shown["folded"] and shown["steps"][0]["why"] == why
+    told = [e["text"] for e in events if e["type"] == "sentence"]
+    assert len(told) == tutor.DETAILED and old not in told
