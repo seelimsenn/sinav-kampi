@@ -212,8 +212,8 @@ def _average(policy: str, what: str) -> Callable:
         ask = {
             "wait": ("Ortalama bekleme süresi kaçtır?", "What is the average waiting time?"),
             "turnaround": (
-                "Ortalama tamamlanma süresi kaçtır?",
-                "What is the average turnaround time?",
+                "Ortalama tamamlanma süresi (gelişten bitişe kadar) kaçtır?",
+                "What is the average turnaround time (from arrival to completion)?",
             ),
             "response": (
                 "Süreçlerin işlemciyi ilk kez alana kadar geçen ortalama yanıt süresi kaçtır?",
@@ -558,9 +558,9 @@ def _overhead(policy: str) -> Callable:
         ends = _ends(segments)
         before = {name: max(i for i, s in enumerate(segments) if s[0] == name) for name in ends}
         ask = (
-            f"{told} Buna göre ortalama tamamlanma süresi kaçtır?"
+            f"{told} Buna göre ortalama tamamlanma süresi (gelişten bitişe kadar) kaçtır?"
             if tr
-            else f"{told} What is the average turnaround time?"
+            else f"{told} What is the average turnaround time (from arrival to completion)?"
         )
         steps = []
         for i, p in enumerate(processes):
@@ -708,10 +708,10 @@ def _quanta(rng: random.Random, tr: bool) -> Draft | None:
     )
     ask = (
         f"Zaman dilimi {small} ile {large} karşılaştırıldığında ortalama tamamlanma süreleri "
-        f"arasındaki fark kaç birimdir?"
+        f"(gelişten bitişe kadar) arasındaki fark kaç birimdir?"
         if tr
         else f"Comparing a quantum of {small} with one of {large}, how far apart are the average "
-        f"turnaround times?"
+        f"turnaround times (from arrival to completion)?"
     )
     gap = abs(averages[0] - averages[1])
     mistakes = [

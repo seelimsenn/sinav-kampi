@@ -354,3 +354,12 @@ def test_a_question_about_an_idea_may_not_hide_a_sum():
         quiz._choice(materials([ROUND_ROBIN], SCHEDULING, {}, "Turkish")[0], model, "hard", [],
                      random.Random(1), 1)  # fmt: skip
     assert rejected.value.reason == "unchecked_sum"
+
+
+def test_a_second_question_of_the_same_knowledge_waits_for_the_others():
+    computed = [(materials([EXAMPLE], PAGES, {}, "Turkish")[0], "density")]
+    for seed in range(20):
+        made = quiz._from_code(computed, "medium", random.Random(seed), "Turkish")
+        first, second = next(made), next(made)
+        asked = sorted("E[X] kaçtır?" in q.prompt for q in (first, second))
+        assert asked == [False, True], (first.prompt, second.prompt)

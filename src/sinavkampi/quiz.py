@@ -397,6 +397,34 @@ def _kind(key: str, form: str) -> str:
     return form if key in SCHEDULING else f"{key}.{form}"
 
 
+# Forms of a method that test the same knowledge: a second one comes only when nothing else is
+# left to ask. The constant of a density is found on the way to any of its areas.
+_SAME_KNOWLEDGE = {
+    "density.above": "density.area",
+    "density.between": "density.area",
+    "density.constant": "density.area",
+    "moments.mean": "density.mean",
+    "moments.variance": "density.variance",
+    "uniform.beyond": "uniform.share",
+    "uniform.between": "uniform.share",
+    "uniform.near": "uniform.share",
+    "uniform.moment": "uniform.spread",
+    "uniform.square": "uniform.spread",
+    "exponential.before": "exponential.probability",
+    "exponential.lasts": "exponential.probability",
+    "exponential.span": "exponential.probability",
+    "poisson.some": "poisson.several",
+    "poisson.few": "poisson.several",
+    "poisson.at_least": "poisson.several",
+    "binomial.between": "binomial.several",
+    "binomial.at_least": "binomial.several",
+}
+
+
+def _knowledge(kind: str) -> str:
+    return _SAME_KNOWLEDGE.get(kind, kind)
+
+
 def _from_code(computed, level: str, rng: random.Random, language: str) -> Iterator[Question]:
     """Kind after kind and method after method, every time with new numbers. It ends when every
     kind has been asked often enough."""
@@ -405,6 +433,7 @@ def _from_code(computed, level: str, rng: random.Random, language: str) -> Itera
     ]
     rng.shuffle(pool)
     kinds, methods, sentences, last = Counter(), Counter(), Counter(), None
+    known = Counter()
     while True:
         allowed = [
             entry
@@ -415,10 +444,16 @@ def _from_code(computed, level: str, rng: random.Random, language: str) -> Itera
             return
         material, key, form = min(
             allowed,
-            key=lambda e: (kinds[_kind(e[1], e[2])], methods[e[1]], sentences[e[1], e[2]]),
+            key=lambda e: (
+                known[_knowledge(_kind(e[1], e[2]))],
+                kinds[_kind(e[1], e[2])],
+                methods[e[1]],
+                sentences[e[1], e[2]],
+            ),
         )
         last = _kind(key, form)
         kinds[last] += 1
+        known[_knowledge(last)] += 1
         methods[key] += 1
         sentences[key, form] += 1
         yield family_question(material, key, level, rng.randrange(1 << 30), language, form)

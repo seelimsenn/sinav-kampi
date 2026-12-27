@@ -357,6 +357,8 @@ def expected_density(form: str, prompt: str) -> float:
             low, high = (middle, high) if strips(g, 0, middle, 1000) * c < 0.5 else (low, middle)
         return low
     mean = strips(lambda x: x * c * g(x), 0, b)
+    if form == "mean":
+        return mean
     if form == "variance":
         return strips(lambda x: (x - mean) ** 2 * c * g(x), 0, b)
     if form == "beyond_mean":
@@ -440,7 +442,7 @@ def expected_linear(form: str, prompt: str) -> float:
     vx, vy = first(r"Var\(X\) = (\d+)", prompt), first(r"Var\(Y\) = (\d+)", prompt)
     rho = 0.0
     if form == "covariance":
-        rho = first(r"Cov\(X, Y\) = (-?\d+)", prompt) / math.sqrt(vx * vy)
+        rho = first(r"Cov\(X, Y\) = (-?\d+)", prompt.replace("−", "-")) / math.sqrt(vx * vy)
     mean, variance = moments(cases(ex, vx, ey, vy, rho), z)
     if form == "mean":
         return mean
@@ -459,6 +461,7 @@ EXPECTED = {
     "exponential": expected_exponential,
     "uniform": expected_uniform,
     "density": expected_density,
+    "moments": expected_density,
     "discrete": expected_discrete,
     "linear": expected_linear,
 }
@@ -472,6 +475,8 @@ def test_every_family_has_a_second_road():
 
 def test_every_family_asks_in_several_ways():
     for family in FAMILIES:
+        if family.key == "moments":  # deliberately only the mean and variance of a density
+            continue
         least_hard, least_medium = (5, 3) if family.key in POLICIES else (3, 2)
         assert len(family.hard) >= least_hard, family.key
         assert len(family.medium) >= least_medium, family.key
@@ -529,6 +534,12 @@ def test_the_same_seed_gives_the_same_question_in_both_languages(key, level, for
 
 def keys(title: str, note: str = "") -> list[str]:
     return [f.key for f in families_of(title, note)]
+
+
+def test_a_part_about_the_expected_value_gets_its_mean_and_variance():
+    title = "Beklenen değer ve varyans"
+    assert keys(title, "E[X] = ∫ x · f(x) dx ve Var(X) = E[X^2] − (E[X])^2") == ["moments"]
+    assert keys(title, "E[X] = Σ x · P(X = x)") == ["discrete"]
 
 
 def test_a_topic_gets_the_families_its_own_text_names():

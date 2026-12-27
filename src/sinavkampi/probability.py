@@ -245,9 +245,11 @@ def _bayes_other(kind: str) -> Callable:
                     rest,
                 ),
                 (
-                    "p·r / (p·r + R) = sonsal olasılık denklemini r için çöz"
+                    "Aranan orana r diyelim; p bu kaynağın payı, R öteki kaynaklardan gelen "
+                    "toplam. p·r / (p·r + R) = sonsal olasılık denklemini r için çöz"
                     if tr
-                    else "Solve share·r / (share·r + R) = posterior for r",
+                    else "Call the unknown rate r; p is the share of this source and R what the "
+                    "others give. Solve p·r / (p·r + R) = posterior for r",
                     "r",
                     f"{posterior:g} * R / ({shares[one]:g} * (1 - {posterior:g}))",
                 ),
@@ -1166,6 +1168,20 @@ def _density(ask: str) -> Callable:
                 ((b - mean) / b, uniform),
                 (beyond / c, forgot),
             ]
+        elif ask == "mean":
+            question = "E[X] kaçtır?" if tr else "What is E[X]?"
+            steps.append(mean_step)
+            probability = False
+            mistakes = [
+                (square, "E[X²] vermek" if tr else "Giving E[X²]"),
+                (mean / c, forgot),
+                (b / 2, "Aralığın ortasını almak" if tr else "The middle of the range"),
+                (
+                    b - mean,
+                    "Aralığın öteki ucundan ölçmek" if tr else "Measuring from the other end",
+                ),
+                (mean / b, "Aralığın uzunluğuna bölmek" if tr else "Dividing by the range"),
+            ]
         else:
             question = "Var(X) kaçtır?" if tr else "What is Var(X)?"
             steps += [
@@ -1403,9 +1419,9 @@ def _covariance(rng: random.Random, tr: bool) -> Draft | None:
     if total <= 0:
         return None
     head += (
-        f"Cov(X, Y) = {cov}. {z} için Var(Z) kaçtır?"
+        f"Cov(X, Y) = {number_text(cov, tr).replace('-', '−')}. {z} için Var(Z) kaçtır?"
         if tr
-        else f"Cov(X, Y) = {cov}. For {z}, what is Var(Z)?"
+        else f"Cov(X, Y) = {number_text(cov, tr).replace('-', '−')}. For {z}, what is Var(Z)?"
     )
     steps = [
         ("a²·Var(X)", "u", f"{a}^2 * {vx}"),
@@ -1916,6 +1932,7 @@ PROBABILITY = (
             "above": _density("above"),
             "constant": _density("constant"),
             "between": _density("between"),
+            "mean": _density("mean"),
         },
         {
             "beyond_mean": _density("beyond_mean"),
@@ -1926,8 +1943,18 @@ PROBABILITY = (
         ("medium", "above"),
     ),
     (
+        # A part about the expected value that writes the integral without naming the density:
+        # only its mean and variance are asked.
+        "moments",
+        r"∫\s*x\s*[·*.]?\s*f\s*\(\s*x",
+        {"mean": _density("mean")},
+        {"variance": _density("variance")},
+        ("medium", "mean"),
+    ),
+    (
         "discrete",
-        r"kutle fonksiyonu|probability mass|kesikli rastgele degisken|discrete random variable",
+        r"kutle fonksiyonu|probability mass|kesikli rastgele degisken|discrete random variable|"
+        r"[∑σ]\s*x[ᵢi]?\s*[·*.]?\s*(p\s*\(|p[ᵢi_]|f\s*\()",
         {"mean": _discrete_medium, "tail": _discrete_tail, "square": _discrete_square},
         {"variance": _discrete_hard, "given": _discrete_given, "scaled": _discrete_scaled},
         ("hard", "variance"),
