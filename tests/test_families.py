@@ -85,7 +85,7 @@ def expected_scheduling(key: str, level: str, prompt: str) -> float:
         "priority": "kesmeyen öncelikli",
         "rr": "Round Robin",
     }
-    others = [p for p in POLICIES if p != key and named[p] in prompt]
+    others = [p for p in POLICIES if p != key and named[p].lower() in prompt.lower()]
     assert len(others) == 1, prompt
     return abs(average(waited.values()) - average(ticks(table, others[0], quantum).values()))
 
