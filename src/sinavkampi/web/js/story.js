@@ -2,7 +2,7 @@
 import { h } from "./dom.js";
 import { t } from "./i18n.js";
 import { fly, play } from "./motion.js";
-import { drawParts, formulaList, prose, rich, solutionBlock, steps } from "./parts.js";
+import { drawParts, formulaList, prose, questionText, rich, solutionBlock, steps } from "./parts.js";
 import { sheet } from "./sheet.js";
 
 const figure = (value, label) => h("div", { class: "figure" }, h("b", {}, value), h("span", {}, label));
@@ -41,7 +41,7 @@ const turn = (asked) =>
 
 /** A graded question as the exam shows it: the right option, and the one picked if wrong. */
 const question = (q) => [
-  h("div", { class: "prompt" }, q.prompt_parts.map((parts) => h("p", {}, drawParts(parts)))),
+  h("div", { class: "prompt" }, questionText(q.prompt_parts)),
   q.options.length > 0 &&
     h(
       "div",

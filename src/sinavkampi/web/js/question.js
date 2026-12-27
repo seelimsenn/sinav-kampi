@@ -1,7 +1,7 @@
 // One exam question: before it is checked, and after, with its solution.
 import { h } from "./dom.js";
 import { t } from "./i18n.js";
-import { drawParts, rich, steps } from "./parts.js";
+import { drawParts, questionText, rich, steps } from "./parts.js";
 
 /**
  * `question` carries the answer and the solution only once it has been graded.
@@ -45,7 +45,7 @@ export function questionBody(question, { chosen = "", choose, locked = false, na
         on: { input: (event) => choose?.(event.target.value) },
       });
   return [
-    h("div", { class: "prompt" }, question.prompt_parts.map((parts) => h("p", {}, drawParts(parts)))),
+    h("div", { class: "prompt" }, questionText(question.prompt_parts)),
     question.sort === "family" && h("p", { class: "quiet" }, t("ownQuestion")),
     question.shown?.length > 0 &&
       h("section", { class: "given-solution" }, h("h3", {}, t("asSolved")), steps(question.shown, wrongStep)),

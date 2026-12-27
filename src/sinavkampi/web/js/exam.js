@@ -1,7 +1,7 @@
 // "Test yourself": choose a level, answer one question at a time, see the solution at once.
 import * as api from "./api.js";
 import { announce, confirmRow, h, icon, redraw } from "./dom.js";
-import { formatDate, t } from "./i18n.js";
+import { errorText, formatDate, t } from "./i18n.js";
 import { openPage } from "./pagebox.js";
 import { garbledNote } from "./parts.js";
 import { explanation, questionBody } from "./question.js";
@@ -104,6 +104,7 @@ export class ExamView {
       }),
       about,
       h("button", { class: "button", type: "submit" }, t("makeExam")),
+      h("p", { class: "wrong refused", role: "alert" }),
     );
     redraw(this.root, form, this.exams.length > 0 && this.history());
   }
@@ -154,7 +155,9 @@ export class ExamView {
 
   async start() {
     const button = this.root.querySelector(".setup .button");
+    const refused = this.root.querySelector(".setup .refused");
     button.disabled = true;
+    refused.replaceChildren();
     try {
       this.context.clear();
       const { id } = await api.post(`/docs/${this.docId}/exams`, this.choice);
@@ -162,6 +165,9 @@ export class ExamView {
     } catch (error) {
       button.disabled = false;
       this.context.report(error);
+      // said where the student is looking, not only at the top of the page
+      const command = this.context.command(error.code);
+      refused.append(errorText(error.code ?? "unexpected"), " ", command ? h("code", {}, command) : "");
     }
   }
 

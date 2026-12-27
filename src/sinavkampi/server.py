@@ -25,7 +25,7 @@ from sinavkampi.families import Problem, build, families_of
 from sinavkampi.library import Library
 from sinavkampi.mathtree import inline
 from sinavkampi.ollama import ModelUnavailable, Ollama
-from sinavkampi.quiz import is_worked
+from sinavkampi.quiz import has_methods, is_worked
 from sinavkampi.reading import UnreadablePdf, highlight_rects, page_ratios, render_page
 from sinavkampi.route import route
 from sinavkampi.store import Document, Store
@@ -121,6 +121,27 @@ def app_examples(title: str, note: str, seed: int, language: str) -> list[Proble
     return [
         build(f.key, f.shows[0], seed, language, f.shows[1]) for f in families_of(title, note)[:2]
     ]
+
+
+_PROCESS_ROW = re.compile(
+    r"(P\d): (?:geliş (\d+), işlemci süresi (\d+|x)(?:, öncelik (\d+))?"
+    r"|arrives at (\d+), burst (\d+|x)(?:, priority (\d+))?)"
+)
+
+
+def paragraph(text: str) -> list | dict:
+    """A paragraph of a question as the page draws it: processes as a table, anything else as
+    text and formulas."""
+    rows = [_PROCESS_ROW.fullmatch(line) for line in text.split("\n")]
+    if not all(rows):
+        return inline(text) or [text]
+    cells = [[row[1], *(value for value in row.groups()[1:] if value)] for row in rows]
+    head = (
+        ["Süreç", "Geliş", "İşlemci süresi", "Öncelik"]
+        if "geliş" in text
+        else ["Process", "Arrival", "Burst", "Priority"]
+    )
+    return {"head": head[: len(cells[0])], "rows": cells}
 
 
 _SOLUTION_WORD = re.compile(r"\b(cozum|cevap|yanit|solution|answer)\b")
@@ -246,7 +267,8 @@ def _routes(
             shown_solution(section["solution"])
         typeset(lesson, "mistake")
         if check := lesson["check"]:
-            typeset(check, "question", "answer", "why")
+            typeset(check, "answer", "why")
+            check["prompt_parts"] = [paragraph(part) for part in check["question"].split("\n\n")]
             if check["options"]:
                 check["options_parts"] = [inline(o) or [o] for o in check["options"]]
             for step in check["steps"] or ():
@@ -258,7 +280,7 @@ def _routes(
         for step in steps:
             typeset(step, "say")
         return {
-            "prompt_parts": [inline(part) or [part] for part in problem.prompt.split("\n\n")],
+            "prompt_parts": [paragraph(part) for part in problem.prompt.split("\n\n")],
             "steps": steps,
             "answer": problem.answer,
         }
@@ -266,7 +288,7 @@ def _routes(
     def shown_question(row: dict) -> dict:
         """The formulas of a question typeset for the page; the texts stay as they are, because
         an answer is compared with them."""
-        row["prompt_parts"] = [inline(part) or [part] for part in row["prompt"].split("\n\n")]
+        row["prompt_parts"] = [paragraph(part) for part in row["prompt"].split("\n\n")]
         row["options_parts"] = [inline(option) or [option] for option in row["options"]]
         for step in [*row.get("steps", []), *row.get("shown", [])]:
             typeset(step, "say")
@@ -614,7 +636,12 @@ def _routes(
         ready_document(doc_id)
         if not studio.topics(doc_id):
             raise HTTPException(409, "no_text")
-        need_model()
+        # Calculations are written by code: a note that names a method needs no model for them.
+        pages = library.pages(doc_id)
+        if body.level == "easy" or not has_methods(
+            studio.topics(doc_id), pages, studio.language(doc_id)
+        ):
+            need_model()
         return {"id": exams.start(doc_id, body.count, body.level)}
 
     @api.get("/docs/{doc_id}/missed")

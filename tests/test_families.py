@@ -509,7 +509,10 @@ def test_a_schedule_is_drawn_above_the_steps_that_read_it(key):
         for form in BY_KEY[key].forms(level):
             drawn = [s["gantt"] for s in build(key, level, 5, form=form).steps if "gantt" in s]
             assert drawn, form
+            said = " ".join(s["say"] for s in build(key, level, 5, form=form).steps)
             for schedule in drawn:
+                # what the strip shows, a screen reader is told in words
+                assert all(f"{name} ({a}–{b})" in said for name, a, b in schedule), form
                 assert schedule[0][1] == 0
                 assert all(a[2] == b[1] for a, b in itertools.pairwise(schedule)), form
 

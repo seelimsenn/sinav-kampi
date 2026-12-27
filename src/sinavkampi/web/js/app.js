@@ -42,7 +42,7 @@ async function route() {
     if (app.doc?.id !== address.docId) app.doc = null;
     drawBar(address);
     scrollTo(0, 0);
-    const context = { address, status: () => app.status, go, report, clear, setDoc };
+    const context = { address, status: () => app.status, go, report, clear, setDoc, command };
     app.view = new VIEWS[address.name](context);
     app.key = key;
   } else drawBar(address);
@@ -198,14 +198,21 @@ function report(error) {
   else drawNotices();
 }
 
+/** What to type in a terminal to mend a problem, if typing mends it. */
+function command(code) {
+  if (code === "not_running") return "ollama serve";
+  if (code === "model_missing" && app.status) return `ollama pull ${app.status.chat_model}`;
+  return null;
+}
+
 function drawNotices() {
   const { status, problem } = app;
   const lines = [];
   const add = (code, command) =>
     lines.push(h("p", { class: "notice" }, h("span", {}, errorText(code), " ", command && h("code", {}, command))));
   if (problem && !["not_running", "model_missing"].includes(problem)) add(problem);
-  if (status && !status.running) add("not_running", "ollama serve");
-  else if (status && !status.chat_ready) add("model_missing", `ollama pull ${status.chat_model}`);
+  if (status && !status.running) add("not_running", command("not_running"));
+  else if (status && !status.chat_ready) add("model_missing", command("model_missing"));
   else if (status && !status.embed_ready) add("embed_missing", `ollama pull ${status.embed_model}`);
   // Unchanged lines are left alone, so a screen reader does not read them again.
   const text = lines.map((line) => line.textContent).join("\n");

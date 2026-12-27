@@ -708,3 +708,32 @@ def test_a_mistake_put_right_leaves_the_list_and_stays_off(client, doc_id, exam_
     assert client.get(f"/api/docs/{doc_id}").json()["missed"] == len(before) - 1
     sat = client.get(f"/api/exams/{first['exam']}").json()["questions"]
     assert not any(q["grade"]["correct"] for q in sat)  # the exam keeps what was answered then
+
+
+def test_the_processes_of_a_question_are_drawn_as_a_table():
+    from sinavkampi.server import paragraph
+
+    table = paragraph("P1: geliş 0, işlemci süresi 5\nP2: geliş 3, işlemci süresi x")
+    assert table == {
+        "head": ["Süreç", "Geliş", "İşlemci süresi"],
+        "rows": [["P1", "0", "5"], ["P2", "3", "x"]],
+    }
+    english = paragraph("P1: arrives at 0, burst 5, priority 2")
+    assert english["head"] == ["Process", "Arrival", "Burst", "Priority"]
+    assert paragraph("Ortalama bekleme süresi kaçtır?") == ["Ortalama bekleme süresi kaçtır?"]
+
+
+def test_an_exam_on_a_named_method_starts_without_the_model(client, llm, tmp_path):
+    body = BODY + "\n\nRound Robin her surece sirayla bir zaman dilimi verir."
+    doc_id = add(client, typst_pdf(tmp_path, body, "rr"))
+    llm.running = False
+    llm.replies = [ModelUnavailable("not_running")]
+    response = client.post(f"/api/docs/{doc_id}/exams", json={"count": 4, "level": "medium"})
+    assert response.status_code == 201
+    exam_id = response.json()["id"]
+    exam = wait_for(
+        lambda: client.get(f"/api/exams/{exam_id}").json(), lambda e: e["status"] != "making"
+    )
+    assert [q["sort"] for q in exam["questions"]] == ["family"] * 4
+    easy = client.post(f"/api/docs/{doc_id}/exams", json={"count": 4, "level": "easy"})
+    assert easy.status_code == 503

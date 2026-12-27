@@ -313,6 +313,10 @@ def make(
                 )
             except _Rejected as rejection:
                 yield {"type": "rejected", "reason": rejection.reason, "prompt": rejection.prompt}
+            except ModelUnavailable as error:
+                if error.reason == "stopped":
+                    raise
+                break  # no model: the questions code can write still make an exam
             else:
                 ideas -= 1
                 have.append(question)

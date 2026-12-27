@@ -176,7 +176,7 @@ def _per_process(processes, segments, tr: bool, what: str):
             "response": f"{starts[p.name]} - {p.arrival}",
         }[what]
         say = f"{p.name}: {rule}"
-        steps.append((say if i else f"{_order(segments, tr)} {say}", f"w{i + 1}", expression))
+        steps.append((say if i else f"{_order(segments, tr)}\n{say}", f"w{i + 1}", expression))
     return steps
 
 
@@ -265,10 +265,10 @@ def _finishes(policy: str) -> Callable:
         busy = [s for s in segments if s[0] == p.name]
         steps = [
             (
-                f"{_order(segments, tr)} {p.name} en son {busy[-1][1]}. anda işlemciye geçer "
+                f"{_order(segments, tr)}\n{p.name} en son {busy[-1][1]}. anda işlemciye geçer "
                 f"ve kalanını bitirir"
                 if tr
-                else f"{_order(segments, tr)} {p.name} last gets the processor at {busy[-1][1]} "
+                else f"{_order(segments, tr)}\n{p.name} last gets the processor at {busy[-1][1]} "
                 f"and finishes the rest",
                 "",
                 f"{busy[-1][1]} + {busy[-1][2] - busy[-1][1]}",
@@ -333,9 +333,9 @@ def _running(policy: str) -> Callable:
         )
         steps = [
             (
-                f"{_order(segments, tr)} {at}–{at + 1} aralığı {now} sürecine aittir."
+                f"{_order(segments, tr)}\n{at}–{at + 1} aralığı {now} sürecine aittir."
                 if tr
-                else f"{_order(segments, tr)} The stretch {at}–{at + 1} belongs to {now}.",
+                else f"{_order(segments, tr)}\nThe stretch {at}–{at + 1} belongs to {now}.",
                 "",
                 "",
             )
@@ -379,9 +379,9 @@ def _compare(policy: str) -> Callable:
             waited = waits(processes, segments)
             each = ", ".join(f"{p.name}={waited[p.name]}" for p in processes)
             say = (
-                f"{capital(_POLICY[used][0])}. {_order(segments, tr)} Beklemeler: {each}."
+                f"{capital(_POLICY[used][0])}. {_order(segments, tr)}\nBeklemeler: {each}."
                 if tr
-                else f"{capital(_POLICY[used][1])}. {_order(segments, tr)} Waiting: {each}."
+                else f"{capital(_POLICY[used][1])}. {_order(segments, tr)}\nWaiting: {each}."
             )
             total = " + ".join(str(waited[p.name]) for p in processes)
             steps.append((say, name, f"({total})/4"))
@@ -512,9 +512,9 @@ def _efficiency(policy: str) -> Callable:
                 " + ".join(str(p.burst) for p in processes),
             ),
             (
-                f"{_order(segments, tr)} {switches} kez süreç değişir; kayıp"
+                f"{_order(segments, tr)}\n{switches} kez süreç değişir; kayıp"
                 if tr
-                else f"{_order(segments, tr)} There are {switches} switches; the time lost is",
+                else f"{_order(segments, tr)}\nThere are {switches} switches; the time lost is",
                 "L",
                 f"{switches} * {cost:g}",
             ),
@@ -570,7 +570,7 @@ def _overhead(policy: str) -> Callable:
                 else f"{p.name}: finish without loss + {before[p.name]} switches before it"
             )
             if not i:
-                say = f"{_order(segments, tr)} {say}"
+                say = f"{_order(segments, tr)}\n{say}"
             steps.append((say, f"w{i + 1}", f"{ends[p.name]} + {before[p.name]} * {cost:g}"))
         steps.append(("Ortalamayı al" if tr else "Take the average", "", _mean_of(4)))
         plain = sum(ends.values()) / 4

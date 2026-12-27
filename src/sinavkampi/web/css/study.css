@@ -56,9 +56,10 @@
 
 .formula { margin-bottom: 30px; }
 .formula .drawn { font-size: 25px; margin-bottom: 10px; overflow-x: auto; }
-.formula dl { margin-top: 10px; }
-.formula dl div { display: grid; grid-template-columns: minmax(60px, max-content) 1fr; gap: 18px;
-  padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
+.formula dl { margin-top: 10px; display: grid; grid-template-columns: minmax(60px, max-content) 1fr; }
+.formula dl div { display: contents; }
+.formula dt, .formula dd { padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
+.formula dt { padding-right: 18px; }
 .formula code { font: inherit; }
 
 .steps { list-style: none; counter-reset: step; }
@@ -66,9 +67,31 @@
 .steps li::before { content: counter(step); position: absolute; left: 0; top: 0; color: var(--dim);
   font-variant-numeric: tabular-nums; }
 .steps li.bad { color: var(--wrong); }
+.steps p { white-space: pre-line; }
 .calc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 4px; }
 .calc > math { max-width: 100%; overflow-x: auto; }
 .calc .eq { color: var(--dim); }
+
+/* The schedule as a strip of time: each stretch as wide as it is long, laid down in order. */
+.gantt { display: flex; margin: 2px 0 8px; padding-bottom: 20px; overflow-x: auto; font-size: 13px; }
+.gantt span { flex: var(--n) 1 0; min-width: 23px; position: relative; display: flex; height: 30px;
+  align-items: center; justify-content: center; font-weight: 500; background: var(--tint);
+  border-right: 2px solid var(--ground); }
+.gantt i { position: absolute; top: 31px; right: 0; font-style: normal; font-weight: 400;
+  font-size: 12px; color: var(--dim); }
+.gantt i.zero { right: auto; left: 0; }
+.gantt .p1 { --tint: light-dark(#f7dd6e, #65550f); }
+.gantt .p2 { --tint: light-dark(#bcd9cf, #1f5145); }
+.gantt .p3 { --tint: light-dark(#f0c3ae, #6e3524); }
+.gantt .p4 { --tint: light-dark(#c4d3ee, #2a446d); }
+.gantt .p5 { --tint: light-dark(#dcc9e8, #4f3566); }
+@media (prefers-reduced-motion: no-preference) {
+  .gantt.play span { animation: lay 0.4s var(--ease) both; animation-delay: calc(var(--at) * 1.4s); }
+}
+@keyframes lay {
+  from { clip-path: inset(0 100% -24px 0); }
+  to { clip-path: inset(0 0 -24px 0); }
+}
 .check .options { margin-top: 16px; font-size: 17px; }
 .check button.option { width: 100%; text-align: left; font: inherit; color: inherit; background: none; }
 .check button.option[disabled] { cursor: default; }
@@ -80,6 +103,7 @@
 .check .answer { margin-top: 14px; font-size: 21px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .check .answer[hidden] { display: none; }
 .lesson > .plain { display: block; margin-top: 34px; font-size: 15px; }
+.lesson > .button { margin: 0 12px 10px 0; }
 .lesson > .next { margin-top: 18px; }
 .lesson > .waiting { margin: 24px 0 10px; font-size: 22px; color: var(--chalk); }
 
@@ -156,4 +180,4 @@ p.wrong { color: var(--wrong); }
 
 .worked .problem { max-width: 62ch; margin: 0 0 1rem; line-height: 1.7; }
 
-.garbled { padding: 8px 12px; border-left: 3px solid var(--mark-line); color: var(--mark-text); font-size: 14px; }
+.garbled { margin-bottom: 20px; padding: 8px 12px; border-left: 3px solid var(--mark-line); color: var(--mark-text); font-size: 14px; }

@@ -4,7 +4,7 @@ import { announce, h, icon, redraw } from "./dom.js";
 import { errorText, listPages, t } from "./i18n.js";
 import { fly, glide, play } from "./motion.js";
 import { openPage } from "./pagebox.js";
-import { drawParts, formulaList, garbledNote, groups, prose, rich, solutionBlock, steps } from "./parts.js";
+import { drawParts, formulaList, garbledNote, groups, prose, questionText, rich, solutionBlock, steps } from "./parts.js";
 import { light, loaded, pageImage, sheet } from "./sheet.js";
 
 const POLL = 1500;
@@ -299,6 +299,12 @@ export class StudyView {
     for (const parts of sentences.slice(this.draft.children.length)) this.draft.append(h("p", {}, drawParts(parts)));
   }
 
+  /** What went wrong, with the command that mends it where there is one. */
+  explain(code) {
+    const command = this.context.command(code);
+    return [errorText(code), command && [" ", h("code", {}, command)]];
+  }
+
   drawReading(still) {
     const topic = this.doc.topics[this.topic];
     const state = this.lessons.get(this.topic) ?? { state: "making" };
@@ -309,7 +315,7 @@ export class StudyView {
     if (state.state === "ready") body.append(...this.lessonBody(state.lesson, state.checking));
     else if (state.state === "failed")
       body.append(
-        h("p", {}, t("lessonFailed"), " ", state.error ? errorText(state.error) : ""),
+        h("p", {}, t("lessonFailed"), " ", state.error && this.explain(state.error)),
         h("button", { class: "button", type: "button", on: { click: () => this.again() } }, t("tryAgain")),
       );
     else {
@@ -400,7 +406,7 @@ export class StudyView {
           { class: "worked" },
           h("h2", {}, t("ownExample")),
           h("p", { class: "tag" }, t("ownExampleNote")),
-          ...example.prompt_parts.map((parts) => h("p", { class: "problem" }, drawParts(parts))),
+          ...questionText(example.prompt_parts, "problem"),
           steps(example.steps),
           h("p", { class: "verdict" }, t("answerIs", example.answer)),
         ),
@@ -430,7 +436,7 @@ export class StudyView {
       "section",
       { class: "check" },
       h("h2", {}, t("checkSelf")),
-      h("p", {}, rich(check, "question")),
+      h("div", { class: "asked" }, questionText(check.prompt_parts)),
     );
     if (check.options) {
       const verdict = h("p", { class: "verdict", role: "status" });
@@ -611,7 +617,7 @@ export class StudyView {
       formulaList(reply.formulas),
       solutionBlock(reply.solution),
       messages[reply.status] && h("p", { class: "quiet" }, messages[reply.status]),
-      turn.error && h("p", { class: "wrong" }, errorText(turn.error)),
+      turn.error && h("p", { class: "wrong" }, this.explain(turn.error)),
       turn.waiting && h("p", { class: "waiting" }, turn.waiting),
       turn.id &&
         h("button", { class: "plain remove", type: "button", on: { click: () => this.forget(turn) } }, t("removeTurn")),

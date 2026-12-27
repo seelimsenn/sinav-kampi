@@ -96,6 +96,51 @@ export function formulaList(list, { titled = true } = {}) {
   );
 }
 
+/** The paragraphs of a question; its processes come as a table. */
+export function questionText(list, className = null) {
+  return list.map((part) =>
+    part.rows
+      ? h(
+          "table",
+          { class: "processes" },
+          h("thead", {}, h("tr", {}, part.head.map((cell) => h("th", { scope: "col" }, cell)))),
+          h(
+            "tbody",
+            {},
+            part.rows.map(([name, ...rest]) =>
+              h("tr", {}, h("th", { scope: "row" }, name), rest.map((cell) => h("td", {}, cell))),
+            ),
+          ),
+        )
+      : h("p", { class: className }, drawParts(part)),
+  );
+}
+
+const laid = new WeakSet(); // schedules whose animation has already played
+
+/** A schedule as a strip of time. The sentence under it says the same in words. */
+function timeline(segments) {
+  const total = segments.at(-1)[2];
+  const first = !laid.has(segments);
+  laid.add(segments);
+  return h(
+    "div",
+    { class: first ? "gantt play" : "gantt", "aria-hidden": "true" },
+    segments.map(([name, start, end], i) => {
+      const cell = h(
+        "span",
+        { class: name.toLowerCase() },
+        name,
+        i === 0 && h("i", { class: "zero" }, start),
+        h("i", {}, end),
+      );
+      cell.style.setProperty("--n", end - start);
+      cell.style.setProperty("--at", start / total);
+      return cell;
+    }),
+  );
+}
+
 /** Numbered steps, each with the formula and the value the computer got. `wrong` marks one. */
 export function steps(list, wrong = -1) {
   return h(
@@ -105,8 +150,10 @@ export function steps(list, wrong = -1) {
       h(
         "li",
         { class: i === wrong ? "bad" : null },
+        step.gantt && timeline(step.gantt),
         step.say && h("p", {}, rich(step, "say")),
-        h("div", { class: "calc" }, math(step.tree), h("span", { class: "eq" }, "="), h("b", {}, step.value)),
+        step.tree &&
+          h("div", { class: "calc" }, math(step.tree), h("span", { class: "eq" }, "="), h("b", {}, step.value)),
       ),
     ),
   );

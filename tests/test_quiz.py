@@ -321,3 +321,13 @@ def test_an_exam_is_shorter_rather_than_repetitive_when_a_method_has_few_kinds(m
     made = [e["question"] for e in events if e["type"] == "question"]
     assert len(made) == 2 * len(BY_KEY["binomial"].hard)
     assert events[-1]["type"] == "done"
+
+
+def test_without_the_model_code_still_writes_the_exam(methods):
+    methods()
+    model = FakeModel(ModelUnavailable("not_running"))
+    events = list(make([ROUND_ROBIN], SCHEDULING, {}, model, count=6, level="medium", seed=2))
+    made = [e["question"] for e in events if e["type"] == "question"]
+    assert len(made) == 6 and {q.sort for q in made} == {"family"}
+    assert len(model.prompts) == 1  # it was not asked again
+    assert events[-1]["type"] == "done"

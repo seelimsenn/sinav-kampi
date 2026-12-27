@@ -61,7 +61,16 @@ math[display="block"] { overflow-x: auto; overflow-y: hidden; padding: 0.15em 0;
 .skip:focus { top: 12px; }
 .quiet { color: var(--dim); }
 /* a question's table of processes is one line per row */
-.prompt p, .worked .problem { white-space: pre-line; }
+.prompt p, .worked .problem, .asked p { white-space: pre-line; }
+.asked p + p { margin-top: 12px; }
+
+.processes { border-collapse: collapse; margin: 14px 0; font-size: 17px; font-variant-numeric: tabular-nums; }
+.processes th, .processes td { padding: 5px 22px 5px 0; text-align: left; font-weight: 400;
+  border-bottom: 1px solid var(--line); }
+.processes thead th { font-size: 14px; color: var(--dim); }
+.processes tbody th { font-weight: 600; }
+.processes tr > :last-child { padding-right: 4px; }
+@media (max-width: 600px) { .processes th, .processes td { padding-right: 14px; } }
 
 /* top bar */
 .bar {
@@ -78,7 +87,7 @@ math[display="block"] { overflow-x: auto; overflow-y: hidden; padding: 0.15em 0;
   border-bottom: 2px solid transparent; }
 .flow a:hover { color: var(--chalk); }
 .flow a[aria-current="page"] { color: var(--chalk); border-bottom-color: var(--chalk); }
-.flow sup { font-size: 0.72em; margin-left: 3px; color: var(--wrong); }
+.flow sup { font-size: max(12px, 0.75em); margin-left: 3px; color: var(--wrong); }
 .tools { display: flex; gap: 6px; margin-left: auto; }
 .icon {
   display: grid; place-items: center; min-width: 38px; height: 38px;
