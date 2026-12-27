@@ -144,7 +144,7 @@ uv run pytest
 uv run ruff check .
 ```
 
-The tests do not need a model. Every kind of every code-built family is checked on 200 random draws by a second road: the numbers are read back from the question's words and the result is worked out another way (the schedule one time unit at a time, the binomial by listing every sequence, integrals by summing strips). `uv run --with playwright python docs/screenshots.py` takes the pictures in this file from the running app (it needs Chrome and Ollama), and `uv run python docs/demo.py` writes the example shown on the opening page.
+The tests do not need a model. Every kind of every code-built family is checked on 200 random draws by a second road: the numbers are read back from the question's words and the result is worked out another way (the schedule one time unit at a time, the binomial by listing every sequence, integrals by summing strips). `uv run --with playwright pytest tests/test_pages.py` checks what only a browser can tell, such as that nothing touches the edges of a wide screen or wraps on a phone (it needs Chrome, no model). `uv run --with playwright python docs/screenshots.py` takes the pictures in this file from the running app (it needs Chrome and Ollama), and `uv run python docs/demo.py` writes the example shown on the opening page.
 
 ## Licences
 

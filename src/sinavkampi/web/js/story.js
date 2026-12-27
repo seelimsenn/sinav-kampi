@@ -1,7 +1,7 @@
 // What the app does, scene by scene, shown with its real output on the sample note.
 import { h } from "./dom.js";
 import { t } from "./i18n.js";
-import { fly, play } from "./motion.js";
+import { fly, isCalm, play } from "./motion.js";
 import { drawParts, formulaList, prose, questionText, rich, solutionBlock, steps } from "./parts.js";
 import { sheet } from "./sheet.js";
 
@@ -127,6 +127,59 @@ function scenes(demo) {
       ],
     },
   ].filter(Boolean);
+}
+
+/** The highlighted lines of the sample page light up once and travel to where the lesson says them. */
+function arrive(node, counts) {
+  const lines = [...node.querySelectorAll(".sheet .hl")];
+  const paragraphs = [...node.querySelectorAll(".part.note p")];
+  let first = 0;
+  paragraphs.forEach((paragraph, i) => {
+    const own = lines.slice(first, first + counts[i]);
+    first += counts[i];
+    const delay = 300 + i * 900;
+    for (const line of own) setTimeout(() => line.classList.add("on"), delay);
+    play(paragraph, [{ opacity: 0.15 }, { opacity: 1 }], { delay: delay + 600, duration: 500 });
+    if (own[0] && paragraph.getBoundingClientRect().top < innerHeight)
+      fly(own[0].getBoundingClientRect(), paragraph.getBoundingClientRect(), delay + 200);
+  });
+}
+
+let played = false; // once a visit: a change of language or theme does not replay it
+
+/** The first screen of an empty desk, beside its buttons: a page of the sample becoming a lesson. */
+export function firstSight(demo) {
+  const [section] = demo.lesson.sections;
+  const noted = [...section.why, ...section.what, ...section.how].filter((s) => s.page === 7).slice(0, 2);
+  if (!noted.length) return null;
+  const sheetNode = page(demo, 7, noted);
+  const node = h(
+    "div",
+    { class: "welcome-show" },
+    sheetNode,
+    h(
+      "div",
+      { class: "scene-text" },
+      h("h3", {}, rich(section, "title")),
+      noted.map((sentence) => prose([sentence])),
+      h("p", { class: "quiet small" }, t("scene.fromSample")),
+    ),
+  );
+  let seen;
+  if (!played && !isCalm()) {
+    for (const line of node.querySelectorAll(".hl")) line.classList.remove("on");
+    seen = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        seen.disconnect();
+        played = true;
+        arrive(node, noted.map((s) => s.rects?.length ?? 0));
+      },
+      { rootMargin: "0px 0px -15% 0px" },
+    );
+    seen.observe(sheetNode);
+  }
+  return { node, stop: () => seen?.disconnect() };
 }
 
 export function story(demo, choose) {

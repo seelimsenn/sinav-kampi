@@ -68,6 +68,28 @@
 .scene-text .why { margin-top: 6px; color: var(--wrong); }
 .story-end { display: grid; justify-items: center; gap: 14px; padding: 80px 20px 100px; text-align: center; }
 
+/* an empty desk: what to do on the left, a page of the sample becoming a lesson on the right */
+.welcome { max-width: 1280px; margin: 0 auto; min-height: calc(100svh - var(--bar) - 40px);
+  padding: 40px clamp(18px, 4vw, 48px) 56px; display: grid; gap: 48px; align-items: center;
+  grid-template-columns: minmax(280px, 0.75fr) minmax(0, 1.25fr); }
+.welcome h1 { font-size: clamp(32px, 4vw, 52px); margin-bottom: 18px; }
+.welcome-say > p { max-width: 46ch; }
+.welcome-say .button { min-height: 52px; padding: 0 34px; font-size: 18px; }
+.welcome-show { display: flex; gap: 36px; align-items: center; min-width: 0; }
+.welcome-show .sheet { flex: none; width: clamp(220px, 24vw, 340px); }
+.welcome-show .scene-text { flex: 1; padding-left: 12px; font-size: 16px; }
+.welcome-show h3 { font-size: 20px; }
+
+@media (max-width: 960px) {
+  .welcome { grid-template-columns: minmax(0, 1fr); gap: 36px; min-height: 0; padding-top: 24px; }
+}
+
+@media (max-width: 620px) {
+  .welcome-show { flex-direction: column; gap: 22px; }
+  .welcome-show .sheet { width: min(74vw, 300px); }
+  .welcome-say .button { width: 100%; justify-content: center; }
+}
+
 @media (max-width: 720px) {
   .desk { grid-template-columns: minmax(0, 1fr); gap: 34px; padding-top: 22px; }
   .weak { border-left: 0; border-top: 1px solid var(--line); padding: 24px 0 0; }

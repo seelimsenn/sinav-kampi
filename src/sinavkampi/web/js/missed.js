@@ -60,7 +60,13 @@ export class MissedView {
     this.render();
     const reply = await api.post(`/docs/${this.docId}/missed/${question.exam}/${question.position}`, { given });
     attempt.correct = reply.correct;
-    if (this.alive) this.render();
+    if (!this.alive) return;
+    this.render();
+    if (!reply.correct) return;
+    // The number in the bar is the server's, so it falls as soon as the question leaves the list.
+    const doc = await api.get(`/docs/${this.docId}`);
+    if (!this.alive) return;
+    this.context.setDoc({ id: this.docId, title: doc.title, missed: doc.missed, place: doc.place });
   }
 
   item(question, i) {

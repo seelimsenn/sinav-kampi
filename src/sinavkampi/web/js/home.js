@@ -4,7 +4,8 @@ import * as api from "./api.js";
 import { announce, confirmRow, h, icon, redraw } from "./dom.js";
 import { t } from "./i18n.js";
 import { pageImage, sheet } from "./sheet.js";
-import { story } from "./story.js";
+import { isCalm } from "./motion.js";
+import { firstSight, story } from "./story.js";
 
 export class HomeView {
   constructor(context) {
@@ -31,7 +32,7 @@ export class HomeView {
     };
     addEventListener("dragover", this.drop);
     addEventListener("drop", this.drop);
-    this.docs = await api.get("/docs");
+    [this.docs, this.demo] = await Promise.all([api.get("/docs"), loadDemo()]);
     if (!this.alive) return;
     this.render();
     this.poll();
@@ -39,6 +40,7 @@ export class HomeView {
 
   close() {
     this.alive = false;
+    this.stopShow?.();
     clearTimeout(this.timer);
     removeEventListener("dragover", this.drop);
     removeEventListener("drop", this.drop);
@@ -81,6 +83,10 @@ export class HomeView {
       this.docs.length ? t("addAnother") : t("choosePdf"),
     );
     const sample = h("button", { class: "plain", type: "button", on: { click: () => this.sample() } }, t("openSample"));
+    this.stopShow?.();
+    this.stopShow = null;
+    if (!this.docs.length && this.demo) return this.welcome(add, sample);
+    this.desk.className = "desk";
     const others = this.docs.filter((d) => d !== doc);
     const shelf = others.length > 0 && [
       doc && h("h2", {}, t("desk.otherNotes")),
@@ -98,6 +104,35 @@ export class HomeView {
         h("p", { class: "actions" }, add, sample, h("a", { class: "plain", href: "#/tour" }, t("desk.tour"))),
         h("p", { class: "quiet small" }, t("dropHint")),
       ),
+    );
+  }
+
+  /** An empty desk says what to do and shows the app at work; the tour follows below. */
+  welcome(add, sample) {
+    const show = firstSight(this.demo);
+    const tour = story(this.demo, () => this.input.click());
+    this.stopShow = () => {
+      show?.stop();
+      tour.stop();
+    };
+    const down = () => tour.node.scrollIntoView({ behavior: isCalm() ? "auto" : "smooth" });
+    this.desk.className = "welcome-page";
+    redraw(
+      this.desk,
+      h(
+        "section",
+        { class: "welcome" },
+        h(
+          "div",
+          { class: "welcome-say" },
+          h("h1", {}, t("desk.empty")),
+          h("p", { class: "quiet" }, t("desk.emptyMore")),
+          h("p", { class: "actions" }, add, sample, h("button", { class: "plain", type: "button", on: { click: down } }, t("desk.tour"))),
+          h("p", { class: "quiet small" }, t("dropHint")),
+        ),
+        show?.node,
+      ),
+      tour.node,
     );
   }
 
