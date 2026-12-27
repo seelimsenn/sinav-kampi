@@ -27,9 +27,10 @@ from sinavkampi.tutor import reword
 from sinavkampi.types import Evidence, Page, Question
 
 LEVELS = ("easy", "medium", "hard")
-IDEA_ATTEMPTS = 2
+IDEA_ATTEMPTS = 2  # tries for each question about an idea
 # A code-built exam asks one kind of question at most this often, and never twice in a row.
-SAME_KIND = 2  # tries for each question about an idea
+SAME_KIND = 2
+FEW_WORDS = 15  # less than this is a slide whose content is a picture
 ATTEMPTS_PER_QUESTION = 4
 SAME_QUESTION = 0.65  # share of common terms from which two prompts ask the same thing
 
@@ -186,6 +187,14 @@ class Material:
         line = quote[1] if len(quote) > 1 else quote[0]
         start = segment.start + text.index(line)
         return Evidence(segment.page, start, start + len(line), line)
+
+    def own(self) -> str:
+        """The text a method is looked for in: the topic's own, without what was read from the
+        pictures of its slides. A picture shows the whole page, and what a neighbouring section
+        names is not this topic's method. A slide with hardly any text of its own is the
+        exception."""
+        text = "\n\n".join(paragraph for _, paragraph in text_of(self.topic, self.pages))
+        return text if len(text.split()) >= FEW_WORDS else self.note
 
     def prompt(self) -> str:
         parts = [as_data("NOTE", f"{self.basics}\n\n{self.note}" if self.basics else self.note)]
@@ -356,7 +365,7 @@ def _computed(topics: Sequence[Topic], found: dict[int, Material]) -> list[tuple
     names it best."""
     best: dict[str, tuple[int, int]] = {}
     for topic in topics:
-        for family in families_of(topic.title, found[topic.id].note):
+        for family in families_of(topic.title, found[topic.id].own()):
             rank = 0 if family.pattern.search(fold(topic.title)) else 1
             if family.key not in best or rank < best[family.key][0]:
                 best[family.key] = (rank, topic.id)
@@ -420,7 +429,7 @@ def check_question(
     """The "test yourself" question under a lesson. It passes the same checks as a question of an
     exam, or there is none: a calculation if the topic has numbers to work with, else a question
     about the idea with options."""
-    if methods := families_of(material.topic.title, material.note):
+    if methods := families_of(material.topic.title, material.own()):
         problem = build(methods[0].key, "medium", seed, material.language)
         return {
             "question": problem.prompt,

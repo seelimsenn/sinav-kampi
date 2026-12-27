@@ -7,7 +7,7 @@ import pytest
 from fakes import FakeModel
 
 from sinavkampi import quiz
-from sinavkampi.families import BY_KEY
+from sinavkampi.families import BY_KEY, families_of
 from sinavkampi.ollama import ModelUnavailable
 from sinavkampi.outline import Segment, Topic
 from sinavkampi.quiz import (
@@ -331,3 +331,15 @@ def test_without_the_model_code_still_writes_the_exam(methods):
     assert len(made) == 6 and {q.sort for q in made} == {"family"}
     assert len(model.prompts) == 1  # it was not asked again
     assert events[-1]["type"] == "done"
+
+
+def test_a_neighbours_method_read_from_the_slide_picture_is_not_this_topics():
+    words = "Beklenen değer her değerin yoğunlukla ağırlıklandırılıp toplanmasıdır, "
+    page = Page(1, "Beklenen değer\n\n" + words * 2, "text")
+    topic = Topic(0, "Beklenen değer", "concept", (Segment(page.number, 0, len(page.text)),))
+    readings = {page.number: "Üstel dağılım: f(x) = λ e^(−λx)"}
+    about = materials([topic], [page], readings, "Turkish")[0]
+    assert "Üstel" in about.note  # the model is still shown the formulas
+    assert not families_of(topic.title, about.own())
+    bare = materials([topic], [Page(1, "Beklenen değer", "text")], readings, "Turkish")[0]
+    assert "Üstel" in bare.own()  # a slide that is only a picture still says what it is about

@@ -25,7 +25,7 @@ from sinavkampi.families import Problem, build, families_of
 from sinavkampi.library import Library
 from sinavkampi.mathtree import inline
 from sinavkampi.ollama import ModelUnavailable, Ollama
-from sinavkampi.quiz import has_methods, is_worked
+from sinavkampi.quiz import has_methods, is_worked, materials
 from sinavkampi.reading import UnreadablePdf, highlight_rects, page_ratios, render_page
 from sinavkampi.route import route
 from sinavkampi.store import Document, Store
@@ -456,7 +456,7 @@ def _routes(
         unsolved = unsolved_pages(topics[topic], lesson, texts)
         own = app_examples(
             topics[topic].title,
-            studio.material(doc_id, [topics[topic]]).note,
+            materials(topics, library.pages(doc_id), {}, studio.language(doc_id))[topic].own(),
             zlib.crc32(f"{doc_id}:{topic}".encode()),
             studio.language(doc_id),
         )
