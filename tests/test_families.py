@@ -294,3 +294,8 @@ def test_a_topic_gets_the_families_its_own_text_names():
 )
 def test_a_note_about_something_else_gets_none(note):
     assert keys("Giriş", note) == []
+
+
+def test_a_title_of_another_subject_is_not_overruled_by_its_text():
+    assert keys("Normal Rastgele Değişken", "Binom dağılımına yaklaşım.") == []
+    assert keys("Moment Üreten Fonksiyonlar", "Poisson ve binom için.") == []

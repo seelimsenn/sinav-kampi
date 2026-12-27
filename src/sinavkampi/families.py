@@ -1048,10 +1048,18 @@ FAMILIES: tuple[Family, ...] = (
 BY_KEY = {family.key: family for family in FAMILIES}
 
 
+# A title that names a subject of its own with no family: what its text merely mentions (the
+# binomial that a normal distribution approximates) is not what it is about.
+_OTHER_SUBJECT = re.compile(
+    r"\bnormal\b|geometri|geometric|gamma|weibull|moment|markov|chebyshev|cebisev|"
+    r"merkezi limit|central limit|negati[fv]"
+)
+
+
 def families_of(title: str, note: str) -> list[Family]:
     """The methods a topic is about: those its title names, or else those its text names."""
     named = [f for f in FAMILIES if f.pattern.search(fold(title))]
-    if named:
+    if named or _OTHER_SUBJECT.search(fold(title)):
         return named
     body = fold(note)
     return [f for f in FAMILIES if f.pattern.search(body)]
