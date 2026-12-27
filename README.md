@@ -26,8 +26,10 @@ A study app for lecture PDFs that runs entirely on your own computer. It teaches
 - **Marks the source of every sentence.** "From the note, p. 7" is shown only when the quote is found on that page and a second reading agrees that the quote says it. Point at the sentence and that place of the page lights up. Everything else is marked as added explanation.
 - **Reads a second time the sentences that could turn something round** (a "not", "at least", "the opposite", "grows", "memory" and the like), added explanation included: the wrong event ("fewer than two work" for "fewer than two fail"), a value turned into its reciprocal or complement, a property the thing does not have. What that reading finds false is taken away. The sentence above each step of a calculation is written from the formula alone.
 - **Remembers the conversation.** "I did not get it", "explain more" and "one more example" refer to the last answer, and "example 5" finds that heading and gives the model its whole pages. About an example whose lesson is written, the answer shows the calculation already checked there.
-- **Sets exams** on three levels: easy (recall), medium (calculations with new numbers, telling ideas apart) and hard (several steps, "which step is wrong", "what would change"). Every delivered question has a solution. When fewer questions can be made than asked, it says how many and why.
-- **Lets code decide the arithmetic.** The model writes expressions, definite integrals included; the app computes them with its own parser (no `eval`), draws them as formulas, and drops a calculation question unless a second solution from the question alone gives the same number. A choice question is kept only when a second reading, which reasons first and does not know the marked option, picks that one and nothing else. Wrong options come from typical mistakes such as using λ for 1/λ. When the note prints a result that the computation does not reproduce, the solution says so.
+- **Sets exams** on three levels: easy (recall), medium and hard. Every delivered question has a solution. When fewer questions can be made than asked, it says how many and why.
+- **Writes the calculation questions itself, by code.** For thirteen standard methods (FCFS, SJF, shortest remaining time, priority and round robin scheduling; Bayes, binomial, Poisson, exponential, uniform, polynomial density, discrete distribution, sum of independent variables) the app picks the numbers, computes the answer and every step, and makes the wrong options from real mistakes. They appear at once, need no model and are marked "the app's own question". A topic gets a method only when its title or text names it; a title naming another subject (a normal distribution that mentions the binomial) is not overruled by the text. At most a third of such an exam are questions about ideas, written by the model. The same code puts a worked example of the method under the lesson, marked as not from your note.
+- **Leaves the rest to the model, and says so.** A note without any of these methods gets model-written questions, each computed by the app and read a second time; on hard there may be few or none, and the app says that the note has too little to calculate.
+- **Lets code decide the arithmetic.** Where the model writes a calculation, it writes expressions, definite integrals included; the app computes them with its own parser (no `eval`), draws them as formulas, and drops a question unless a second solution from the question alone gives the same number. A choice question of the model is kept only when a second reading, which reasons first and does not know the marked option, picks that one and nothing else. When the note prints a result that the computation does not reproduce, the solution says so.
 - **Keeps your mistakes** with their solutions, until you get them right.
 - Paper by day and a dark view by night, following the system until you choose. Turkish interface, switchable to English. Keyboard and phone friendly.
 
@@ -74,6 +76,8 @@ PDF ─ pages with character positions ─ topics from the headings ─ (formula
           │                                    │                             │
    quote on the page?                 same checks, streamed          code computes, second solver
    does it say that?                  as it is written                must reach the same number
+
+topic names a known method ─▶ question, steps and wrong options built by code (no model)
 ```
 
 | File | Job |
@@ -83,6 +87,7 @@ PDF ─ pages with character positions ─ topics from the headings ─ (formula
 | `chunking.py`, `search.py` | passages, BM25, meaning, fusion |
 | `tutor.py`, `quotes.py` | lessons and replies, with each sentence's source |
 | `calc.py`, `solution.py`, `mistakes.py`, `mathtree.py` | arithmetic, step-by-step solutions, wrong options, formulas as MathML |
+| `families.py` | calculation questions built by code, one family per method |
 | `quiz.py`, `examroom.py`, `grading.py` | writing, filtering, sitting and grading exams |
 | `studio.py` | the background queue: lessons, then a stock of questions; steps aside when you ask something |
 | `library.py`, `store.py`, `ollama.py` | documents and everything else in one SQLite file; the model |
@@ -93,7 +98,8 @@ PDF ─ pages with character positions ─ topics from the headings ─ (formula
 ## Limits
 
 - **The checks are the same small model reading itself.** The code proves a quoted sentence's words are on the page; whether they back it, and whether an added explanation is true, is judged by the model that wrote it. It misses some false sentences and takes away some true ones. Read the highlighted line, and do not learn from added explanation alone.
-- **A computed number can answer the wrong question.** The arithmetic is right by construction; whether it is the arithmetic the question asks for rests on two solutions by one model agreeing.
+- **Code-built questions cover only thirteen methods** of operating systems (scheduling) and probability. They use a handful of story patterns, so after a few exams they read alike; the numbers change, the shape does not. A method is found by name: a slide that teaches it without naming it gets nothing, and one that only mentions it can get it.
+- **A computed number can answer the wrong question** (model-written calculations). The arithmetic is right by construction; whether it is the arithmetic the question asks for rests on two solutions by one model agreeing.
 - **A topic whose slides are all picture gets no lesson** and no question; the app says so instead of writing from the title.
 - **It is slow on a laptop.** See the times above. The first lesson of a new document shows its sentences as they are written, before they are checked; the rest is prepared in the background. While an exam is being written, a lesson that is not ready yet waits for it.
 - **Formulas of slides come from a picture reading** by the model, which can misread a symbol.
@@ -109,7 +115,7 @@ uv run pytest
 uv run ruff check .
 ```
 
-The tests do not need a model. `uv run --with playwright python docs/screenshots.py` takes the pictures in this file from the running app (it needs Chrome and Ollama), and `uv run python docs/demo.py` writes the example shown on the opening page.
+The tests do not need a model. Every code-built family is checked on 200 random draws per level by a second road: the numbers are read back from the question's words and the result is worked out another way (the schedule one time unit at a time, the binomial by listing every sequence, integrals by summing strips). `uv run --with playwright python docs/screenshots.py` takes the pictures in this file from the running app (it needs Chrome and Ollama), and `uv run python docs/demo.py` writes the example shown on the opening page.
 
 ## Licences
 
@@ -126,4 +132,4 @@ The code is under the [MIT licence](LICENSE).
 
 ## Türkçe özet
 
-Sınav kampı, ders PDF'i üzerinden çalışan ve her şeyi kendi bilgisayarınızda yapan bir çalışma uygulamasıdır. Belgeyi konu konu anlatır, anlamadığınız yeri sorduğunuzda konuşmayı hatırlayarak tekrar anlatır, üç zorlukta çözümlü sınav hazırlar ve yanlışlarınızı saklar. Nottan gelen cümle sayfa numarasıyla, modelin eklediği açıklama "ek açıklama" diye gösterilir. Hesapları model değil kod yapar. Kurulum: [uv](https://docs.astral.sh/uv/) ve [Ollama](https://ollama.com) kurulu olsun, `ollama pull qwen3.5:9b` ve `ollama pull qwen3-embedding:0.6b`, sonra `uv sync` ve `uv run sinav-kampi`.
+Sınav kampı, ders PDF'i üzerinden çalışan ve her şeyi kendi bilgisayarınızda yapan bir çalışma uygulamasıdır. Belgeyi konu konu anlatır, anlamadığınız yeri sorduğunuzda konuşmayı hatırlayarak tekrar anlatır, üç zorlukta çözümlü sınav hazırlar (süreç sıralama ve olasılıkta on üç yöntemin hesap sorularını doğrudan kod kurar; kavram soruları ile anlatımı yerel model yazar) ve yanlışlarınızı saklar. Nottan gelen cümle sayfa numarasıyla, modelin eklediği açıklama "ek açıklama" diye gösterilir. Hesapları model değil kod yapar. Kurulum: [uv](https://docs.astral.sh/uv/) ve [Ollama](https://ollama.com) kurulu olsun, `ollama pull qwen3.5:9b` ve `ollama pull qwen3-embedding:0.6b`, sonra `uv sync` ve `uv run sinav-kampi`.
