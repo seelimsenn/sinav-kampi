@@ -44,7 +44,7 @@ ollama pull qwen3-embedding:0.6b
 ```
 
 ```bash
-git clone <this repository>
+git clone https://github.com/seelimsenn/sinav-kampi.git
 cd sinav-kampi
 uv sync
 uv run sinav-kampi
@@ -163,6 +163,10 @@ uv run ruff check .
 
 The tests do not need a model. Every kind of every code-built family is checked on 200 random draws by a second road: the numbers are read back from the question's words and the result is worked out another way (the schedule one time unit at a time, the binomial by listing every sequence, integrals by summing strips). `uv run --with playwright pytest tests/test_pages.py` checks what only a browser can tell, such as that nothing touches the edges of a wide screen or wraps on a phone (it needs Chrome, no model). `uv run --with playwright python docs/screenshots.py` takes the pictures in this file from the running app (it needs Chrome and Ollama), and `uv run python docs/demo.py` writes the example shown on the opening page.
 
+## How I made it
+
+I chose the subject and tried the app myself. I turned down the first version: it was not practical, explained too briefly to study from and asked questions that were too easy. The full explanations and the harder, multi-step questions come from that. I worked with an AI coding assistant (Claude) on the code, the tests and the texts.
+
 ## Licences
 
 The code is under the [MIT licence](LICENSE).
@@ -179,3 +183,5 @@ The code is under the [MIT licence](LICENSE).
 ## Türkçe özet
 
 Sınav kampı, ders PDF'i üzerinden çalışan ve her şeyi kendi bilgisayarınızda yapan bir çalışma uygulamasıdır. Belgeyi konu konu anlatır, anlamadığınız yeri sorduğunuzda konuşmayı hatırlayarak tekrar anlatır, üç zorlukta çözümlü sınav hazırlar (süreç sıralama ve olasılıkta on üç yöntemin hesap sorularını doğrudan kod kurar; kavram soruları ile anlatımı yerel model yazar) ve yanlışlarınızı saklar. Nottan gelen cümle sayfa numarasıyla, modelin eklediği açıklama "ek açıklama" diye gösterilir. Hesapları model değil kod yapar. Kurulum: [uv](https://docs.astral.sh/uv/) ve [Ollama](https://ollama.com) kurulu olsun, `ollama pull qwen3.5:9b` ve `ollama pull qwen3-embedding:0.6b`, sonra `uv sync` ve `uv run sinav-kampi`.
+
+Konuyu ben seçtim, uygulamayı kendim denedim. İlk sürümü geri çevirdim: pratik değildi, çalışmaya yetmeyecek kadar kısa anlatıyordu ve soruları fazla kolaydı. Tam anlatımlar ve çok adımlı, daha zor sorular bundan doğdu. Kod, testler ve metinlerde yapay zekâ asistanıyla (Claude) çalıştım.
