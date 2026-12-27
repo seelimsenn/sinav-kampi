@@ -12,7 +12,7 @@ The first four need Ollama and write evaluation/results/<name>.json. `lessons`, 
 `exams` drive the app through its own web interface on the document named in heldout.json.
 `checks` hands the two second readings the cases of review_cases.json: labelled sentences, which
 it counts, and formulas, whose new sentences are read by hand against the right ones.
-`tidy` applies the two repairs of a written lesson (sinavkampi/tidy.py) to a saved lessons file,
+`tidy` applies the repairs of a written lesson (sinavkampi/tidy.py) to a saved lessons file,
 for a run made before the app applied them itself, and says so in the file. It needs no model.
 `report` needs no model: it counts the results with the hand verdicts in results/verdicts.json,
 by the rules in criteria.md. With --results it does the same for another folder of results, such

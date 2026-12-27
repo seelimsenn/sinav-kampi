@@ -1,14 +1,15 @@
 """Two repairs of a written lesson, as pure functions, so that a saved lesson can be repaired too.
 
-A part must not open on a linking word whose other half is not above it, and an integral must
+Two kinds of sentence the model gets wrong are taken out, a part must not open on a linking word
+whose other half is not above it, and an integral must
 carry the range that its formula names: a probability's own bounds, or the whole line for an
 expectation, a variance and the total area. Sums are left alone.
 """
 
 import re
-from collections.abc import Sequence
 
-from sinavkampi.mathtree import from_latex
+from sinavkampi.mathtree import from_latex, inline
+from sinavkampi.textnorm import fold
 
 _LINK = re.compile(
     r"^(?P<link>Bu yüzden|Bu nedenle|Dolayısıyla|İşte|Ayrıca|Therefore|Thus|"
@@ -22,6 +23,7 @@ _BOUND = r"[^<>|,]+?"
 _BETWEEN = re.compile(rf"P\((?P<low>{_BOUND})<[A-Z]<(?P<high>{_BOUND})\)$")
 _BELOW = re.compile(rf"P\([A-Z]<(?P<high>{_BOUND})\)$")
 _ABOVE = re.compile(rf"P\([A-Z]>(?P<low>{_BOUND})\)$")
+_PARTS = ("why", "what", "how")
 # Integrals over the whole line: an expectation, a variance.
 _WHOLE = re.compile(
     r"(?:E|(?:\\(?:text|operatorname|mathrm)\{Var\}|Var))[\[(].+[\])]$|\\sigma\^\{?2\}?$"
@@ -34,6 +36,53 @@ _WHY_SO = {
     "English": "The density is 0 outside its range, so in practice the integral runs over that "
     "range only.",
 }
+
+
+# Two mistakes of the small model that no second reading of its own catches. Only what the model
+# added is looked at: a line quoted from the note is the note's to answer for.
+_CONTINUOUS = re.compile(r"surekli|yogunlu|continuous|density")
+# The height of a density called the probability of a value.
+_HEIGHT_AS_CHANCE = re.compile(
+    r"(deger|nokta)\w* (olma |alma |gelme )?olasilig\w* "
+    r"(gosteren|veren|belirten|gosterir|verir|belirtir|ifade eder)|"
+    r"(f ?\(x\)|yogunluk (fonksiyonu\w*|deger\w*))[^.]{0,80}?"
+    r"(olma olasilig|olasilig\w* (gosterir|verir|belirtir|ifade eder)|olasiliktir|olasiligidir)|"
+    r"f ?\(x\)\$?[^.]{0,40}?\b(is|gives|represents|shows) the probability|"
+    r"probability of (that|the|a|each|any) (value|point)\b[^.]{0,60}f ?\(x\)"
+)
+# It denies that, or speaks of what really is a probability: an area over an interval.
+_SAID_RIGHT = re.compile(
+    r"degil|vermez|gostermez|sanir|sanma|yanlis|karistir|\balan|integral|altinda|aralik|arasinda|"
+    r"\bnot\b|n't\b|\barea|interval|between|under"
+)
+# A formula or a method declared useless elsewhere: nothing here can check such a claim.
+_RULES_OUT = re.compile(
+    r"\b(sadece|yalniz|yalnizca)\b[^.]{0,80}?\bicin (gecerli|kullanilabilir|kullanilir)|"
+    r"\bise\b[^.]{0,80}?(formul|yontem|kural)\w* "
+    r"(kullanamayiz|kullanilamaz|kullanilmaz|uygulanamaz|gecerli degil)|"
+    r"\bonly (valid|applicable|true) (for|when|if)\b|\b(applies|works|holds|valid) only "
+    r"(for|to|when|if)\b|\bonly (applies|works|holds) (for|to|when|if)\b|"
+    r"\b(cannot|can't) (use|apply) (this|the|these|that) (formula|method|rule)"
+)
+_SENTENCES = re.compile(r"(?<=[.!?])\s+")
+
+
+def continuous(text: str) -> bool:
+    """Whether a topic deals with densities, where a height is not a probability."""
+    return bool(_CONTINUOUS.search(fold(text)))
+
+
+def trusted(text: str, densities: bool) -> str:
+    """The model's own text without the sentences it is known to get wrong; "" if none is left."""
+    kept = []
+    for sentence in _SENTENCES.split(text):
+        said = fold(sentence)
+        wrong = _RULES_OUT.search(said) or (
+            densities and _HEIGHT_AS_CHANCE.search(said) and not _SAID_RIGHT.search(said)
+        )
+        if not wrong:
+            kept.append(sentence)
+    return text if len(kept) == len(_SENTENCES.split(text)) else " ".join(kept)
 
 
 def opening(text: str) -> str:
@@ -86,25 +135,55 @@ def with_range(latex: str) -> str:
 
 
 def tidy(lesson: dict, language: str) -> dict:
-    """The lesson with both repairs; the one given is left as it was."""
-    return {**lesson, "sections": [_section(s, language) for s in lesson["sections"]]}
+    """The lesson with the repairs; the one given is left as it was."""
+    every = " ".join(
+        [section.get("title", "") for section in lesson["sections"]]
+        + [s["text"] for x in lesson["sections"] for k in _PARTS for s in x[k]]
+    )
+    densities = continuous(f"{lesson.get('title', '')} {every}")
+    sections = [_section(s, language, densities) for s in lesson["sections"]]
+    # A part left with nothing to show is not shown.
+    shown = [s for s in sections if any(s.get(k) for k in (*_PARTS, "formulas", "solution"))]
+    made = {**lesson, "sections": shown or sections}
+    if mistake := lesson.get("mistake"):
+        made["mistake"] = trusted(mistake, densities)
+        if made["mistake"] != mistake:
+            _typeset(made, "mistake")
+    return made
 
 
-def _section(section: dict, language: str) -> dict:
+def _section(section: dict, language: str, densities: bool) -> dict:
     made = dict(section)
-    for name in ("why", "what", "how"):
-        if paragraph := section[name]:
-            made[name] = [_opened(paragraph[0]), *paragraph[1:]]
+    for name in _PARTS:
+        paragraph = []
+        for sentence in section[name]:
+            if sentence.get("page") is None:
+                text = trusted(sentence["text"], densities)
+                if not text:
+                    continue
+                sentence = _said(sentence, text)
+            paragraph.append(sentence)
+        if paragraph:
+            paragraph[0] = _said(paragraph[0], opening(paragraph[0]["text"]))
+        made[name] = paragraph
     made["formulas"] = [_bounded(f, language) for f in section["formulas"]]
     return made
 
 
-def _opened(sentence: dict) -> dict:
-    made = {**sentence, "text": opening(sentence["text"])}
-    parts: Sequence = sentence.get("text_parts") or ()
-    if parts and isinstance(parts[0], str):
-        made["text_parts"] = [opening(parts[0]), *parts[1:]]
+def _said(sentence: dict, text: str) -> dict:
+    """The sentence with another text, its drawn parts along with it."""
+    if text == sentence["text"]:
+        return sentence
+    made = {**sentence, "text": text}
+    if "text_parts" in made:
+        _typeset(made, "text")
     return made
+
+
+def _typeset(item: dict, key: str) -> None:
+    item.pop(f"{key}_parts", None)
+    if parts := inline(item[key]):
+        item[f"{key}_parts"] = parts
 
 
 def _bounded(formula: dict, language: str) -> dict:

@@ -1,6 +1,6 @@
 import pytest
 
-from sinavkampi.tidy import opening, tidy, with_range
+from sinavkampi.tidy import opening, tidy, trusted, with_range
 
 
 @pytest.mark.parametrize(
@@ -49,12 +49,13 @@ def formula(latex):
 
 
 def test_a_saved_lesson_is_repaired_and_says_why_the_limits_are_there():
-    linked = {"text": "Bu yüzden alan ölçülür.", "text_parts": ["Bu yüzden alan ölçülür."]}
+    linked = {"text": "Bu yüzden $x^2$ alanı ölçülür.", "text_parts": ["eski"]}
     later = {"text": "Bu yüzden ikinci cümle kalır."}
     section = {"why": [linked, later], "what": [], "how": []}
     lesson = {"sections": [section | {"formulas": [formula(r"$E[X] = \int x f(x) dx$")]}]}
     (made,) = tidy(lesson, "Turkish")["sections"]
-    assert made["why"][0]["text"] == made["why"][0]["text_parts"][0] == "Alan ölçülür."
+    assert made["why"][0]["text"] == "$x^2$ alanı ölçülür."
+    assert made["why"][0]["text_parts"][-1] == " alanı ölçülür."  # typeset again
     assert made["why"][1] == later
     (bounded,) = made["formulas"]
     assert r"\int_{-\infty}^{\infty}" in bounded["latex"] and bounded["tree"]
@@ -62,3 +63,61 @@ def test_a_saved_lesson_is_repaired_and_says_why_the_limits_are_there():
     english = tidy(lesson, "English")["sections"][0]["formulas"][0]["meaning"]
     assert "The density is 0 outside its range" in english
     assert lesson["sections"][0]["why"][0] == linked  # the one given is left as it was
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Her x değerini, o değerin olma olasılığını gösteren $f(x)$ fonksiyonu ile çarparız.",
+        "Yoğunluk değeri o noktanın olasılığını verir.",
+        "$f(x)$ sayısı, X'in x olma olasılığıdır.",
+        "Here f(x) gives the probability of x.",
+        "Bu formüller sadece sürekli değişkenler için geçerlidir.",
+        "Eğer değişken kesikli ise bu integral formüllerini kullanamayız.",
+        "Bu yöntem yalnızca bağımsız olaylar için kullanılabilir.",
+        "This formula is only valid for continuous variables.",
+    ],
+)
+def test_what_the_model_gets_wrong_is_taken_out(text):
+    assert trusted(text, True) == ""
+    assert trusted(f"Alan 1 olur. {text}", True) == "Alan 1 olur."
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Yoğunluğun kendisi bir olasılık değildir.",
+        "$f(x)$ eğrisinin altındaki alan olasılıktır.",
+        "Öğrenciler $f(x)$ değerini bir olasılık olduğunu sanır.",
+        "$f(x)$ fonksiyonunu a ile b arasında toplayınca X'in o aralıkta olma olasılığını verir.",
+        "Olasılık yoğunluk fonksiyonu negatif olamaz.",
+        "Bu formülü kullanmak için olasılıklar gerekir.",
+        "Varyans kesikli değişkenlerde de aynı formülle bulunur.",
+        "Yalnızca toplam alanın 1 olmasına bakılır.",
+    ],
+)
+def test_what_is_right_stays(text):
+    assert trusted(text, True) == text
+
+
+def test_a_value_has_a_probability_where_there_is_no_density():
+    text = "f(x) o değerin olma olasılığını verir."
+    assert trusted(text, False) == text
+
+
+def test_a_quoted_line_stays_and_a_part_left_empty_is_gone():
+    wrong = {"text": "Bu formüller sadece sürekli değişkenler için geçerlidir.", "page": None}
+    quoted = wrong | {"page": 4}
+    empty = {
+        "title": "Boş",
+        "why": [wrong],
+        "what": [],
+        "how": [],
+        "formulas": [],
+        "solution": None,
+    }
+    full = empty | {"title": "Dolu", "what": [quoted]}
+    lesson = {"sections": [empty, full], "mistake": wrong["text"]}
+    made = tidy(lesson, "Turkish")
+    assert [(s["title"], s["why"], s["what"]) for s in made["sections"]] == [("Dolu", [], [quoted])]
+    assert made["mistake"] == ""

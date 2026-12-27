@@ -20,7 +20,7 @@ from sinavkampi.outline import Topic, is_thin, text_of
 from sinavkampi.quotes import locate, numbers
 from sinavkampi.solution import compare, drawn, printed_results, same_result, solve, stray_numbers
 from sinavkampi.textnorm import fold, foreign_letters, search_terms, words
-from sinavkampi.tidy import tidy
+from sinavkampi.tidy import continuous, tidy, trusted
 from sinavkampi.types import Evidence, Page
 
 MAX_SOURCE_CHARS = 7000
@@ -520,6 +520,8 @@ class Checker:
         self.allowed = numbers(material.text) | numbers(material.reading)
         self.allowed |= {Decimal(n) for n in range(11)}
         self.shown: list[set[str]] = []
+        titles = " ".join(t.title for t in material.topics)
+        self.densities = continuous(f"{titles} {material.text}")
 
     def sentence(self, item: object) -> dict | None:
         """{"text", "page", "quote", "start", "end"}; page None means added explanation.
@@ -541,7 +543,11 @@ class Checker:
             quote = ""
         found = locate(self.material.pages, quote, self.material.page_numbers) if quote else None
         found = found or self._copied(text)
-        if found is not None:
+        if found is None:
+            if not (text := trusted(text, self.densities)):
+                return None
+            sentence["text"] = text
+        else:
             sentence.update(page=found.page, quote=found.quote, start=found.start, end=found.end)
         return sentence
 
@@ -583,6 +589,9 @@ class Checker:
                 found[i] = None
             elif verdict != "backed" or not numbers(sentences[i]["text"]) <= known:
                 found[i] = {**sentences[i], "page": None, "quote": "", "start": 0, "end": 0}
+                # now the model's own words, and as such not to be trusted with everything
+                if trusted(sentences[i]["text"], self.densities) != sentences[i]["text"]:
+                    found[i] = None
         return found
 
     def _said(self, terms: set[str]) -> bool:
