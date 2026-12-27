@@ -63,6 +63,17 @@ def is_thin(topic: Topic, pages: Sequence[Page]) -> bool:
     return len(words(body)) < MIN_TEACHABLE and "=" not in body
 
 
+def is_front_matter(topic: Topic, pages: Sequence[Page]) -> bool:
+    """A cover or a table of contents: nothing to ask about."""
+    if fold(topic.title).strip(" :.") in _CONTENTS:
+        return True
+    body = " ".join(text for _, text in text_of(topic, pages))
+    return len(pages) > 1 and topic.pages[0] == 1 and len(words(body)) < 25 and "=" not in body
+
+
+_CONTENTS = {"icindekiler", "contents", "outline", "chapter outline", "ajanda", "agenda"}
+
+
 def outline(pages: Sequence[Page], slides: bool) -> list[Topic]:
     """`slides` says that the pages are wider than tall, as a presentation exports them."""
     parts = _by_slide(pages) if slides else _by_heading(pages)

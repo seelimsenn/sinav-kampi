@@ -216,3 +216,16 @@ def test_one_relationship_written_from_both_ends_is_not_a_choice():
     with pytest.raises(quiz._Rejected):
         quiz._check_options(["Birden-çoğa (1-n)", "Bir-bir (1-1)", "Çoklu (n-n)", "Ters (n-1)"])
     quiz._check_options(["Birden-çoğa (1-n)", "Bir-bir (1-1)", "Çoktan-çoğa (n-m)", "Yok"])
+
+
+@pytest.mark.parametrize(
+    ("prompt", "expressions", "answer", "simple"),
+    [
+        ("Süreler 10, 15 ve 7 birimdir.", ["10 + 15", "a + 7", "b + 0"], 32, True),
+        ("Süreler 10, 15 ve 7 birimdir.", ["10 + 15", "a + 7"], 32, True),
+        ("Süreler 10, 15 ve 7 birimdir.", ["10 - 1", "15 - 10", "(a + b + 7) / 3"], 7, False),
+    ],
+)
+def test_a_plain_total_does_not_count_as_hard(prompt, expressions, answer, simple):
+    steps = [{"expression": e} for e in expressions]
+    assert quiz._too_simple(prompt, steps, answer) is simple

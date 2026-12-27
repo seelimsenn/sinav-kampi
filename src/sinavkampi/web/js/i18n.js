@@ -164,6 +164,8 @@ const TEXT = {
     noQuestions: "Bu nottan kontrolü geçen bir soru çıkmadı.",
     newExam: "Yeni sınav",
     rejected: {
+      too_simple: "zor sayılacak kadar uğraştırmıyordu",
+      heading_only: "dayanağı yalnız bir başlıktı",
       bad_output: "model eksik ya da bozuk cevap verdi",
       not_computable: "çözümdeki bir adım hesaplanamadı",
       stray_number: "çözüm, soruda verilmeyen bir sayı kullandı",
@@ -377,6 +379,8 @@ const TEXT = {
     noQuestions: "No question from this note passed the checks.",
     newExam: "New exam",
     rejected: {
+      too_simple: "not demanding enough to count as hard",
+      heading_only: "its only support was a heading",
       bad_output: "the model's reply was incomplete or malformed",
       not_computable: "a step of the solution could not be calculated",
       stray_number: "the solution used a number the question does not give",
