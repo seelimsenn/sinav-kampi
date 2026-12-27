@@ -934,7 +934,8 @@ def lesson(
             "sections": sections,
             "mistake": mistake,
             "check": None,  # written and checked afterwards: quiz.check_question
-        }
+        },
+        material.language,
     )
 
 

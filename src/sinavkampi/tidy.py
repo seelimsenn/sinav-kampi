@@ -1,12 +1,12 @@
 """Two repairs of a written lesson, as pure functions, so that a saved lesson can be repaired too.
 
-A part must not open on a linking word whose other half is not above it, and an integral whose
-range the left side of its formula names must carry that range.
+A part must not open on a linking word whose other half is not above it, and an integral must
+carry the range that its formula names: a probability's own bounds, or the whole line for an
+expectation, a variance and the total area. Sums are left alone.
 """
 
 import re
 from collections.abc import Sequence
-from itertools import pairwise
 
 from sinavkampi.mathtree import from_latex
 
@@ -22,7 +22,18 @@ _BOUND = r"[^<>|,]+?"
 _BETWEEN = re.compile(rf"P\((?P<low>{_BOUND})<[A-Z]<(?P<high>{_BOUND})\)$")
 _BELOW = re.compile(rf"P\([A-Z]<(?P<high>{_BOUND})\)$")
 _ABOVE = re.compile(rf"P\([A-Z]>(?P<low>{_BOUND})\)$")
-_EXPECTED = re.compile(r"E[\[(].+[\])]$")
+# Integrals over the whole line: an expectation, a variance.
+_WHOLE = re.compile(
+    r"(?:E|(?:\\(?:text|operatorname|mathrm)\{Var\}|Var))[\[(].+[\])]$|\\sigma\^\{?2\}?$"
+)
+_CUMULATIVE = re.compile(r"F(?:_\{?X\}?)?\((?P<high>[a-z])\)$")
+# Said with a formula whose limits the code put in.
+_WHY_SO = {
+    "Turkish": "Yoğunluk aralığın dışında 0 olduğu için integral pratikte yalnız "
+    "o aralıkta alınır.",
+    "English": "The density is 0 outside its range, so in practice the integral runs over that "
+    "range only.",
+}
 
 
 def opening(text: str) -> str:
@@ -42,57 +53,49 @@ def _side(latex: str) -> str:
     return _NOISE.sub("", _MORE.sub(">", _LESS.sub("<", latex)))
 
 
-def _expected(latex: str) -> dict[str, str]:
-    """{"E[X]": the side that integrates it with a range} of the formulas that have one."""
-    found = {}
-    parts = latex.strip("$ ").split("=")
-    for left, right in pairwise(parts):
-        if _EXPECTED.search(_side(left)) and re.search(r"\\int\s*[_^\\]", right):
-            found[_side(left)] = right
-    return found
+def _limits(left: str, right: str) -> tuple[str, str] | None:
+    """The range of an integral, from the side before it and the side after it."""
+    if found := _BETWEEN.search(left) or _BELOW.search(left) or _ABOVE.search(left):
+        named = found.groupdict()
+        return named.get("low", r"-\infty"), named.get("high", r"\infty")
+    if found := _CUMULATIVE.search(left):
+        return r"-\infty", found["high"]
+    if _WHOLE.search(left) or "1" in (left, right):  # "1": the whole area under a density
+        return r"-\infty", r"\infty"
+    return None
 
 
-def with_range(latex: str, known: dict[str, str]) -> str | None:
-    """The formula with its integrals bounded, or None if it must not be shown: its integral has
-    no range, the left side names none and no other formula of the lesson gives one."""
+def with_range(latex: str) -> str:
+    """The formula with its bare integrals given the range that its other side names."""
     parts = latex.split("=")
-    for i in range(1, len(parts)):
-        if not _BARE_INTEGRAL.search(parts[i]):
+    for i, part in enumerate(parts):
+        if not _BARE_INTEGRAL.search(part):
             continue
-        left = _side(parts[i - 1])
-        if found := _BETWEEN.search(left) or _BELOW.search(left) or _ABOVE.search(left):
-            named = found.groupdict()
-            low, high = named.get("low", r"-\infty"), named.get("high", r"\infty")
-            right = parts[i]
-            for variable in set(re.findall(r"d\s*([a-z])(?![a-z])", right)):
-                if variable in (low, high):  # "up to x" integrates over another letter
-                    right = re.sub(rf"\(\s*{variable}\s*\)", "(t)", right)
-                    right = re.sub(rf"d\s*{variable}(?![a-z])", "dt", right)
-            limits = f"\\int_{{{low}}}^{{{high}}}".replace("\\", "\\\\")
-            parts[i] = _BARE_INTEGRAL.sub(limits, right)
-        elif _EXPECTED.search(left):
-            if left not in known:
-                return None
-            tail = "$" if parts[i].rstrip().endswith("$") else ""
-            parts[i] = " " + known[left].strip(" $") + tail
+        left = _side(parts[i - 1]) if i else ""
+        right = _side(parts[i + 1]) if i + 1 < len(parts) else ""
+        if not (limits := _limits(left, right)):
+            continue
+        low, high = limits
+        for variable in set(re.findall(r"d\s*([a-z])(?![a-z])", part)):
+            if variable in (low, high):  # "up to x" integrates over another letter
+                part = re.sub(rf"\(\s*{variable}\s*\)", "(t)", part)
+                part = re.sub(rf"d\s*{variable}(?![a-z])", "dt", part)
+        bounded = f"\\int_{{{low}}}^{{{high}}}"
+        parts[i] = _BARE_INTEGRAL.sub(lambda _, bounded=bounded: bounded, part)
     return "=".join(parts)
 
 
-def tidy(lesson: dict) -> dict:
+def tidy(lesson: dict, language: str) -> dict:
     """The lesson with both repairs; the one given is left as it was."""
-    known: dict[str, str] = {}
-    for section in lesson["sections"]:
-        for formula in section["formulas"]:
-            known |= _expected(formula["latex"])
-    return {**lesson, "sections": [_section(s, known) for s in lesson["sections"]]}
+    return {**lesson, "sections": [_section(s, language) for s in lesson["sections"]]}
 
 
-def _section(section: dict, known: dict[str, str]) -> dict:
+def _section(section: dict, language: str) -> dict:
     made = dict(section)
     for name in ("why", "what", "how"):
         if paragraph := section[name]:
             made[name] = [_opened(paragraph[0]), *paragraph[1:]]
-    made["formulas"] = _bounded(section["formulas"], known)
+    made["formulas"] = [_bounded(f, language) for f in section["formulas"]]
     return made
 
 
@@ -104,12 +107,13 @@ def _opened(sentence: dict) -> dict:
     return made
 
 
-def _bounded(formulas: list[dict], known: dict[str, str]) -> list[dict]:
-    made = []
-    for formula in formulas:
-        latex = with_range(formula["latex"], known)
-        if latex == formula["latex"]:
-            made.append(formula)
-        elif latex is not None:
-            made.append({**formula, "latex": latex, "tree": from_latex(latex)})
+def _bounded(formula: dict, language: str) -> dict:
+    latex = with_range(formula["latex"])
+    if latex == formula["latex"]:
+        return formula
+    said = _WHY_SO.get(language, _WHY_SO["English"])
+    made = {**formula, "latex": latex, "tree": from_latex(latex)}
+    made["meaning"] = f"{formula['meaning']} {said}".strip()
+    if parts := formula.get("meaning_parts"):
+        made["meaning_parts"] = [*parts, f" {said}"]
     return made

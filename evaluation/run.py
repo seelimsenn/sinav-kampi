@@ -316,7 +316,7 @@ def exams(args: argparse.Namespace, held: dict, sample: Path) -> None:
 def tidy(args: argparse.Namespace) -> None:
     saved = json.loads(args.file.read_text(encoding="utf-8"))
     for row in saved["rows"]:
-        row["lesson"] = lesson_tidy(row["lesson"])
+        row["lesson"] = lesson_tidy(row["lesson"], "Turkish")  # the measured note's language
     saved["repaired_afterwards"] = "evaluation/run.py tidy"
     args.file.write_text(json.dumps(saved, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
