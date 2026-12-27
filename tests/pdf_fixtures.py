@@ -55,6 +55,7 @@ def plain_pdf(
     page_extra: str = "",
     declared_pages: int = 1,
     name: str = "plain",
+    font: str = "Helvetica",
 ) -> Path:
     """One hand-written page; pages declared beyond the first do not exist."""
     objects = [
@@ -63,7 +64,7 @@ def plain_pdf(
         f"<< /Type /Page /Parent 2 0 R /MediaBox [{media}] {page_extra} /Contents 4 0 R "
         "/Resources << /Font << /F1 5 0 R >> >> >>",
         f"<< /Length {len(content)} >>\nstream\n{content}\nendstream",
-        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        f"<< /Type /Font /Subtype /Type1 /BaseFont /{font} >>",
     ]
     return _write_objects(tmp_path / f"{name}.pdf", [o.encode() for o in objects], b"")
 

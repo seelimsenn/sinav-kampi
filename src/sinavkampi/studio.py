@@ -293,6 +293,7 @@ class Studio:
         have = self.store.get_readings(doc_id)
         by_number: dict[int, Page] = {p.number: p for p in self.library.pages(doc_id)}
         path = self.library.file_path(doc_id)
+        garbled = set(self.library.garbled(doc_id))
         for number in numbers_wanted:
             page = by_number.get(number)
             if number in have or page is None or not _has_formulas(page.text):
@@ -307,7 +308,8 @@ class Studio:
                 if error.reason != "bad_output":
                     raise
                 text = ""
-            if len(numbers(text) - numbers(page.text)) > MAX_NEW_NUMBERS:
+            # Where the file has digits wrong, the picture is bound to show numbers the text lacks.
+            if number not in garbled and len(numbers(text) - numbers(page.text)) > MAX_NEW_NUMBERS:
                 text = ""  # it made things up; the plain text will do
             self.store.save_reading(doc_id, number, text, llm.chat_model)
 

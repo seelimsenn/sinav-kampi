@@ -3,6 +3,7 @@ import * as api from "./api.js";
 import { announce, confirmRow, h, icon, redraw } from "./dom.js";
 import { formatDate, t } from "./i18n.js";
 import { openPage } from "./pagebox.js";
+import { garbledNote } from "./parts.js";
 import { explanation, questionBody } from "./question.js";
 
 const POLL = 1500;
@@ -234,6 +235,7 @@ export class ExamView {
           .filter(Boolean)
           .join(" · "),
       ),
+      garbledNote(this.doc, this.doc.topics.find((topic) => topic.title === question.topic)?.pages ?? []),
       questionBody(question, {
         chosen,
         locked: this.checking,

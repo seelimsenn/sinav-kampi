@@ -49,6 +49,11 @@ _SCRIPT_SIZE = 0.85  # raised or lowered text is at most this share of the size 
 _RAISE = 0.2  # and a power sits at least this share of that size above the baseline
 _SCRIPT_GAP = 0.15  # PDFium may report a space before a script that is not on the page
 _NOT_RAISED, _RAISED, _SUPERSCRIPT_CHAR = 0, 1, 2
+# Some equation fonts give their small glyphs the wrong code points, so that "x²" arrives as "x(".
+# These characters give that away: the first ones no equation uses, the others none as a script.
+_NEVER_IN_AN_EQUATION = frozenset('$&#"@')
+_NEVER_A_SCRIPT = frozenset("!%*")
+_GARBLE_SIGNS = 2  # on a page, before it is called garbled
 _POWER_CHARS = frozenset("0123456789+−=()abcdefghijklmnopqrstuvwxyz")
 _NOT_POWERS = frozenset("ªº™℠®©")  # raised by design
 _ORDINALS = ("st", "nd", "rd", "th")
@@ -736,3 +741,49 @@ def render_page(path: Path, page_number: int, width: int) -> bytes:
     buffer = io.BytesIO()
     image.save(buffer, "PNG")
     return buffer.getvalue()
+
+
+# --- equations that cannot be trusted -----------------------------------------------------
+
+
+def garbled_pages(path: Path) -> list[int]:
+    """The pages on which some superscripts and subscripts are wrong in the file itself. Nothing
+    can put them right, so whoever reads a formula from such a page has to be told."""
+    found = []
+    with _document(path) as document:
+        with _LOCK:
+            count = len(document)
+        for number in range(1, count + 1):
+            try:
+                with _page(document, number) as page:
+                    if _garble_signs(page) >= _GARBLE_SIGNS:
+                        found.append(number)
+            except _DamagedPage:
+                continue
+    return found
+
+
+def _garble_signs(page) -> int:
+    textpage = page.get_textpage()
+    try:
+        if textpage.count_chars() > MAX_PAGE_CHARS:
+            return 0
+        chars = []  # (character, size) of everything set in an equation font
+        font, flags = ctypes.create_string_buffer(128), ctypes.c_int()
+        for index, char in _code_points(textpage):
+            if char.isspace():
+                continue
+            pdfium_c.FPDFText_GetFontInfo(textpage, index, font, len(font), flags)
+            if b"Math" not in font.value:
+                continue
+            matrix = pdfium_c.FS_MATRIX()
+            pdfium_c.FPDFText_GetMatrix(textpage, index, matrix)
+            scale = math.hypot(matrix.c, matrix.d) or 1.0
+            chars.append((char, pdfium_c.FPDFText_GetFontSize(textpage, index) * scale))
+    finally:
+        textpage.close()
+    full = max((size for _, size in chars), default=0)
+    return sum(
+        char in _NEVER_IN_AN_EQUATION or (char in _NEVER_A_SCRIPT and size <= _SCRIPT_SIZE * full)
+        for char, size in chars
+    )

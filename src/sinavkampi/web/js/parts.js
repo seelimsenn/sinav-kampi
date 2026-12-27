@@ -1,6 +1,6 @@
 // The pieces a lesson, a reply and a solution are made of.
 import { h } from "./dom.js";
-import { t } from "./i18n.js";
+import { listPages, t } from "./i18n.js";
 import { formula, math } from "./math.js";
 
 /** Sentences in a row from the same page, or all added by the model, make one paragraph. */
@@ -110,6 +110,12 @@ export function steps(list, wrong = -1) {
       ),
     ),
   );
+}
+
+/** Says which of these pages have formulas that the file itself has wrong, if any has. */
+export function garbledNote(doc, pages) {
+  const bad = (doc.garbled ?? []).filter((page) => pages.includes(page));
+  return bad.length ? h("p", { class: "garbled" }, t("garbled", listPages(bad))) : null;
 }
 
 export function solutionBlock(solution) {

@@ -539,3 +539,18 @@ def test_a_line_that_comes_back_to_front_is_put_right(monkeypatch, codes):
     page = SimpleNamespace(count_chars=lambda: len(codes))
     text = "".join(char for _, char in reading._code_points(page))
     assert text == "f(\U0001d465\U0001d466\r\nA"
+
+
+@pytest.mark.parametrize(
+    ("small", "font", "pages"),
+    [
+        ("$&", "CambriaMath", [1]),  # no equation is written with these
+        ("!%", "CambriaMath", [1]),  # nor are these ever a superscript
+        ("23", "CambriaMath", []),
+        ("$&", "Helvetica", []),  # prices in running text are fine
+    ],
+)
+def test_pages_with_wrongly_coded_superscripts_are_named(tmp_path, small, font, pages):
+    content = f"BT /F1 12 Tf 20 100 Td (x) Tj /F1 7 Tf 8 5 Td ({small}) Tj ET"
+    path = plain_pdf(tmp_path, content, font=font)
+    assert reading.garbled_pages(path) == pages

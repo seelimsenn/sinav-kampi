@@ -155,3 +155,5 @@ p.wrong { color: var(--wrong); }
 .draft p { max-width: 62ch; margin: 0 0 1rem; line-height: 1.7; color: var(--dim); }
 
 .worked .problem { max-width: 62ch; margin: 0 0 1rem; line-height: 1.7; }
+
+.garbled { padding: 8px 12px; border-left: 3px solid var(--mark-line); color: var(--mark-text); font-size: 14px; }

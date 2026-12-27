@@ -13,7 +13,7 @@ import numpy as np
 
 from sinavkampi.chunking import chunk_pages
 from sinavkampi.config import Settings
-from sinavkampi.reading import UnreadablePdf, read_pdf
+from sinavkampi.reading import UnreadablePdf, garbled_pages, read_pdf
 from sinavkampi.search import SearchIndex
 from sinavkampi.store import Document, Store
 from sinavkampi.types import Chunk, Page
@@ -54,6 +54,7 @@ class Library:
         self.files_dir.mkdir(parents=True, exist_ok=True)
         store.drop_other_embeddings(settings.embed_model)
         self._indexes: dict[str, SearchIndex] = {}
+        self._garbled: dict[str, list[int]] = {}
         self._indexes_lock = threading.Lock()
         self._preparing = threading.Lock()  # one heavy job at a time keeps memory low
 
@@ -150,6 +151,12 @@ class Library:
     def pages(self, doc_id: str) -> list[Page]:
         self._require(doc_id)
         return self.store.get_pages(doc_id)
+
+    def garbled(self, doc_id: str) -> list[int]:
+        """The pages whose formulas are not to be trusted."""
+        if (found := self._garbled.get(doc_id)) is None:
+            found = self._garbled[doc_id] = garbled_pages(self.file_path(doc_id))
+        return found
 
     def file_path(self, doc_id: str) -> Path:
         # Only ids found in the store become paths.

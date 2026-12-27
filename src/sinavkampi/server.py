@@ -334,6 +334,7 @@ def _routes(
             "place": store.get_setting(f"place:{doc_id}"),
             "missed": len(missed),
             "progress": studio.progress(doc_id),
+            "garbled": library.garbled(doc_id),
         }
 
     @api.delete("/docs/{doc_id}", status_code=204)

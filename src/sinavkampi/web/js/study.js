@@ -3,7 +3,7 @@ import * as api from "./api.js";
 import { announce, h, icon, redraw } from "./dom.js";
 import { errorText, listPages, t } from "./i18n.js";
 import { fly, glide, play } from "./motion.js";
-import { drawParts, formulaList, groups, prose, rich, solutionBlock, steps } from "./parts.js";
+import { drawParts, formulaList, garbledNote, groups, prose, rich, solutionBlock, steps } from "./parts.js";
 import { light, loaded, pageImage, sheet } from "./sheet.js";
 
 const POLL = 1500;
@@ -303,6 +303,8 @@ export class StudyView {
     const state = this.lessons.get(this.topic) ?? { state: "making" };
     const next = this.doc.topics[this.topic + 1];
     const body = h("article", { class: "lesson" }, h("h1", {}, topic.title));
+    const warning = garbledNote(this.doc, topic.pages);
+    if (warning) body.append(warning);
     if (state.state === "ready") body.append(...this.lessonBody(state.lesson, state.checking));
     else if (state.state === "failed")
       body.append(
@@ -551,6 +553,7 @@ export class StudyView {
       h("p", { class: "question" }, turn.question),
       elsewhere &&
         h("p", { class: "quiet" }, h("a", { href: `#/d/${this.docId}/t/${turn.topic}` }, elsewhere.title)),
+      reply.formulas?.length || reply.solution ? garbledNote(this.doc, this.doc.topics[turn.topic]?.pages ?? []) : null,
       prose(reply.sentences.filter(Boolean), this.pointing),
       formulaList(reply.formulas),
       solutionBlock(reply.solution),
