@@ -27,7 +27,7 @@ A study app for lecture PDFs that runs entirely on your own computer. It teaches
 - **Reads a second time the sentences that could turn something round** (a "not", "at least", "the opposite", "grows", "memory" and the like), added explanation included: the wrong event ("fewer than two work" for "fewer than two fail"), a value turned into its reciprocal or complement, a property the thing does not have. What that reading finds false is taken away. The sentence above each step of a calculation is written from the formula alone.
 - **Remembers the conversation.** "I did not get it", "explain more" and "one more example" refer to the last answer, and "example 5" finds that heading and gives the model its whole pages. About an example whose lesson is written, the answer shows the calculation already checked there.
 - **Sets exams** on three levels: easy (recall), medium (calculations with new numbers, telling ideas apart) and hard (several steps, "which step is wrong", "what would change"). Every delivered question has a solution. When fewer questions can be made than asked, it says how many and why.
-- **Lets code decide the arithmetic.** The model writes expressions, definite integrals included; the app computes them with its own parser (no `eval`), draws them as formulas, and drops a calculation question unless a second solution from the question alone gives the same number. Wrong options come from typical mistakes such as using λ for 1/λ. When the note prints a result that the computation does not reproduce, the solution says so.
+- **Lets code decide the arithmetic.** The model writes expressions, definite integrals included; the app computes them with its own parser (no `eval`), draws them as formulas, and drops a calculation question unless a second solution from the question alone gives the same number. A choice question is kept only when a second reading, which reasons first and does not know the marked option, picks that one and nothing else. Wrong options come from typical mistakes such as using λ for 1/λ. When the note prints a result that the computation does not reproduce, the solution says so.
 - **Keeps your mistakes** with their solutions, until you get them right.
 - Paper by day and a dark view by night, following the system until you choose. Turkish interface, switchable to English. Keyboard and phone friendly.
 
@@ -57,7 +57,7 @@ The app opens at `http://127.0.0.1:8765`. "Örnek notla dene" loads the sample d
 | `SINAV_KAMPI_PORT` | `8765` | also `--port` |
 | `SINAV_KAMPI_OLLAMA_URL` | `http://127.0.0.1:11434` | must be on this computer |
 
-Without the embedding model the app still works, with keyword search only. On a computer with little memory, `qwen3.5:4b` is about twice as fast and clearly weaker at writing calculation questions.
+Without the embedding model the app still works, with keyword search only. On a computer with little memory, `qwen3.5:4b` is faster and clearly weaker at writing calculation questions.
 
 ## Results
 
@@ -94,6 +94,7 @@ PDF ─ pages with character positions ─ topics from the headings ─ (formula
 
 - **The checks are the same small model reading itself.** The code proves a quoted sentence's words are on the page; whether they back it, and whether an added explanation is true, is judged by the model that wrote it. It misses some false sentences and takes away some true ones. Read the highlighted line, and do not learn from added explanation alone.
 - **A computed number can answer the wrong question.** The arithmetic is right by construction; whether it is the arithmetic the question asks for rests on two solutions by one model agreeing.
+- **A topic whose slides are all picture gets no lesson** and no question; the app says so instead of writing from the title.
 - **It is slow on a laptop.** See the times above. The first lesson of a new document shows its sentences as they are written, before they are checked; the rest is prepared in the background. While an exam is being written, a lesson that is not ready yet waits for it.
 - **Formulas of slides come from a picture reading** by the model, which can misread a symbol.
 - **Some files have wrong superscripts inside them.** Certain equation fonts give their small glyphs the wrong code points, so that "x²" arrives as "x(". The app cannot repair this; it names the affected pages above the lesson, the answer and the question, and asks you to check formulas against the page.
