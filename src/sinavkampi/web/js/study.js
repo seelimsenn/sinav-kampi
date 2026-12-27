@@ -3,6 +3,7 @@ import * as api from "./api.js";
 import { announce, h, icon, redraw } from "./dom.js";
 import { errorText, listPages, t } from "./i18n.js";
 import { fly, glide, play } from "./motion.js";
+import { openPage } from "./pagebox.js";
 import { drawParts, formulaList, garbledNote, groups, prose, rich, solutionBlock, steps } from "./parts.js";
 import { light, loaded, pageImage, sheet } from "./sheet.js";
 
@@ -377,6 +378,33 @@ export class StudyView {
         ...prose(section.how, this.pointing),
         solutionBlock(section.solution),
       ]),
+      lesson.unsolved?.length &&
+        h(
+          "p",
+          {},
+          t("solvedInNote"),
+          " ",
+          h(
+            "button",
+            {
+              class: "plain",
+              type: "button",
+              on: { click: () => openPage(this.docId, this.doc.sheets, { page: lesson.unsolved[0] }) },
+            },
+            t("fromPage", lesson.unsolved[0]),
+          ),
+        ),
+      ...(lesson.own_examples ?? []).map((example) =>
+        h(
+          "section",
+          { class: "worked" },
+          h("h2", {}, t("ownExample")),
+          h("p", { class: "tag" }, t("ownExampleNote")),
+          ...example.prompt_parts.map((parts) => h("p", { class: "problem" }, drawParts(parts))),
+          steps(example.steps),
+          h("p", { class: "verdict" }, t("answerIs", example.answer)),
+        ),
+      ),
       lesson.examples?.length &&
         h(
           "section",

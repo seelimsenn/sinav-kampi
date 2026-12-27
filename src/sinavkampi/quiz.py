@@ -27,7 +27,7 @@ from sinavkampi.tutor import reword
 from sinavkampi.types import Evidence, Page, Question
 
 LEVELS = ("easy", "medium", "hard")
-IDEA_ATTEMPTS = 3  # tries for each question about an idea
+IDEA_ATTEMPTS = 2  # tries for each question about an idea
 ATTEMPTS_PER_QUESTION = 4
 SAME_QUESTION = 0.65  # share of common terms from which two prompts ask the same thing
 
@@ -211,7 +211,7 @@ def materials(
     return found
 
 
-def _worked(topic: Topic) -> bool:
+def is_worked(topic: Topic) -> bool:
     return topic.kind == "example" or bool(re.search(r"\bornek|\borneg|example", fold(topic.title)))
 
 
@@ -223,7 +223,7 @@ def plan(
     Calculations follow the worked examples; a document without formulas gets none.
     """
     # Worked examples first, then topics with figures enough to calculate with.
-    worked = [t for t in topics if _worked(t)]
+    worked = [t for t in topics if is_worked(t)]
     figures = [
         t
         for t in topics
@@ -337,6 +337,12 @@ def make(
                 fresh += 1
                 yield {"type": "question", "question": question}
     yield {"type": "done", "made": fresh, "asked": count}
+
+
+def has_methods(topics: Sequence[Topic], pages: Sequence[Page], language: str) -> bool:
+    """Whether code can write questions about this note, without the model reading anything."""
+    named = [t for t in topics if t.segments and not is_front_matter(t, pages)]
+    return bool(named and _computed(named, materials(named, pages, {}, language)))
 
 
 def _computed(topics: Sequence[Topic], found: dict[int, Material]) -> list[tuple[Material, str]]:

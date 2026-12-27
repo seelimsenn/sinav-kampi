@@ -4,6 +4,7 @@ import asyncio
 import copy
 import json
 import threading
+import zlib
 from collections.abc import AsyncIterator, Iterator
 from dataclasses import asdict
 from pathlib import Path
@@ -19,9 +20,11 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from sinavkampi.config import LOOPBACK_HOSTS, Settings, is_cloud_name
 from sinavkampi.examroom import ExamRoom, WrongState, question_view
+from sinavkampi.families import Problem, build, families_of
 from sinavkampi.library import Library
 from sinavkampi.mathtree import inline
 from sinavkampi.ollama import ModelUnavailable, Ollama
+from sinavkampi.quiz import is_worked
 from sinavkampi.reading import UnreadablePdf, highlight_rects, page_ratios, render_page
 from sinavkampi.route import route
 from sinavkampi.store import Document, Store
@@ -109,6 +112,23 @@ def solved_elsewhere(topics: list, topic: int, lesson: dict) -> list[dict]:
             break
         found.append({"id": later.id, "title": later.title, "page": later.pages[0]})
     return found
+
+
+def app_examples(title: str, note: str, seed: int, language: str) -> list[Problem]:
+    """The app's own worked examples of the methods a topic is about, built by code."""
+    # With a single answer to find, a whole-method example needs the longer form for these.
+    longer = {"bayes", "discrete", "linear"}
+    return [
+        build(f.key, "hard" if f.key in longer else "medium", seed, language)
+        for f in families_of(title, note)[:2]
+    ]
+
+
+def unsolved_pages(topic, lesson: dict) -> list[int]:
+    """The pages of a worked example of the note that the lesson could not work out itself."""
+    if not is_worked(topic) or any(s["solution"] for s in lesson["sections"]):
+        return []
+    return list(topic.pages)
 
 
 def create_app(settings: Settings, llm: Ollama | None = None, *, prepare: bool = True) -> FastAPI:
@@ -225,6 +245,16 @@ def _routes(
             for step in check["steps"] or ():
                 typeset(step, "say")
         return lesson
+
+    def shown_example(problem: Problem) -> dict:
+        steps = problem.steps
+        for step in steps:
+            typeset(step, "say")
+        return {
+            "prompt_parts": [inline(part) or [part] for part in problem.prompt.split("\n\n")],
+            "steps": steps,
+            "answer": problem.answer,
+        }
 
     def shown_question(row: dict) -> dict:
         """The formulas of a question typeset for the page; the texts stay as they are, because
@@ -391,8 +421,21 @@ def _routes(
             draft = [inline(text) or [text] for text in studio.draft(doc_id, topic)]
             return {"state": state, "error": studio.failure(doc_id, topic), "draft": draft}
         checking = studio.checking(doc_id, topic)
-        examples = solved_elsewhere(studio.topics(doc_id), topic, lesson)
-        lesson = {**shown_lesson(doc_id, lesson), "examples": examples}
+        topics = studio.topics(doc_id)
+        examples = solved_elsewhere(topics, topic, lesson)
+        unsolved = unsolved_pages(topics[topic], lesson)
+        own = app_examples(
+            topics[topic].title,
+            studio.material(doc_id, [topics[topic]]).note,
+            zlib.crc32(f"{doc_id}:{topic}".encode()),
+            studio.language(doc_id),
+        )
+        lesson = {
+            **shown_lesson(doc_id, lesson),
+            "examples": examples,
+            "unsolved": unsolved,
+            "own_examples": [shown_example(problem) for problem in own],
+        }
         return {"state": "ready", "lesson": lesson, "checking": checking}
 
     @api.get("/docs/{doc_id}/topics/{topic}")

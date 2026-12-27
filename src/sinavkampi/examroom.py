@@ -7,7 +7,7 @@ from dataclasses import asdict
 
 from sinavkampi.grading import NEEDS_REVIEW, grade
 from sinavkampi.ollama import ModelUnavailable
-from sinavkampi.quiz import make
+from sinavkampi.quiz import has_methods, make
 from sinavkampi.store import Exam, Store
 from sinavkampi.studio import POOL_LEVEL, Studio
 from sinavkampi.types import Evidence, Grade, Question
@@ -206,8 +206,11 @@ class ExamRoom:
         topics = self._studio.topics(doc_id)
         with self._studio.foreground():
             llm = self._studio.llm.stopped_by(stopping)
-            for topic in topics:
-                self._studio.read_pages(doc_id, topic.pages, llm)
+            # Questions built by code need no slide read from its picture: none is waited for.
+            pages, language = self._library.pages(doc_id), self._studio.language(doc_id)
+            if exam.settings["level"] == "easy" or not has_methods(topics, pages, language):
+                for topic in topics:
+                    self._studio.read_pages(doc_id, topic.pages, llm)
             events = make(
                 topics,
                 self._library.pages(doc_id),

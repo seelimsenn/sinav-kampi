@@ -16,6 +16,7 @@ from pdf_fixtures import image_pdf, plain_pdf, typst_pdf
 from sinavkampi import examroom, server, studio
 from sinavkampi.config import Settings
 from sinavkampi.ollama import ModelUnavailable, Ollama
+from sinavkampi.outline import Segment, Topic
 from sinavkampi.store import Store
 from sinavkampi.types import Evidence, Grade, Question
 
@@ -669,3 +670,23 @@ def test_a_lesson_without_an_example_points_to_the_ones_after_it():
     assert solved_elsewhere(topics, 0, lesson) == [{"id": 1, "title": "Örnek 2", "page": 3}]
     lesson["sections"][0]["solution"] = {"steps": []}
     assert solved_elsewhere(topics, 0, lesson) == []
+
+
+def test_a_known_method_gets_the_apps_own_worked_example():
+    from sinavkampi.server import app_examples
+
+    examples = app_examples("Bayes Teoremi", "", 3, "Turkish")
+    assert [p.family for p in examples] == ["bayes"] and len(examples[0].steps) >= 3
+    assert app_examples("Bayes Teoremi", "", 3, "Turkish") == examples
+    assert app_examples("Giriş", "Kernel donanımı yönetir.", 3, "Turkish") == []
+    assert len(app_examples("Özet", "FCFS, SJF ve Round Robin anlatılır.", 3, "Turkish")) == 2
+
+
+def test_an_example_the_lesson_could_not_solve_points_at_its_page():
+    from sinavkampi.server import unsolved_pages
+
+    example = Topic(0, "Örnek 1", "example", (Segment(7, 0, 5),))
+    concept = Topic(1, "Tanım", "concept", (Segment(2, 0, 5),))
+    assert unsolved_pages(example, {"sections": [{"solution": None}]}) == [7]
+    assert unsolved_pages(example, {"sections": [{"solution": {"steps": []}}]}) == []
+    assert unsolved_pages(concept, {"sections": [{"solution": None}]}) == []
