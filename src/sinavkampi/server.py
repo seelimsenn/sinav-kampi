@@ -27,7 +27,7 @@ from sinavkampi.mathtree import inline
 from sinavkampi.ollama import ModelUnavailable, Ollama
 from sinavkampi.quiz import has_methods, is_worked, materials
 from sinavkampi.reading import UnreadablePdf, highlight_rects, page_ratios, render_page
-from sinavkampi.route import route
+from sinavkampi.route import route, wants_example
 from sinavkampi.store import Document, Store
 from sinavkampi.studio import Studio
 from sinavkampi.textnorm import fold
@@ -444,6 +444,11 @@ def _routes(
         if not 0 <= topic < len(studio.topics(doc_id)):
             raise HTTPException(404, "not_found")
 
+    def own_text(doc_id: str, topic: int) -> str:
+        """What the topic's own part of the note says, to tell which method it is about."""
+        language = studio.language(doc_id)
+        return materials(studio.topics(doc_id), library.pages(doc_id), {}, language)[topic].own()
+
     def lesson_view(doc_id: str, topic: int, state: str) -> dict:
         lesson = store.get_lesson(doc_id, topic)
         if lesson is None:
@@ -456,7 +461,7 @@ def _routes(
         unsolved = unsolved_pages(topics[topic], lesson, texts)
         own = app_examples(
             topics[topic].title,
-            materials(topics, library.pages(doc_id), {}, studio.language(doc_id))[topic].own(),
+            own_text(doc_id, topic),
             zlib.crc32(f"{doc_id}:{topic}".encode()),
             studio.language(doc_id),
         )
@@ -527,6 +532,21 @@ def _routes(
         made += [t["reply"]["solution"] for t in reversed(turns) if t["topic"] == chosen[0].id]
         return next(filter(None, made), None)
 
+    def asked_example(doc_id: str, topic: int, question: str, turn: int) -> dict | None:
+        """ "Another example" of a method the app knows is built by code, so that its numbers
+        are right; the model's own examples are not to be trusted."""
+        if not wants_example(question):
+            return None
+        title = studio.topics(doc_id)[topic].title
+        methods = families_of(question, "") or families_of(title, own_text(doc_id, topic))
+        if not methods:
+            return None
+        family = methods[turn % len(methods)]
+        seed = zlib.crc32(f"{doc_id}:{topic}:{turn}".encode())
+        problem = build(family.key, "medium", seed, studio.language(doc_id))
+        said = [problem.prompt, *(f"{s['say']} {s.get('text', '')}" for s in problem.steps)]
+        return {"said": " ".join([*said, problem.answer]), "example": shown_example(problem)}
+
     def converse(doc_id: str, body: Ask, stopped: threading.Event) -> Iterator[dict]:
         model = llm.stopped_by(stopped)
         topics = studio.topics(doc_id)
@@ -551,16 +571,23 @@ def _routes(
             previous = None
             if found.follow_up and last:
                 said = " ".join(s["text"] for s in last["reply"]["sentences"])
-                previous = (last["question"], said)
-            material = studio.material(doc_id, chosen)
-            for event in tutor_reply(
-                body.question,
-                material,
-                model,
-                previous=previous,
-                named=found.named,
-                solved=solved_before(doc_id, chosen, turns),
-            ):
+                previous = (last["question"], last["reply"].get("said", said))
+            if built := asked_example(doc_id, topic, body.question, len(turns)):
+                reply |= {"status": "answered", **built}
+                yield {"type": "example", "example": built["example"]}
+            events = (
+                ()
+                if built
+                else tutor_reply(
+                    body.question,
+                    studio.material(doc_id, chosen),
+                    model,
+                    previous=previous,
+                    named=found.named,
+                    solved=solved_before(doc_id, chosen, turns),
+                )
+            )
+            for event in events:
                 if stopped.is_set():
                     return
                 match event["type"]:

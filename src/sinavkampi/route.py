@@ -29,6 +29,10 @@ _FOLLOW_UP = re.compile(
     r"(more|in) detail|again|another example|did not (get|understand)|don'?t (get|understand)|"
     r"simpler|what do you mean|why is that)\b"
 )
+_ANOTHER = re.compile(
+    r"\bornek (daha|ver(ir|sene|ebilir)?\b|coz\b|goster\b)|\b(baska|yeni) (bir )?ornek\b|"
+    r"\b(another|one more|a new) (worked )?example\b|\bgive me an example\b"
+)
 # Words a follow-up may hold besides the above without naming a new subject.
 _EMPTY = frozenset(
     "acikla anlat neden nasil ne bu su o da de mi musun misin lutfen yap ver bir daha "
@@ -41,6 +45,11 @@ class Route:
     topics: tuple[int, ...]
     follow_up: bool
     named: bool  # the question or the conversation points at the topic, not only the search
+
+
+def wants_example(question: str) -> bool:
+    """Whether the question asks for an example other than the note's."""
+    return bool(_ANOTHER.search(fold(question)))
 
 
 def route(

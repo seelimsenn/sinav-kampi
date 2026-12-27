@@ -1,5 +1,5 @@
 from sinavkampi.outline import Segment, Topic
-from sinavkampi.route import route
+from sinavkampi.route import route, wants_example
 from sinavkampi.types import Chunk, Hit
 
 
@@ -25,6 +25,25 @@ def test_more_detail_stays_with_the_last_topic():
     for question in ("daha ayrıntılı açıkla", "anlamadım", "bir örnek daha ver", "peki neden?"):
         found = route(question, TOPICS, 2, HIT)
         assert (found.topics, found.follow_up) == ((2,), True), question
+
+
+def test_a_request_for_another_example_is_recognised():
+    for question in (
+        "bir örnek daha ver",
+        "Başka bir örnek çöz",
+        "örnek verir misin?",
+        "give me an example",
+        "one more example",
+    ):
+        assert wants_example(question), question
+    for question in (
+        "örnek 4 ü anlamadım",
+        "örnek uzay nedir",
+        "bunu örnekle açıkla",
+        "notta örnek verilmiş mi",
+        "4. örnek nasıl çözülür",
+    ):
+        assert not wants_example(question), question
 
 
 def test_a_title_in_the_question_wins():

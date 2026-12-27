@@ -12,6 +12,14 @@ const POLL = 1500;
 /** The paragraphs of a lesson in reading order. */
 const paragraphs = (lesson) => lesson?.sections.flatMap((s) => [s.why, s.what, s.how]) ?? [];
 
+/** An example the app built itself, said to be so. */
+const ownExample = (example) => [
+  h("p", { class: "tag" }, t("ownExampleNote")),
+  ...questionText(example.prompt_parts, "problem"),
+  steps(example.steps),
+  h("p", { class: "verdict" }, t("answerIs", example.answer)),
+];
+
 export class StudyView {
   constructor(context) {
     this.context = context;
@@ -401,15 +409,7 @@ export class StudyView {
           ),
         ),
       ...(lesson.own_examples ?? []).map((example) =>
-        h(
-          "section",
-          { class: "worked" },
-          h("h2", {}, t("ownExample")),
-          h("p", { class: "tag" }, t("ownExampleNote")),
-          ...questionText(example.prompt_parts, "problem"),
-          steps(example.steps),
-          h("p", { class: "verdict" }, t("answerIs", example.answer)),
-        ),
+        h("section", { class: "worked" }, h("h2", {}, t("ownExample")), ...ownExample(example)),
       ),
       lesson.examples?.length &&
         h(
@@ -616,6 +616,7 @@ export class StudyView {
       prose(reply.sentences.filter(Boolean), this.pointing),
       formulaList(reply.formulas),
       solutionBlock(reply.solution),
+      reply.example && h("div", { class: "worked" }, ...ownExample(reply.example)),
       messages[reply.status] && h("p", { class: "quiet" }, messages[reply.status]),
       turn.error && h("p", { class: "wrong" }, this.explain(turn.error)),
       turn.waiting && h("p", { class: "waiting" }, turn.waiting),
@@ -673,7 +674,7 @@ export class StudyView {
           turn.reply.sentences[i] = source;
         } else if (event.type === "drop") {
           turn.reply.sentences[event.i] = null; // the note says otherwise
-        } else if (event.type === "formulas" || event.type === "solution") {
+        } else if (event.type === "formulas" || event.type === "solution" || event.type === "example") {
           turn.reply[event.type] = event[event.type];
         } else if (event.type === "done") {
           turn.reply.status = event.status;

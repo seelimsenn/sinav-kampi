@@ -187,6 +187,24 @@ def test_deleting_a_document_removes_its_file(client, doc_id, tmp_path):
     assert client.get(f"/api/docs/{doc_id}").status_code == 404
 
 
+def test_another_example_of_a_known_method_is_built_by_code(client, tmp_path):
+    body = "= Poisson dağılımı\n\nBirim sürede gelen sayısı Poisson dağılımına uyar.\n"
+    doc_id = add(client, typst_pdf(tmp_path, body))
+    # the fake model fails every call, so an answer can only be the code's
+    first = ask(client, doc_id, "Bir örnek daha ver")
+    assert [event["type"] for event in first] == ["topic", "example", "done"]
+    assert first[-1]["status"] == "answered"
+    second = ask(client, doc_id, "bir örnek daha ver")
+    assert first[1]["example"]["prompt_parts"] != second[1]["example"]["prompt_parts"]
+    saved = client.get(f"/api/docs/{doc_id}/turns").json()
+    assert saved[0]["reply"]["example"] == first[1]["example"]
+
+
+def test_another_example_of_an_unknown_subject_is_asked_of_the_model(client, doc_id):
+    events = ask(client, doc_id, "Bir örnek daha ver")
+    assert "example" not in [event["type"] for event in events]
+
+
 # lessons
 
 
