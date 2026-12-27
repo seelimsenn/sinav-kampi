@@ -2,6 +2,7 @@ import io
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 from time import process_time
+from types import SimpleNamespace
 
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
@@ -495,3 +496,46 @@ def test_numbered_titles_in_step_with_the_pages_are_kept(tmp_path):
 def test_page_numbers_in_running_lines_are_removed(tmp_path, titles):
     texts = _slides(tmp_path, titles)
     assert all(text.startswith("Bu sayfa") for text in texts)
+
+
+def bracket_shape(x, towards):
+    """A filled outline like the tall brackets of an equation: `towards` -1 is "(", 1 is ")"."""
+
+    def at(dx):
+        return x + towards * dx
+
+    return (
+        f"{at(0)} 112 m {at(2)} 110 {at(3)} 107 {at(3)} 104 c {at(3)} 101 {at(2)} 98 {at(0)} 96 c "
+        f"{at(-1)} 96 l {at(1)} 99 {at(1.5)} 101 {at(1.5)} 104 c "
+        f"{at(1.5)} 107 {at(1)} 109 {at(-1)} 112 c f "
+    )
+
+
+def line_of(tmp_path, *shapes, name):
+    words = "BT /F1 12 Tf 20 100 Td (P) Tj ET BT /F1 12 Tf 38 100 Td (x) Tj ET "
+    [page] = read_pdf(plain_pdf(tmp_path, words + "".join(shapes), name=name))
+    return page.text
+
+
+def test_brackets_drawn_as_shapes_are_read(tmp_path):
+    both = (bracket_shape(33, -1), bracket_shape(48, 1))
+    assert line_of(tmp_path, *both, name="pair") == "P(x)"
+    # Alone, such a shape may be anything; a rule is no bracket at all.
+    assert line_of(tmp_path, bracket_shape(33, -1), name="single") == "P x"
+    rules = "30 96 0.5 16 re f 48 96 0.5 16 re f "
+    assert line_of(tmp_path, rules, name="rules") == "P x"
+
+
+@pytest.mark.parametrize(
+    "codes",
+    [
+        [0x66, 0x28, 0xD835, 0xDC65, 0xD835, 0xDC66, 0x0D, 0x0A, 0x41],
+        # The first line as PDFium gives it when it has turned it round.
+        [0xDC66, 0xD835, 0xDC65, 0xD835, 0x28, 0x66, 0x0D, 0x0A, 0x41],
+    ],
+)
+def test_a_line_that_comes_back_to_front_is_put_right(monkeypatch, codes):
+    monkeypatch.setattr(reading.pdfium_c, "FPDFText_GetUnicode", lambda _, i: codes[i])
+    page = SimpleNamespace(count_chars=lambda: len(codes))
+    text = "".join(char for _, char in reading._code_points(page))
+    assert text == "f(\U0001d465\U0001d466\r\nA"

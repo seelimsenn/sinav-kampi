@@ -161,6 +161,114 @@ def _page(document, page_number: int):
             raise _DamagedPage from error
 
 
+# --- brackets drawn as shapes ---------------------------------------------------------------
+# Office writes the tall brackets of its equations as filled outlines, not as characters, so
+# "P(X ≥ 2)" would be read as "P X ≥ 2" and "(1 − p)^n" would change its meaning. Such an
+# outline is recognised by its shape, and only together with the bracket that closes it.
+
+_BRACKET_SEGMENTS = 200  # an outline of one or two brackets has far fewer
+_PAIRS = {")": "(", "]": "["}
+
+
+def _outlines(obj) -> list[tuple[bool, list[tuple[float, float]]]]:
+    """(has curves, points) for every closed part of a path, in page space."""
+    count = pdfium_c.FPDFPath_CountSegments(obj)
+    if not 0 < count <= _BRACKET_SEGMENTS:
+        return []
+    matrix = obj.get_matrix()
+    found: list[tuple[bool, list[tuple[float, float]]]] = []
+    for i in range(count):
+        segment = pdfium_c.FPDFPath_GetPathSegment(obj, i)
+        x, y = ctypes.c_float(), ctypes.c_float()
+        pdfium_c.FPDFPathSegment_GetPoint(segment, x, y)
+        kind = pdfium_c.FPDFPathSegment_GetType(segment)
+        if kind == pdfium_c.FPDF_SEGMENT_MOVETO or not found:
+            found.append((False, []))
+        curved, points = found[-1]
+        points.append(matrix.on_point(x.value, y.value))
+        found[-1] = (curved or kind == pdfium_c.FPDF_SEGMENT_BEZIERTO, points)
+    return found
+
+
+def _bracket(curved: bool, points: list[tuple[float, float]]) -> str:
+    """Which bracket an outline draws, or "". `points` are as displayed."""
+    xs, ys = [x for x, _ in points], [y for _, y in points]
+    left, top, width, height = min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
+    if not (width >= 1 and height >= 6 and 2.2 * width <= height <= 14 * width):
+        return ""  # a letter, a rule or the border of a table
+    if not curved:  # "[": the two arms end on the right, the back is one edge on the left
+        if not 8 <= len(points) <= 10:
+            return ""
+        at_left = sum(x - left < 0.1 * width for x in xs)
+        at_right = sum(left + width - x < 0.1 * width for x in xs)
+        return "[" if at_right > at_left else "]" if at_left > at_right else ""
+    middle = [x for x, y in points if abs((y - top) / height - 0.5) < 0.15]
+    ends = [x for x, y in points if abs((y - top) / height - 0.5) > 0.38]
+    if not middle or not ends:
+        return ""
+    if min(ends) - min(middle) > 0.3 * width:
+        return "("
+    return ")" if max(middle) - max(ends) > 0.3 * width else ""
+
+
+def _brackets(page, transform) -> list[tuple[str, float, float]]:
+    """(character, x, y of its middle) for every pair of brackets drawn on the page."""
+    found = []
+    for obj in page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_PATH], max_depth=1):
+        fill, stroke = ctypes.c_int(), ctypes.c_int()
+        if not pdfium_c.FPDFPath_GetDrawMode(obj, fill, stroke) or not fill.value or stroke.value:
+            continue
+        for curved, points in _outlines(obj):
+            shown = [transform(x, y) for x, y in points]
+            if kind := _bracket(curved, shown):
+                xs, ys = [x for x, _ in shown], [y for _, y in shown]
+                found.append(((min(xs) + max(xs)) / 2, min(ys), max(ys), kind))
+    pairs, open_ = [], []
+    for x, top, bottom, kind in sorted(found):
+        if kind not in _PAIRS:
+            open_.append((x, top, bottom, kind))
+            continue
+        for at in range(len(open_) - 1, -1, -1):
+            left, high, low, opening = open_[at]
+            if opening == _PAIRS[kind] and abs(high - top) < 1.5 and abs(low - bottom) < 1.5:
+                pairs += [(opening, left, (top + bottom) / 2), (kind, x, (top + bottom) / 2)]
+                del open_[at]
+                break
+    return pairs
+
+
+def _write_brackets(
+    lines: list["_Line"], boxes: dict, brackets, width: float, height: float
+) -> None:
+    """Put each bracket into the line it is drawn on, between the characters around it."""
+    # From the right, so that brackets with nothing between them keep their order.
+    for char, x, y in sorted(brackets, key=lambda bracket: -bracket[1]):
+        near = [
+            line
+            for line in lines
+            if line.direction[0] > 0.9 and abs(line.y * height - y) <= line.size
+        ]
+        if not near:
+            continue
+        # Two columns share their heights: take the line the bracket is on or beside.
+        line = min(
+            near,
+            key=lambda line: (max(line.start - x, x - line.end, 0), abs(line.y * height - y)),
+        )
+        at = 0
+        for i, source in enumerate(line.sources):
+            if source in boxes and (boxes[source][0] + boxes[source][2]) / 2 * width < x:
+                at = i + 1
+        if char in "([" and 0 < at < len(line.chars) and line.chars[at] == " ":
+            if line.chars[at - 1].isalnum():  # "P (X)" is one thing
+                del line.chars[at], line.sources[at], line.raised[at]
+            else:
+                at += 1
+        line.chars.insert(at, char)
+        line.sources.insert(at, -1)
+        line.raised.insert(at, _NOT_RAISED)
+
+
 # --- characters and lines ------------------------------------------------------------------
 
 
@@ -186,22 +294,46 @@ def _device_transform(page, width: float, height: float):
     return transform
 
 
+def _turned_round(codes: list[int]) -> bool:
+    """Whether PDFium has given a line back to front. It does so when an equation font maps a
+    large sign to a code point among the right-to-left scripts, and it then splits every math
+    letter's surrogate pair the wrong way about."""
+    return any(
+        (0xDC00 <= code < 0xE000 and not (at and 0xD800 <= codes[at - 1] < 0xDC00))
+        or (0x590 <= code < 0x900 and unicodedata.category(chr(code)) == "Cn")
+        for at, code in enumerate(codes)
+    )
+
+
+def _in_reading_order(codes: list[int]):
+    """The indices of the characters, with every turned line put back the right way."""
+    start = 0
+    for end in range(len(codes) + 1):
+        if end == len(codes) or codes[end] in (0x0A, 0x0D):
+            line = range(start, end)
+            yield from reversed(line) if _turned_round(codes[start:end]) else line
+            if end < len(codes):
+                yield end
+            start = end + 1
+
+
 def _code_points(textpage):
     """(index, character) for every PDFium character, with surrogate pairs joined."""
-    count = textpage.count_chars()
-    index = 0
-    while index < count:
-        code = pdfium_c.FPDFText_GetUnicode(textpage, index)
-        width = 1
-        if 0xD800 <= code < 0xDC00 and index + 1 < count:
-            low = pdfium_c.FPDFText_GetUnicode(textpage, index + 1)
+    codes = [pdfium_c.FPDFText_GetUnicode(textpage, i) for i in range(textpage.count_chars())]
+    order = list(_in_reading_order(codes))
+    at = 0
+    while at < len(order):
+        index = order[at]
+        code, width = codes[index], 1
+        if 0xD800 <= code < 0xDC00 and at + 1 < len(order):
+            low = codes[order[at + 1]]
             if 0xDC00 <= low < 0xE000:
                 code = 0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00)
                 width = 2
         if code in (0x02, 0xFFFE):  # PDFium's markers for a hyphen at the end of a line
             code = ord("-")
         yield index, chr(code)
-        index += width
+        at += width
 
 
 def _clean(char: str) -> str:
@@ -346,6 +478,7 @@ def _read_lines(page) -> _RawPage:
             line.sources.extend([index] * len(cleaned))
     finally:
         textpage.close()
+    _write_brackets(lines, boxes, _brackets(page, transform), width, height)
     images = page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_IMAGE])
     has_image = next(images, None) is not None
     return _RawPage(lines, boxes, has_image, width / height, char_count)
