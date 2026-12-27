@@ -5,14 +5,15 @@
     uv run python evaluation/run.py tutor
     uv run python evaluation/run.py exams [--resume]
     uv run python evaluation/run.py checks
-    uv run python evaluation/run.py report
+    uv run python evaluation/run.py report [--results FOLDER]
 
 The first four need Ollama and write evaluation/results/<name>.json. `lessons`, `tutor` and
 `exams` drive the app through its own web interface on the document named in heldout.json.
 `checks` hands the two second readings the cases of review_cases.json: labelled sentences, which
 it counts, and formulas, whose new sentences are read by hand against the right ones.
 `report` needs no model: it counts the results with the hand verdicts in results/verdicts.json,
-by the rules in criteria.md.
+by the rules in criteria.md. With --results it does the same for another folder of results, such
+as the second run in results/after-fixes.
 """
 
 import argparse
@@ -310,16 +311,18 @@ def exams(args: argparse.Namespace, held: dict, sample: Path) -> None:
 
 def report(args: argparse.Namespace, held: dict, sample: Path) -> None:
     parts = []
-    if found := _load("retrieval", ROOT / json.loads(QUESTIONS.read_text("utf-8"))["document"]):
+    folder = args.results or RESULTS
+    document = ROOT / json.loads(QUESTIONS.read_text("utf-8"))["document"]
+    if folder == RESULTS and (found := _load("retrieval", document)):
         summary = metrics.summarise_retrieval(found["rows"])
         parts.append(search_table(found, summary))
         _draw("search-modes.svg", figures.search_figure(summary))
-    verdicts_file = RESULTS / "verdicts.json"
+    verdicts_file = folder / "verdicts.json"
     verdicts = json.loads(verdicts_file.read_text("utf-8")) if verdicts_file.exists() else {}
     for name, table in (("lessons", lessons_table), ("tutor", tutor_table), ("exams", exams_table)):
-        if found := _load(name, sample):
+        if found := _load(name, sample, folder):
             judged = verdicts.get(name, {})
-            if judged.get("of") != _sha256(RESULTS / f"{name}.json"):
+            if judged.get("of") != _sha256(folder / f"{name}.json"):
                 print(f"warning: no hand verdicts for this {name}.json", file=sys.stderr)
                 judged = {}
             parts.append(table(found, judged.get("rows", {})))
@@ -448,8 +451,8 @@ def checks(args: argparse.Namespace, cases: dict, sample: Path) -> None:
     print(json.dumps(summary, default=_plain))
 
 
-def _load(name: str, sample: Path) -> dict | None:
-    path = RESULTS / f"{name}.json"
+def _load(name: str, sample: Path, folder: Path = RESULTS) -> dict | None:
+    path = folder / f"{name}.json"
     if not path.exists():
         print(f"no {path.name} yet", file=sys.stderr)
         return None
@@ -518,7 +521,9 @@ def main() -> None:
     for command in (retrieval, lessons, tutor, exams, checks, report):
         sub = commands.add_parser(command.__name__)
         sub.set_defaults(run=command)
-        if command is not report:
+        if command is report:
+            sub.add_argument("--results", type=Path, help="folder of results and verdicts")
+        else:
             sub.add_argument("--out", type=Path, help="result file, for trial runs")
         if command in (lessons, exams):
             sub.add_argument("--resume", action="store_true", help="go on with an earlier run")

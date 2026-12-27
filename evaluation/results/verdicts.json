@@ -1,0 +1,130 @@
+{
+ "judged_by": "Claude, one reading against the note; not checked by a second person",
+ "tutor": {
+  "of": "553f44d483556553e10104f608c93648316ee6eeaa9489aec9f595c4edf93fb9",
+  "rows": {
+   "0": {
+    "verdict": "fail",
+    "note": "asked about example 4 (tram, uniform); explained the normal table of example 6"
+   },
+   "1": {
+    "verdict": "fail",
+    "note": "stayed with the wrong example"
+   },
+   "2": {
+    "verdict": "pass",
+    "note": "definition first, formulas right; one sentence reads awkwardly"
+   }
+  }
+ },
+ "lessons": {
+  "of": "281d8066e15d2204bbf7dc874fdee01aa01a3eac0de3c1d59882e67002eff912",
+  "rows": {
+   "1": {
+    "verdict": "flawless",
+    "note": "meets the seven rules; its first sentence starts with 'Bu yüzden' with nothing before it"
+   },
+   "3": {
+    "verdict": "flawed",
+    "note": "calls the density value the probability of that value; the question under it is from another topic"
+   },
+   "4": {
+    "verdict": "flawed",
+    "note": "one sentence under 'why' is muddled and says nothing true"
+   },
+   "5": {
+    "verdict": "flawed",
+    "note": "symbol x of the exponential density is explained as 'expected time'"
+   },
+   "6": {
+    "verdict": "flawed",
+    "note": "the explanation under the self-check question is garbled"
+   }
+  }
+ },
+ "exams": {
+  "of": "5379a1e8353ad11e0a3796022e3c4b2f87bd525c33437c9d6cefbee3df76f5ea",
+  "rows": {
+   "medium:0": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "medium:1": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "medium:2": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "medium:3": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "medium:4": {
+    "verdict": "flawed",
+    "note": "asks Var(X) without saying what X is"
+   },
+   "medium:5": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "medium:6": {
+    "verdict": "flawed",
+    "note": "same knowledge as question 2: a share of a uniform range"
+   },
+   "medium:7": {
+    "verdict": "wrong",
+    "note": "written by the model: gives the mean as 2,67 and marks the answer for 8/3"
+   },
+   "medium:8": {
+    "verdict": "flawed",
+    "note": "same knowledge as question 6: the exponential tail"
+   },
+   "medium:9": {
+    "verdict": "flawed",
+    "note": "same knowledge as questions 1 and 4: the constant of a density"
+   },
+   "hard:0": {
+    "verdict": "flawed",
+    "note": "asks E[X²] without saying what X is"
+   },
+   "hard:1": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "hard:2": {
+    "verdict": "flawed",
+    "note": "the first step shows ln(0,75) under the label of P(X > t)"
+   },
+   "hard:3": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "hard:4": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "hard:5": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "hard:6": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "hard:7": {
+    "verdict": "wrong",
+    "note": "written by the model: the function is not a density and the marked option has the ratio upside down"
+   },
+   "hard:8": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "hard:9": {
+    "verdict": "flawless",
+    "note": ""
+   }
+  }
+ }
+}

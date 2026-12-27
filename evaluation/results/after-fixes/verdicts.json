@@ -1,0 +1,105 @@
+{
+ "judged_by": "Claude, one reading against the note; not checked by a second person",
+ "tutor": {
+  "of": "1a2ca97eb377a03659fb38c03ff13eef886a50516226a93b3d2ea86231eeff11",
+  "rows": {
+   "0": {
+    "verdict": "fail",
+    "note": "the right example now, but the answer stops before the result"
+   },
+   "1": {
+    "verdict": "pass",
+    "note": "same example, adds the steps; it opens by talking about the student"
+   },
+   "2": {
+    "verdict": "pass",
+    "note": "definition first, formulas right"
+   }
+  }
+ },
+ "exams": {
+  "of": "5aaddc597b1c09893cde7e96eb5a1c5a2684f287ac6938e7b98e08824913dc16",
+  "rows": {
+   "medium:0": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "medium:1": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "medium:2": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "medium:3": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "medium:4": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "medium:5": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "medium:6": {
+    "verdict": "flawed",
+    "note": "same knowledge as question 4: the exponential tail"
+   },
+   "medium:7": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "medium:8": {
+    "verdict": "flawed",
+    "note": "same knowledge as question 1: a share of a uniform range"
+   },
+   "medium:9": {
+    "verdict": "flawed",
+    "note": "same knowledge as questions 0 and 3: the constant of a density"
+   },
+   "hard:0": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "hard:1": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "hard:2": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "hard:3": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "hard:4": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "hard:5": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "hard:6": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "hard:7": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "hard:8": {
+    "verdict": "flawless",
+    "note": ""
+   },
+   "hard:9": {
+    "verdict": "flawless",
+    "note": "right; the mean shows as 9,9996 because the given probability is rounded"
+   }
+  }
+ }
+}

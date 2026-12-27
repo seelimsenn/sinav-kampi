@@ -25,12 +25,12 @@ A study app for lecture PDFs that runs entirely on your own computer. It teaches
 - **Opens on your desk.** The course you are on, the topic you stopped at with one button back to it, the next one, and the topics you still have wrong answers in. All of it from what you actually did.
 - **Marks the source of every sentence.** "From the note, p. 7" is shown only when the quote is found on that page and a second reading agrees that the quote says it. Point at the sentence and that place of the page lights up. Everything else is marked as added explanation.
 - **Reads a second time the sentences that could turn something round** (a "not", "at least", "the opposite", "grows", "memory" and the like), added explanation included: the wrong event ("fewer than two work" for "fewer than two fail"), a value turned into its reciprocal or complement, a property the thing does not have. What that reading finds false is taken away. The sentence above each step of a calculation is written from the formula alone.
-- **Remembers the conversation.** "I did not get it", "explain more" and "one more example" refer to the last answer, and "example 5" finds that heading and gives the model its whole pages. About an example whose lesson is written, the answer shows the calculation already checked there.
-- **Sets exams** on three levels: easy (recall), medium and hard. Every delivered question has a solution. When fewer questions can be made than asked, it says how many and why.
-- **Writes the calculation questions itself, by code.** For thirteen standard methods (FCFS, SJF, shortest remaining time, priority and round robin scheduling; Bayes, binomial, Poisson, exponential, uniform, polynomial density, discrete distribution, sum of independent variables) the app picks the numbers, computes the answer and every step, and makes the wrong options from real mistakes. They appear at once, need no model and are marked "the app's own question". A topic gets a method only when its title or text names it; a title naming another subject (a normal distribution that mentions the binomial) is not overruled by the text. At most a third of such an exam are questions about ideas, written by the model. The same code puts a worked example of the method under the lesson, marked as not from your note.
+- **Remembers the conversation.** "I did not get it", "explain more" and "one more example" refer to the last answer, and "example 5" finds that heading, or the line inside a section that opens it, and gives the model its whole pages. About an example whose lesson is written, the answer shows the calculation already checked there.
+- **Sets exams** on three levels: easy (recall), medium and hard. Every delivered question has a solution. When fewer questions can be made than asked, it says how many and why. Processes are set out as a table, and a solved schedule is drawn as a strip of time.
+- **Writes the calculation questions itself, by code.** For thirteen standard methods (FCFS, SJF, shortest remaining time, priority and round robin scheduling; Bayes, binomial, Poisson, exponential, uniform, polynomial density, discrete distribution, sum of independent variables) the app picks the numbers, computes the answer and every step, and makes the wrong options from real mistakes. They appear at once, need no model (an exam on a named method starts even when Ollama is off) and are marked "the app's own question". Each method is asked in several ways, 110 kinds in all: a finishing time, an unknown burst time, a newcomer, a conditional probability, a median, an inverse question. One kind never comes twice in a row or more than twice in an exam. A topic gets a method only when its title or text names it; a title naming another subject (a normal distribution that mentions the binomial) is not overruled by the text. At most a third of such an exam are questions about ideas, written by the model. The same code puts a worked example of the method under the lesson, marked as not from your note.
 - **Leaves the rest to the model, and says so.** A note without any of these methods gets model-written questions, each computed by the app and read a second time; on hard there may be few or none, and the app says that the note has too little to calculate.
-- **Lets code decide the arithmetic.** Where the model writes a calculation, it writes expressions, definite integrals included; the app computes them with its own parser (no `eval`), draws them as formulas, and drops a question unless a second solution from the question alone gives the same number. A choice question of the model is kept only when a second reading, which reasons first and does not know the marked option, picks that one and nothing else. When the note prints a result that the computation does not reproduce, the solution says so.
-- **Keeps your mistakes** with their solutions, until you get them right.
+- **Lets code decide the arithmetic.** Where the model writes a calculation, it writes expressions, definite integrals included; the app computes them with its own parser (no `eval`), draws them as formulas, and drops a question unless a second solution from the question alone gives the same number. A choice question of the model is kept only when a second reading, which reasons first and does not know the marked option, picks that one and nothing else, and it is dropped when its wording holds numbers to work with, because no code checks that sum. When the note prints a result that the computation does not reproduce, the solution says so.
+- **Keeps your mistakes** with their solutions. Try one again from the list; it leaves when you get it right.
 - Paper by day and a dark view by night, following the system until you choose. Turkish interface, switchable to English. Keyboard and phone friendly.
 
 ## Install
@@ -63,7 +63,35 @@ Without the embedding model the app still works, with keyword search only. On a 
 
 ## Results
 
-TODO
+Measured on 27 December 2026 with `qwen3.5:9b` on a laptop with 16 GB of memory. The rules were written first, in [evaluation/criteria.md](evaluation/criteria.md). The lesson, tutor and exam numbers come from a second note in `sample/` (three pages on continuous random variables) that was not used while tuning, and every item was read once against the note by Claude, not by a second person. **Most of the targets were missed.**
+
+| | Result | Target |
+|---|---|---|
+| Lessons with nothing wrong | 1 of 5 | |
+| Questions to the tutor | 1 of 3 | |
+| Exam questions delivered | 20 of 20 | at least 9 of 10 |
+| Exam questions with the right marked answer | 18 of 20 | |
+| Exam questions with nothing wrong | 12 of 20 (60 %) | at least 85 % |
+| Exam questions built by code with the right answer | 18 of 18 | |
+| Exam questions written by the model with the right answer | 0 of 2 | |
+
+What went wrong: asked about example 4, the app explained another section; a lesson called a density value a probability; the question under one lesson belonged to another topic; both of the model's exam questions were wrong; and in the medium exam three questions repeated knowledge already asked.
+
+The faults of the tutor, of the question under a lesson and of the model's exam questions were then fixed, together with two small wording faults, and the tutor and the exams were run again **on the same note, which is therefore no longer unseen**:
+
+| After the fixes, same note | Result |
+|---|---|
+| Questions to the tutor | 2 of 3: the right example, but the first answer stops before the result |
+| Medium exam | 10 of 10 delivered, 7 with nothing wrong, 3 repeat knowledge, none wrong |
+| Hard exam | 10 of 10 delivered, 10 with nothing wrong |
+
+The lessons were not run again, and nothing was done about the four faulty sentences in them: they are what the small model writes. The first run is in `evaluation/results/`, the second in `evaluation/results/after-fixes/`; `uv run python evaluation/run.py report` prints the tables of the first with the reason for every verdict, and `--results evaluation/results/after-fixes` those of the second.
+
+**Time.** A lesson took 3 to 7 minutes to be written and checked (the app writes them in the background and shows the sentences as they come), an answer 40 to 110 seconds, an exam of ten 3 to 5 minutes, of which the code-built questions are there at once.
+
+**Search** (47 questions on the first sample note): the right page is among the six passages given to the model for 45 of 47 questions with keyword and meaning search together, 42 with meaning alone and 40 with keywords alone.
+
+**The two second readings** ([review_cases.json](evaluation/review_cases.json)): they stopped 8 of 8 false sentences and none of 10 true ones on these labelled cases. The lessons above show what still passes them.
 
 ## How it works
 
@@ -97,8 +125,9 @@ topic names a known method ─▶ question, steps and wrong options built by cod
 
 ## Limits
 
+- **Do not trust the model's own words without reading the page.** In the test above only one lesson of five had nothing wrong.
 - **The checks are the same small model reading itself.** The code proves a quoted sentence's words are on the page; whether they back it, and whether an added explanation is true, is judged by the model that wrote it. It misses some false sentences and takes away some true ones. Read the highlighted line, and do not learn from added explanation alone.
-- **Code-built questions cover only thirteen methods** of operating systems (scheduling) and probability. They use a handful of story patterns, so after a few exams they read alike; the numbers change, the shape does not. A method is found by name: a slide that teaches it without naming it gets nothing, and one that only mentions it can get it.
+- **Code-built questions cover only thirteen methods** of operating systems (scheduling) and probability. Their stories are few (a waiting bus, a pump, a battery), so after a few exams they read alike. A note with few methods makes an exam that asks the same knowledge in turned-round ways. A method is found by name: a slide that teaches it without naming it gets nothing, and one that only mentions it can get it.
 - **A computed number can answer the wrong question** (model-written calculations). The arithmetic is right by construction; whether it is the arithmetic the question asks for rests on two solutions by one model agreeing.
 - **A topic whose slides are all picture gets no lesson** and no question; the app says so instead of writing from the title.
 - **It is slow on a laptop.** See the times above. The first lesson of a new document shows its sentences as they are written, before they are checked; the rest is prepared in the background. While an exam is being written, a lesson that is not ready yet waits for it.
@@ -106,7 +135,7 @@ topic names a known method ─▶ question, steps and wrong options built by cod
 - **Some files have wrong superscripts inside them.** Certain equation fonts give their small glyphs the wrong code points, so that "x²" arrives as "x(". The app cannot repair this; it names the affected pages above the lesson, the answer and the question, and asks you to check formulas against the page.
 - **No OCR for scanned pages.** They are reported and left out.
 - **One user, one computer.** There are no accounts. Anyone who can open programs on your computer can read `data/`.
-- **Small test.** The numbers below come from two short notes written for this project; they do not promise the same on your PDF.
+- **Small test.** The numbers above come from two short notes written for this project; they do not promise the same on your PDF.
 
 ## Development
 
@@ -115,7 +144,7 @@ uv run pytest
 uv run ruff check .
 ```
 
-The tests do not need a model. Every code-built family is checked on 200 random draws per level by a second road: the numbers are read back from the question's words and the result is worked out another way (the schedule one time unit at a time, the binomial by listing every sequence, integrals by summing strips). `uv run --with playwright python docs/screenshots.py` takes the pictures in this file from the running app (it needs Chrome and Ollama), and `uv run python docs/demo.py` writes the example shown on the opening page.
+The tests do not need a model. Every kind of every code-built family is checked on 200 random draws by a second road: the numbers are read back from the question's words and the result is worked out another way (the schedule one time unit at a time, the binomial by listing every sequence, integrals by summing strips). `uv run --with playwright python docs/screenshots.py` takes the pictures in this file from the running app (it needs Chrome and Ollama), and `uv run python docs/demo.py` writes the example shown on the opening page.
 
 ## Licences
 

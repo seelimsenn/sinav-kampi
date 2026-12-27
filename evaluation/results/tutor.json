@@ -1,0 +1,1687 @@
+{
+ "date": "2026-12-27T03:07:31+00:00",
+ "document": "sample/surekli-degiskenler.pdf",
+ "document_sha256": "35913cc7674d4853d8515caa1464841823da28a008e75287107fea3b23b1bca7",
+ "code_sha256": "3d2d9c2e1f2c6d2fc6baaed039fcc396aa725248050963ac467a88a608c18475",
+ "chat_model": "qwen3.5:9b",
+ "embed_model": "qwen3-embedding:0.6b",
+ "complete": true,
+ "summary": {},
+ "rows": [
+  {
+   "question": "örnek 4 ü anlamadım açıkla",
+   "seconds": 57.7,
+   "events": [
+    "topic",
+    "sentence",
+    "sentence",
+    "formulas",
+    "done"
+   ],
+   "turn": {
+    "id": 1,
+    "document_id": "30dfa593fef550f0d8609ac784c5a632",
+    "question": "örnek 4 ü anlamadım açıkla",
+    "reply": {
+     "status": "answered",
+     "sentences": [
+      {
+       "text": "Bu durumu çözmek için önce verilen değeri standart normal dağılıma uyarlamak adına z değerini hesaplamamız gerekiyor.",
+       "page": null
+      },
+      {
+       "text": "Standart normal dağılım tablosunda $\\Phi(-1)$ değeri verilmediği için simetri özelliği olan $\\Phi(-z) = 1 - \\Phi(z)$ kuralından faydalanılır.",
+       "page": null,
+       "text_parts": [
+        "Standart normal dağılım tablosunda ",
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "Φ"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mo",
+             {},
+             "−"
+            ],
+            [
+             "mn",
+             {},
+             "1"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ],
+        " değeri verilmediği için simetri özelliği olan ",
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "Φ"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mo",
+             {},
+             "−"
+            ],
+            [
+             "mi",
+             {},
+             "z"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ],
+            [
+             "mo",
+             {},
+             "="
+            ],
+            [
+             "mn",
+             {},
+             "1"
+            ],
+            [
+             "mo",
+             {},
+             "−"
+            ],
+            [
+             "mi",
+             {},
+             "Φ"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "z"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ],
+        " kuralından faydalanılır."
+       ]
+      }
+     ],
+     "formulas": [
+      {
+       "latex": "Z = (X - \\mu) / \\sigma",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mi",
+            {},
+            "Z"
+           ],
+           [
+            "mo",
+            {},
+            "="
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "("
+           ],
+           [
+            "mi",
+            {},
+            "X"
+           ],
+           [
+            "mo",
+            {},
+            "−"
+           ],
+           [
+            "mi",
+            {},
+            "μ"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            ")"
+           ],
+           [
+            "mo",
+            {},
+            "/"
+           ],
+           [
+            "mi",
+            {},
+            "σ"
+           ]
+          ]
+         ]
+        ]
+       ],
+       "meaning": "Standartlaştırma formülü",
+       "symbols": [
+        {
+         "latex": "Z",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "Z"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Standartlaştırılmış değişken (z değeri)"
+        },
+        {
+         "latex": "X",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "X"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Rastgele değişkenin aldığı değer"
+        },
+        {
+         "latex": "\\mu",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "μ"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Dağılımın ortalaması"
+        },
+        {
+         "latex": "\\sigma",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "σ"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Dağılımın standart sapması"
+        }
+       ]
+      }
+     ],
+     "solution": null
+    },
+    "topic": 3,
+    "created_at": "2026-12-27T03:05:07.847417+00:00"
+   }
+  },
+  {
+   "question": "daha ayrıntılı açıkla",
+   "seconds": 52.8,
+   "events": [
+    "topic",
+    "sentence",
+    "sentence",
+    "sentence",
+    "sentence",
+    "sentence",
+    "sentence",
+    "formulas",
+    "done"
+   ],
+   "turn": {
+    "id": 2,
+    "document_id": "30dfa593fef550f0d8609ac784c5a632",
+    "question": "daha ayrıntılı açıkla",
+    "reply": {
+     "status": "answered",
+     "sentences": [
+      {
+       "text": "Örnek 4'te bir olayın olasılığını, standart normal dağılım tablosundan bulmak istiyoruz.",
+       "page": null
+      },
+      {
+       "text": "Bu tablo sadece ortalama 0 ve standart sapma 1 olan özel bir dağılım için değerleri verir.",
+       "page": null
+      },
+      {
+       "text": "Örneğin, bir değişkenin z değeri -1 ise, tablodan doğrudan $\\text{tablo}(-1)$ yerine $\\text{tablo}(1)$'i okuyup $1$'den çıkararak doğru sonucu alabiliriz.",
+       "page": null,
+       "text_parts": [
+        "Örneğin, bir değişkenin z değeri -1 ise, tablodan doğrudan ",
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mtext",
+             {},
+             "tablo"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mo",
+             {},
+             "−"
+            ],
+            [
+             "mn",
+             {},
+             "1"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ],
+        " yerine ",
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mtext",
+             {},
+             "tablo"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mn",
+             {},
+             "1"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ],
+        "'i okuyup ",
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mn",
+             {},
+             "1"
+            ]
+           ]
+          ]
+         ]
+        ],
+        "'den çıkararak doğru sonucu alabiliriz."
+       ]
+      },
+      {
+       "text": "Çünkü standart normal dağılım simetriktir ve negatif taraftaki alan, pozitif taraftaki alanın $1$'den farkıdır.",
+       "page": null,
+       "text_parts": [
+        "Çünkü standart normal dağılım simetriktir ve negatif taraftaki alan, pozitif taraftaki alanın ",
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mn",
+             {},
+             "1"
+            ]
+           ]
+          ]
+         ]
+        ],
+        "'den farkıdır."
+       ]
+      },
+      {
+       "text": "Tablolarda genellikle sadece pozitif z değerleri yer aldığı için, negatif bir değer için simetri kuralını kullanmak zorundayız.",
+       "page": null
+      },
+      {
+       "text": "Öğrenciler genellikle simetri kuralını uygularken işaretleri yanlış değiştirerek veya $1$'i çıkarmayı unutarak hata yapar.",
+       "page": null,
+       "text_parts": [
+        "Öğrenciler genellikle simetri kuralını uygularken işaretleri yanlış değiştirerek veya ",
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mn",
+             {},
+             "1"
+            ]
+           ]
+          ]
+         ]
+        ],
+        "'i çıkarmayı unutarak hata yapar."
+       ]
+      }
+     ],
+     "formulas": [
+      {
+       "latex": "$\\Phi(-z) = 1 - \\Phi(z)$",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mi",
+            {},
+            "Φ"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "("
+           ],
+           [
+            "mo",
+            {},
+            "−"
+           ],
+           [
+            "mi",
+            {},
+            "z"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            ")"
+           ],
+           [
+            "mo",
+            {},
+            "="
+           ],
+           [
+            "mn",
+            {},
+            "1"
+           ],
+           [
+            "mo",
+            {},
+            "−"
+           ],
+           [
+            "mi",
+            {},
+            "Φ"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "("
+           ],
+           [
+            "mi",
+            {},
+            "z"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            ")"
+           ]
+          ]
+         ]
+        ]
+       ],
+       "meaning": "Negatif bir z değeri için olasılık, pozitif karşılığının 1'den çıkarılmasıyla bulunur.",
+       "symbols": [
+        {
+         "latex": "$\\Phi$",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "Φ"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Standart normal dağılımın kümülatif dağılım fonksiyonu."
+        },
+        {
+         "latex": "$z$",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "z"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Standartlaştırılmış değişkenin değeri."
+        },
+        {
+         "latex": "$1$",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mn",
+              {},
+              "1"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Toplam olasılık birimi."
+        }
+       ]
+      }
+     ],
+     "solution": null
+    },
+    "topic": 3,
+    "created_at": "2026-12-27T03:06:00.668135+00:00"
+   }
+  },
+  {
+   "question": "düzgün dağılım nedir",
+   "seconds": 91.0,
+   "events": [
+    "topic",
+    "sentence",
+    "sentence",
+    "sentence",
+    "sentence",
+    "sentence",
+    "sentence",
+    "formulas",
+    "source",
+    "source",
+    "source",
+    "source",
+    "source",
+    "source",
+    "done"
+   ],
+   "turn": {
+    "id": 3,
+    "document_id": "30dfa593fef550f0d8609ac784c5a632",
+    "question": "düzgün dağılım nedir",
+    "reply": {
+     "status": "answered",
+     "sentences": [
+      {
+       "text": "Düzgün dağılım, belirli bir aralık içindeki tüm eşit uzunluktaki parçaların aynı olasılığa sahip olduğu bir durumdur.",
+       "page": 2,
+       "quote": "Tanım (düzgün dağılım). a ile b arasındaki her eşit uzunluktaki aralığın olasılığı aynıysa X değişkeni [a, b] üzerinde düzgün dağılımlıdır.",
+       "start": 776,
+       "end": 915,
+       "rects": [
+        {
+         "x": 0.1476205280817585,
+         "y": 0.45162528178082434,
+         "w": 0.7003901297325847,
+         "h": 0.014260788506372801
+        },
+        {
+         "x": 0.1476205280817585,
+         "y": 0.46990201342340265,
+         "w": 0.37708707960131727,
+         "h": 0.014260788506372746
+        }
+       ]
+      },
+      {
+       "text": "Bu dağılımda olasılık yoğunluğu fonksiyonu o aralıkta sabit bir değer alır ve toplam alanın 1 olması için yüksekliği $1 / (b - a)$ olmalıdır.",
+       "page": 2,
+       "quote": "Yoğunluk bu aralıkta sabittir ve alanın 1 olması için yüksekliği 1 / (b − a) olmalıdır.",
+       "start": 917,
+       "end": 1004,
+       "rects": [
+        {
+         "x": 0.1476205280817585,
+         "y": 0.49733079484703036,
+         "w": 0.6536769348739797,
+         "h": 0.014260788506372801
+        }
+       ],
+       "text_parts": [
+        "Bu dağılımda olasılık yoğunluğu fonksiyonu o aralıkta sabit bir değer alır ve toplam alanın 1 olması için yüksekliği ",
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mn",
+             {},
+             "1"
+            ],
+            [
+             "mo",
+             {},
+             "/"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "b"
+            ],
+            [
+             "mo",
+             {},
+             "−"
+            ],
+            [
+             "mi",
+             {},
+             "a"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ],
+        " olmalıdır."
+       ]
+      },
+      {
+       "text": "Bu dağılımın beklenen değeri aralığın ortası olan $(a + b) / 2$, varyansı ise $(b - a)^2 / 12$ formülüyle bulunur.",
+       "page": 2,
+       "quote": "f(x) = 1 / (b − a) E[X] = (a + b) / 2 Var(X) = (b − a)^2 / 12",
+       "start": 1006,
+       "end": 1067,
+       "rects": [
+        {
+         "x": 0.18477092375406223,
+         "y": 0.5213446398969023,
+         "w": 0.12731205046385752,
+         "h": 0.014260788506372801
+        },
+        {
+         "x": 0.1862584816867793,
+         "y": 0.5467244522464966,
+         "w": 0.13511691052991928,
+         "h": 0.014260788506372801
+        },
+        {
+         "x": 0.1862584816867793,
+         "y": 0.5721042645960908,
+         "w": 0.17727094744268304,
+         "h": 0.014260788506372801
+        }
+       ],
+       "text_parts": [
+        "Bu dağılımın beklenen değeri aralığın ortası olan ",
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "a"
+            ],
+            [
+             "mo",
+             {},
+             "+"
+            ],
+            [
+             "mi",
+             {},
+             "b"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ],
+            [
+             "mo",
+             {},
+             "/"
+            ],
+            [
+             "mn",
+             {},
+             "2"
+            ]
+           ]
+          ]
+         ]
+        ],
+        ", varyansı ise ",
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "b"
+            ],
+            [
+             "mo",
+             {},
+             "−"
+            ],
+            [
+             "mi",
+             {},
+             "a"
+            ],
+            [
+             "msup",
+             {},
+             [
+              [
+               "mo",
+               {
+                "stretchy": "false"
+               },
+               ")"
+              ],
+              [
+               "mn",
+               {},
+               "2"
+              ]
+             ]
+            ],
+            [
+             "mo",
+             {},
+             "/"
+            ],
+            [
+             "mn",
+             {},
+             "12"
+            ]
+           ]
+          ]
+         ]
+        ],
+        " formülüyle bulunur."
+       ]
+      },
+      {
+       "text": "Örneğin, bir tramvay durağına 12 dakikada bir gelirse ve yolcu rastgele bir anda gelirse, bekleme süresi 0 ile 12 arasında düzgün dağılır.",
+       "page": 2,
+       "quote": "Bekleme süresi 0 ile 12 arasında düzgün dağılımlıdır.",
+       "start": 1182,
+       "end": 1235,
+       "rects": [
+        {
+         "x": 0.4393950631318893,
+         "y": 0.618492743187708,
+         "w": 0.31391404545116647,
+         "h": 0.014260788506372801
+        },
+        {
+         "x": 0.17853089352911594,
+         "y": 0.6367695110791863,
+         "w": 0.0947016261315114,
+         "h": 0.01426078850637269
+        }
+       ]
+      },
+      {
+       "text": "Bu durumda 9 dakikadan uzun bir bekleme süresinin olasılığı $(12 - 9) / 12 = 0,25$ olarak hesaplanır.",
+       "page": 2,
+       "quote": "9 dakikadan uzun bekleme olasılığı (12 − 9) / 12 = 0,25 olur.",
+       "start": 1236,
+       "end": 1297,
+       "rects": [
+        {
+         "x": 0.278062263861255,
+         "y": 0.6367695110791863,
+         "w": 0.46574187450393445,
+         "h": 0.01426078850637269
+        }
+       ],
+       "text_parts": [
+        "Bu durumda 9 dakikadan uzun bir bekleme süresinin olasılığı ",
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mn",
+             {},
+             "12"
+            ],
+            [
+             "mo",
+             {},
+             "−"
+            ],
+            [
+             "mn",
+             {},
+             "9"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ],
+            [
+             "mo",
+             {},
+             "/"
+            ],
+            [
+             "mn",
+             {},
+             "12"
+            ],
+            [
+             "mo",
+             {},
+             "="
+            ],
+            [
+             "mn",
+             {},
+             "0,25"
+            ]
+           ]
+          ]
+         ]
+        ],
+        " olarak hesaplanır."
+       ]
+      },
+      {
+       "text": "Aynı örnekte beklenen bekleme süresi $(0 + 12) / 2 = 6$ dakika, varyans ise $12^2 / 12 = 12$ bulunur.",
+       "page": 2,
+       "quote": "Beklenen bekleme süresi (0 + 12) / 2 = 6 dakika, varyans 12^2 / 12 = 12 bulunur.",
+       "start": 1298,
+       "end": 1378,
+       "rects": [
+        {
+         "x": 0.748633882565817,
+         "y": 0.6367695110791863,
+         "w": 0.07319963140399444,
+         "h": 0.01426078850637269
+        },
+        {
+         "x": 0.17853089352911594,
+         "y": 0.6550462064728646,
+         "w": 0.5486202449985875,
+         "h": 0.01426078850637269
+        }
+       ],
+       "text_parts": [
+        "Aynı örnekte beklenen bekleme süresi ",
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mn",
+             {},
+             "0"
+            ],
+            [
+             "mo",
+             {},
+             "+"
+            ],
+            [
+             "mn",
+             {},
+             "12"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ],
+            [
+             "mo",
+             {},
+             "/"
+            ],
+            [
+             "mn",
+             {},
+             "2"
+            ],
+            [
+             "mo",
+             {},
+             "="
+            ],
+            [
+             "mn",
+             {},
+             "6"
+            ]
+           ]
+          ]
+         ]
+        ],
+        " dakika, varyans ise ",
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "msup",
+             {},
+             [
+              [
+               "mn",
+               {},
+               "12"
+              ],
+              [
+               "mn",
+               {},
+               "2"
+              ]
+             ]
+            ],
+            [
+             "mo",
+             {},
+             "/"
+            ],
+            [
+             "mn",
+             {},
+             "12"
+            ],
+            [
+             "mo",
+             {},
+             "="
+            ],
+            [
+             "mn",
+             {},
+             "12"
+            ]
+           ]
+          ]
+         ]
+        ],
+        " bulunur."
+       ]
+      }
+     ],
+     "formulas": [
+      {
+       "latex": "f(x) = 1 / (b - a)",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mi",
+            {},
+            "f"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "("
+           ],
+           [
+            "mi",
+            {},
+            "x"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            ")"
+           ],
+           [
+            "mo",
+            {},
+            "="
+           ],
+           [
+            "mn",
+            {},
+            "1"
+           ],
+           [
+            "mo",
+            {},
+            "/"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "("
+           ],
+           [
+            "mi",
+            {},
+            "b"
+           ],
+           [
+            "mo",
+            {},
+            "−"
+           ],
+           [
+            "mi",
+            {},
+            "a"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            ")"
+           ]
+          ]
+         ]
+        ]
+       ],
+       "meaning": "Yoğunluk fonksiyonu",
+       "symbols": [
+        {
+         "latex": "f(x)",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "f"
+             ],
+             [
+              "mo",
+              {
+               "stretchy": "false"
+              },
+              "("
+             ],
+             [
+              "mi",
+              {},
+              "x"
+             ],
+             [
+              "mo",
+              {
+               "stretchy": "false"
+              },
+              ")"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Olasılık yoğunluğu fonksiyonu"
+        },
+        {
+         "latex": "1",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mn",
+              {},
+              "1"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Bir"
+        },
+        {
+         "latex": "b",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "b"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Aralığın üst sınırı"
+        },
+        {
+         "latex": "a",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "a"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Aralığın alt sınırı"
+        },
+        {
+         "latex": "-",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mo",
+              {},
+              "−"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Eksi"
+        }
+       ]
+      },
+      {
+       "latex": "E[X] = (a + b) / 2",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mi",
+            {},
+            "E"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "["
+           ],
+           [
+            "mi",
+            {},
+            "X"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "]"
+           ],
+           [
+            "mo",
+            {},
+            "="
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "("
+           ],
+           [
+            "mi",
+            {},
+            "a"
+           ],
+           [
+            "mo",
+            {},
+            "+"
+           ],
+           [
+            "mi",
+            {},
+            "b"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            ")"
+           ],
+           [
+            "mo",
+            {},
+            "/"
+           ],
+           [
+            "mn",
+            {},
+            "2"
+           ]
+          ]
+         ]
+        ]
+       ],
+       "meaning": "Beklenen değer (ortalama)",
+       "symbols": [
+        {
+         "latex": "E[X]",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "E"
+             ],
+             [
+              "mo",
+              {
+               "stretchy": "false"
+              },
+              "["
+             ],
+             [
+              "mi",
+              {},
+              "X"
+             ],
+             [
+              "mo",
+              {
+               "stretchy": "false"
+              },
+              "]"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Beklenen değer"
+        },
+        {
+         "latex": "a",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "a"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Aralığın alt sınırı"
+        },
+        {
+         "latex": "+",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mo",
+              {},
+              "+"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Toplama"
+        },
+        {
+         "latex": "b",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "b"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Aralığın üst sınırı"
+        },
+        {
+         "latex": "/",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mo",
+              {},
+              "/"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "Bölme"
+        },
+        {
+         "latex": "2",
+         "tree": [
+          "math",
+          {
+           "display": "block"
+          },
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mn",
+              {},
+              "2"
+             ]
+            ]
+           ]
+          ]
+         ],
+         "meaning": "İki"
+        }
+       ]
+      }
+     ],
+     "solution": null
+    },
+    "topic": 4,
+    "created_at": "2026-12-27T03:07:31.646672+00:00"
+   }
+  }
+ ]
+}

@@ -1,0 +1,6562 @@
+{
+ "date": "2026-12-27T04:07:27+00:00",
+ "document": "sample/surekli-degiskenler.pdf",
+ "document_sha256": "35913cc7674d4853d8515caa1464841823da28a008e75287107fea3b23b1bca7",
+ "code_sha256": "3f4ecbfe3a8dffefb44fec69a319a7f07dd1c6ba4e30b8f15e021e19e865a79d",
+ "chat_model": "qwen3.5:9b",
+ "embed_model": "qwen3-embedding:0.6b",
+ "asked": 10,
+ "complete": true,
+ "summary": {},
+ "rows": [
+  {
+   "level": "medium",
+   "seconds": 181.3,
+   "rejected": {
+    "bad_output": 2,
+    "unchecked_sum": 2,
+    "bad_options": 1
+   },
+   "questions": [
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "medium",
+     "topic": "Olasılık yoğunluk fonksiyonu",
+     "prompt": "X sürekli rastgele değişkeninin yoğunluk fonksiyonu 0 ≤ x ≤ 5 için f(x) = C·x², diğer yerlerde 0'dır. P(2 < X < 3,75) kaçtır?",
+     "options": [
+      "0,936",
+      "0,35",
+      "0,4219",
+      "0,3579"
+     ],
+     "shown": [],
+     "answer": "0,3579",
+     "steps": [
+      {
+       "say": "Toplam alan",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "msubsup",
+              {},
+              [
+               [
+                "mo",
+                {},
+                "∫"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0"
+                 ]
+                ]
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "5"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "msup",
+              {},
+              [
+               [
+                "mi",
+                {},
+                "x"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "2"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mi",
+              {},
+              "d"
+             ],
+             [
+              "mi",
+              {},
+              "x"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "41,6667"
+      },
+      {
+       "say": "Alan 1 olmalı",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "1"
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "41,6667"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,024"
+      },
+      {
+       "say": "P(2 < X < 3,75)",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "msubsup",
+              {},
+              [
+               [
+                "mo",
+                {},
+                "∫"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "2"
+                 ]
+                ]
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "3,75"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "0,024"
+               ],
+               [
+                "mo",
+                {},
+                "⋅"
+               ],
+               [
+                "msup",
+                {},
+                [
+                 [
+                  "mi",
+                  {},
+                  "x"
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "2"
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mi",
+              {},
+              "d"
+             ],
+             [
+              "mi",
+              {},
+              "x"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,3579",
+       "say_parts": [
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mn",
+             {},
+             "2"
+            ],
+            [
+             "mo",
+             {},
+             "<"
+            ],
+            [
+             "mi",
+             {},
+             "X"
+            ],
+            [
+             "mo",
+             {},
+             "<"
+            ],
+            [
+             "mn",
+             {},
+             "3,75"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "notes": {
+      "0,4219": "Alt sınırı unutmak",
+      "0,936": "Üst sınırı unutmak",
+      "0,35": "Dağılımı düzgün sanmak"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 1,
+      "start": 1016,
+      "end": 1240,
+      "quote": "Yoğunluk fonksiyonunun iki koşulu. Bir f fonksiyonunun yoğunluk olabilmesi için hiçbir yerde negatif olmaması ve altındaki toplam alanın 1 olması gerekir. P(a < X < b) olasılığı, f grafiğinin a ile b arasında kalan alanıdır:",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.5175567385907675,
+        "w": 0.6626022312034663,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.5358334702333457,
+        "w": 0.5803033551633371,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.56121328258294,
+        "w": 0.50492078273456,
+        "h": 0.014260788506372801
+       }
+      ]
+     },
+     "position": 0,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "X sürekli rastgele değişkeninin yoğunluk fonksiyonu 0 ≤ x ≤ 5 için f(x) = C·x², diğer yerlerde 0'dır. ",
+       [
+        "math",
+        {
+         "display": "inline"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mi",
+            {},
+            "P"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "("
+           ],
+           [
+            "mn",
+            {},
+            "2"
+           ],
+           [
+            "mo",
+            {},
+            "<"
+           ],
+           [
+            "mi",
+            {},
+            "X"
+           ],
+           [
+            "mo",
+            {},
+            "<"
+           ],
+           [
+            "mn",
+            {},
+            "3,75"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            ")"
+           ]
+          ]
+         ]
+        ]
+       ],
+       " kaçtır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "0,936"
+      ],
+      [
+       "0,35"
+      ],
+      [
+       "0,4219"
+      ],
+      [
+       "0,3579"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "medium",
+     "topic": "Düzgün dağılım",
+     "prompt": "Bir otobüsü bekleme süresi (dakika) [1, 25] aralığında düzgün dağılıyor. Bekleme süresinin 2 ile 13 dakika arasında olma olasılığı kaçtır?",
+     "options": [
+      "0,5",
+      "0,4583",
+      "0,44",
+      "0,5417"
+     ],
+     "shown": [],
+     "answer": "0,4583",
+     "steps": [
+      {
+       "say": "Aralığın uzunluğu",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mn",
+              {},
+              "25"
+             ],
+             [
+              "mo",
+              {},
+              "−"
+             ],
+             [
+              "mn",
+              {},
+              "1"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "24"
+      },
+      {
+       "say": "İstenen parçanın oranı",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "13"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "−"
+                 ],
+                 [
+                  "mn",
+                  {},
+                  "2"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "24"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,4583"
+      }
+     ],
+     "notes": {
+      "0,5417": "Tümleyeni hesaplamak",
+      "0,5": "Alt sınırı unutmak",
+      "0,44": "Aralığın alt ucunu unutmak"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 2,
+      "start": 776,
+      "end": 915,
+      "quote": "Tanım (düzgün dağılım). a ile b arasındaki her eşit uzunluktaki aralığın olasılığı aynıysa X değişkeni [a, b] üzerinde düzgün dağılımlıdır.",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.45162528178082434,
+        "w": 0.7003901297325847,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.46990201342340265,
+        "w": 0.37708707960131727,
+        "h": 0.014260788506372746
+       }
+      ]
+     },
+     "position": 1,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "Bir otobüsü bekleme süresi (dakika) [1, 25] aralığında düzgün dağılıyor. Bekleme süresinin 2 ile 13 dakika arasında olma olasılığı kaçtır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "0,5"
+      ],
+      [
+       "0,4583"
+      ],
+      [
+       "0,44"
+      ],
+      [
+       "0,5417"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "medium",
+     "topic": "Üstel dağılım",
+     "prompt": "Bir pilin ömrü ortalaması 4 ay olan üstel dağılıma uyuyor. Ömrün 8 ile 20 ay arasında olma olasılığı kaçtır?",
+     "options": [
+      "0,0498",
+      "0,9933",
+      "0,1286",
+      "0,1353"
+     ],
+     "shown": [],
+     "answer": "0,1286",
+     "steps": [
+      {
+       "say": "P(X > 8)",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "msup",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "e"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mfrac",
+                {},
+                [
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mrow",
+                    {},
+                    [
+                     [
+                      "mo",
+                      {},
+                      "−"
+                     ],
+                     [
+                      "mn",
+                      {},
+                      "8"
+                     ]
+                    ]
+                   ]
+                  ]
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "4"
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,1353",
+       "say_parts": [
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "X"
+            ],
+            [
+             "mo",
+             {},
+             ">"
+            ],
+            [
+             "mn",
+             {},
+             "8"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "say": "P(X > 20)",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "msup",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "e"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mfrac",
+                {},
+                [
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mrow",
+                    {},
+                    [
+                     [
+                      "mo",
+                      {},
+                      "−"
+                     ],
+                     [
+                      "mn",
+                      {},
+                      "20"
+                     ]
+                    ]
+                   ]
+                  ]
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "4"
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,006738",
+       "say_parts": [
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "X"
+            ],
+            [
+             "mo",
+             {},
+             ">"
+            ],
+            [
+             "mn",
+             {},
+             "20"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "say": "Farkı al",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mn",
+              {},
+              "0,1353"
+             ],
+             [
+              "mo",
+              {},
+              "−"
+             ],
+             [
+              "mn",
+              {},
+              "0,006738"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,1286"
+      }
+     ],
+     "notes": {
+      "0,1353": "Üst sınırı unutmak",
+      "0,9933": "Alt sınırı unutmak",
+      "0,0498": "Farkın süresini kullanmak"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 2,
+      "start": 1397,
+      "end": 1680,
+      "quote": "Üstel dağılım, sıradaki olayı ne kadar bekleyeceğimizi anlatmak için kullanılır: bir danışma masasına gelecek sonraki telefon ya da bir sensörün vereceği sonraki uyarı gibi. Parametresi λ, birim zamanda ortalama kaç olay olduğunu söyler; iki olay arasındaki ortalama süre 1 / λ olur.",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7350287700269735,
+        "w": 0.644287827660247,
+        "h": 0.014424687907845457
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7534694554443745,
+        "w": 0.6999841990835892,
+        "h": 0.01426077038192275
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7717462233358529,
+        "w": 0.6683012042691758,
+        "h": 0.01426077038192275
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7900229187295311,
+        "w": 0.18836001100777247,
+        "h": 0.01426077038192275
+       }
+      ]
+     },
+     "position": 2,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "Bir pilin ömrü ortalaması 4 ay olan üstel dağılıma uyuyor. Ömrün 8 ile 20 ay arasında olma olasılığı kaçtır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "0,0498"
+      ],
+      [
+       "0,9933"
+      ],
+      [
+       "0,1286"
+      ],
+      [
+       "0,1353"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "medium",
+     "topic": "Olasılık yoğunluk fonksiyonu",
+     "prompt": "X sürekli rastgele değişkeninin yoğunluk fonksiyonu 0 ≤ x ≤ 1 için f(x) = C·x², diğer yerlerde 0'dır. P(X > 0,4) kaçtır?",
+     "options": [
+      "0,936",
+      "0,48",
+      "0,064",
+      "0,312"
+     ],
+     "shown": [],
+     "answer": "0,936",
+     "steps": [
+      {
+       "say": "Toplam alan",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "msubsup",
+              {},
+              [
+               [
+                "mo",
+                {},
+                "∫"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0"
+                 ]
+                ]
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "1"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "msup",
+              {},
+              [
+               [
+                "mi",
+                {},
+                "x"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "2"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mi",
+              {},
+              "d"
+             ],
+             [
+              "mi",
+              {},
+              "x"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,3333"
+      },
+      {
+       "say": "Alan 1 olmalı",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "1"
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "0,3333"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "3"
+      },
+      {
+       "say": "P(X > 0,4)",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "msubsup",
+              {},
+              [
+               [
+                "mo",
+                {},
+                "∫"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0,4"
+                 ]
+                ]
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "1"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "3"
+               ],
+               [
+                "mo",
+                {},
+                "⋅"
+               ],
+               [
+                "msup",
+                {},
+                [
+                 [
+                  "mi",
+                  {},
+                  "x"
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "2"
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mi",
+              {},
+              "d"
+             ],
+             [
+              "mi",
+              {},
+              "x"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,936",
+       "say_parts": [
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "X"
+            ],
+            [
+             "mo",
+             {},
+             ">"
+            ],
+            [
+             "mn",
+             {},
+             "0,4"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "notes": {
+      "0,064": "Yanlış tarafın alanını almak",
+      "0,312": "C sabitini unutmak",
+      "0,48": "Yoğunluk değerini olasılık sanmak"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 1,
+      "start": 1016,
+      "end": 1240,
+      "quote": "Yoğunluk fonksiyonunun iki koşulu. Bir f fonksiyonunun yoğunluk olabilmesi için hiçbir yerde negatif olmaması ve altındaki toplam alanın 1 olması gerekir. P(a < X < b) olasılığı, f grafiğinin a ile b arasında kalan alanıdır:",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.5175567385907675,
+        "w": 0.6626022312034663,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.5358334702333457,
+        "w": 0.5803033551633371,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.56121328258294,
+        "w": 0.50492078273456,
+        "h": 0.014260788506372801
+       }
+      ]
+     },
+     "position": 3,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "X sürekli rastgele değişkeninin yoğunluk fonksiyonu 0 ≤ x ≤ 1 için f(x) = C·x², diğer yerlerde 0'dır. ",
+       [
+        "math",
+        {
+         "display": "inline"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mi",
+            {},
+            "P"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "("
+           ],
+           [
+            "mi",
+            {},
+            "X"
+           ],
+           [
+            "mo",
+            {},
+            ">"
+           ],
+           [
+            "mn",
+            {},
+            "0,4"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            ")"
+           ]
+          ]
+         ]
+        ]
+       ],
+       " kaçtır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "0,936"
+      ],
+      [
+       "0,48"
+      ],
+      [
+       "0,064"
+      ],
+      [
+       "0,312"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "medium",
+     "topic": "Üstel dağılım",
+     "prompt": "Bir pilin ömrü ortalaması 4 ay olan üstel dağılıma uyuyor. 14 aydan önce bozulma olasılığı kaçtır?",
+     "options": [
+      "0,007549",
+      "0,2485",
+      "0,0302",
+      "0,9698"
+     ],
+     "shown": [],
+     "answer": "0,9698",
+     "steps": [
+      {
+       "say": "P(X < t) = 1 − e^(−t/ortalama)",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mn",
+              {},
+              "1"
+             ],
+             [
+              "mo",
+              {},
+              "−"
+             ],
+             [
+              "msup",
+              {},
+              [
+               [
+                "mi",
+                {},
+                "e"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mfrac",
+                  {},
+                  [
+                   [
+                    "mrow",
+                    {},
+                    [
+                     [
+                      "mrow",
+                      {},
+                      [
+                       [
+                        "mo",
+                        {},
+                        "−"
+                       ],
+                       [
+                        "mn",
+                        {},
+                        "14"
+                       ]
+                      ]
+                     ]
+                    ]
+                   ],
+                   [
+                    "mrow",
+                    {},
+                    [
+                     [
+                      "mn",
+                      {},
+                      "4"
+                     ]
+                    ]
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,9698",
+       "say_parts": [
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "X"
+            ],
+            [
+             "mo",
+             {},
+             "<"
+            ],
+            [
+             "mi",
+             {},
+             "t"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ],
+        " = 1 − e^(−t/ortalama)"
+       ]
+      }
+     ],
+     "notes": {
+      "0,0302": "Tümleyeni almayı unutmak",
+      "0,007549": "Yoğunluk değerini vermek",
+      "0,2485": "Üssü ters kurmak"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 2,
+      "start": 1397,
+      "end": 1680,
+      "quote": "Üstel dağılım, sıradaki olayı ne kadar bekleyeceğimizi anlatmak için kullanılır: bir danışma masasına gelecek sonraki telefon ya da bir sensörün vereceği sonraki uyarı gibi. Parametresi λ, birim zamanda ortalama kaç olay olduğunu söyler; iki olay arasındaki ortalama süre 1 / λ olur.",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7350287700269735,
+        "w": 0.644287827660247,
+        "h": 0.014424687907845457
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7534694554443745,
+        "w": 0.6999841990835892,
+        "h": 0.01426077038192275
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7717462233358529,
+        "w": 0.6683012042691758,
+        "h": 0.01426077038192275
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7900229187295311,
+        "w": 0.18836001100777247,
+        "h": 0.01426077038192275
+       }
+      ]
+     },
+     "position": 4,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "Bir pilin ömrü ortalaması 4 ay olan üstel dağılıma uyuyor. 14 aydan önce bozulma olasılığı kaçtır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "0,007549"
+      ],
+      [
+       "0,2485"
+      ],
+      [
+       "0,0302"
+      ],
+      [
+       "0,9698"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "medium",
+     "topic": "Düzgün dağılım",
+     "prompt": "Bir otobüsü bekleme süresi (dakika) [15, 45] aralığında düzgün dağılıyor. Bekleme süresine X dersek Var(X) kaçtır?",
+     "options": [
+      "75",
+      "2,5",
+      "300",
+      "8,6603"
+     ],
+     "shown": [],
+     "answer": "75",
+     "steps": [
+      {
+       "say": "Düzgün dağılımın varyansı: (b − a)² / 12",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "msup",
+                {},
+                [
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mo",
+                    {},
+                    "("
+                   ],
+                   [
+                    "mrow",
+                    {},
+                    [
+                     [
+                      "mn",
+                      {},
+                      "45"
+                     ],
+                     [
+                      "mo",
+                      {},
+                      "−"
+                     ],
+                     [
+                      "mn",
+                      {},
+                      "15"
+                     ]
+                    ]
+                   ],
+                   [
+                    "mo",
+                    {},
+                    ")"
+                   ]
+                  ]
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "2"
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "12"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "75"
+      }
+     ],
+     "notes": {
+      "2,5": "Uzunluğun karesini almamak",
+      "8,6603": "Standart sapmayı vermek",
+      "300": "Fark yerine toplamı kullanmak"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 2,
+      "start": 776,
+      "end": 915,
+      "quote": "Tanım (düzgün dağılım). a ile b arasındaki her eşit uzunluktaki aralığın olasılığı aynıysa X değişkeni [a, b] üzerinde düzgün dağılımlıdır.",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.45162528178082434,
+        "w": 0.7003901297325847,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.46990201342340265,
+        "w": 0.37708707960131727,
+        "h": 0.014260788506372746
+       }
+      ]
+     },
+     "position": 5,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "Bir otobüsü bekleme süresi (dakika) [15, 45] aralığında düzgün dağılıyor. Bekleme süresine X dersek ",
+       [
+        "math",
+        {
+         "display": "inline"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mi",
+              {
+               "mathvariant": "normal"
+              },
+              "V"
+             ],
+             [
+              "mi",
+              {
+               "mathvariant": "normal"
+              },
+              "a"
+             ],
+             [
+              "mi",
+              {
+               "mathvariant": "normal"
+              },
+              "r"
+             ]
+            ]
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "("
+           ],
+           [
+            "mi",
+            {},
+            "X"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            ")"
+           ]
+          ]
+         ]
+        ]
+       ],
+       " kaçtır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "75"
+      ],
+      [
+       "2,5"
+      ],
+      [
+       "300"
+      ],
+      [
+       "8,6603"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "medium",
+     "topic": "Üstel dağılım",
+     "prompt": "Bir sensörün ömrü ortalaması 8 ay olan üstel dağılıma uyuyor. En az 7 ay çalışma olasılığı kaçtır?",
+     "options": [
+      "0,3189",
+      "0,4169",
+      "0,5831",
+      "0,0521"
+     ],
+     "shown": [],
+     "answer": "0,4169",
+     "steps": [
+      {
+       "say": "Oran parametresi",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "1"
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "8"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,125"
+      },
+      {
+       "say": "P(X > t)",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "msup",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "e"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mo",
+                    {},
+                    "("
+                   ],
+                   [
+                    "mrow",
+                    {},
+                    [
+                     [
+                      "mo",
+                      {},
+                      "−"
+                     ],
+                     [
+                      "mn",
+                      {},
+                      "0,125"
+                     ]
+                    ]
+                   ],
+                   [
+                    "mo",
+                    {},
+                    ")"
+                   ]
+                  ]
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "⋅"
+                 ],
+                 [
+                  "mn",
+                  {},
+                  "7"
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,4169",
+       "say_parts": [
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "X"
+            ],
+            [
+             "mo",
+             {},
+             ">"
+            ],
+            [
+             "mi",
+             {},
+             "t"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "notes": {
+      "0,5831": "Tümleyeni hesaplamak",
+      "0,0521": "Yoğunluk değerini olasılık sanmak",
+      "0,3189": "Üssü ters kurmak"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 2,
+      "start": 1397,
+      "end": 1680,
+      "quote": "Üstel dağılım, sıradaki olayı ne kadar bekleyeceğimizi anlatmak için kullanılır: bir danışma masasına gelecek sonraki telefon ya da bir sensörün vereceği sonraki uyarı gibi. Parametresi λ, birim zamanda ortalama kaç olay olduğunu söyler; iki olay arasındaki ortalama süre 1 / λ olur.",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7350287700269735,
+        "w": 0.644287827660247,
+        "h": 0.014424687907845457
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7534694554443745,
+        "w": 0.6999841990835892,
+        "h": 0.01426077038192275
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7717462233358529,
+        "w": 0.6683012042691758,
+        "h": 0.01426077038192275
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7900229187295311,
+        "w": 0.18836001100777247,
+        "h": 0.01426077038192275
+       }
+      ]
+     },
+     "position": 6,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "Bir sensörün ömrü ortalaması 8 ay olan üstel dağılıma uyuyor. En az 7 ay çalışma olasılığı kaçtır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "0,3189"
+      ],
+      [
+       "0,4169"
+      ],
+      [
+       "0,5831"
+      ],
+      [
+       "0,0521"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "choice",
+     "level": "medium",
+     "topic": "Beklenen değer ve varyans",
+     "prompt": "Bir mühendislik uygulamasında, bir sistemin çalışma süresinin yoğunluk fonksiyonu verildiğinde, bu sürenin dağılımın ağırlık merkezi olan beklenen değer ile, değerlerin bu merkezden ne kadar yayıldığını gösteren varyans arasındaki temel fark nedir?",
+     "options": [
+      "Varyans dağılımın ağırlık merkezini gösterirken, beklenen değer değerlerin merkezden uzaklığını ölçer ve birimi büyüklüktür",
+      "Beklenen değer değerlerin merkezden uzaklığını ölçerken, varyans dağılımın ağırlık merkezini belirler ve birimi büyüklüğün karesidir",
+      "Her iki ölçü de dağılımın ağırlık merkezini gösterir ancak varyansın birimi büyüklüğün karesi iken beklenen değerin birimi büyüklüktür",
+      "Beklenen değer dağılımın ağırlık merkezidirken, varyans değerlerin bu merkezden ne kadar uzağa yayıldığını ölçer ve birimi büyüklüğün karesidir"
+     ],
+     "shown": [],
+     "answer": "Beklenen değer dağılımın ağırlık merkezidirken, varyans değerlerin bu merkezden ne kadar uzağa yayıldığını ölçer ve birimi büyüklüğün karesidir",
+     "steps": [],
+     "notes": {},
+     "explanation": "Beklenen değer, dağılımın ağırlık merkezini temsil ederken, varyans bu merkez etrafındaki yayılmayı (dağılımı) ölçen bir istatistiktir.",
+     "evidence": {
+      "page": 2,
+      "start": 391,
+      "end": 555,
+      "quote": "Beklenen değer dağılımın ağırlık merkezidir. Varyans ise değerlerin bu merkezden ne kadar uzağa yayıldığını ölçer ve birimi, ölçülen büyüklüğün biriminin karesidir.",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.28853687694846897,
+        "w": 0.6716048891582791,
+        "h": 0.014260752257472753
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.30681364483994733,
+        "w": 0.626823376659298,
+        "h": 0.014260752257472753
+       }
+      ]
+     },
+     "position": 7,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "Bir mühendislik uygulamasında, bir sistemin çalışma süresinin yoğunluk fonksiyonu verildiğinde, bu sürenin dağılımın ağırlık merkezi olan beklenen değer ile, değerlerin bu merkezden ne kadar yayıldığını gösteren varyans arasındaki temel fark nedir?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "Varyans dağılımın ağırlık merkezini gösterirken, beklenen değer değerlerin merkezden uzaklığını ölçer ve birimi büyüklüktür"
+      ],
+      [
+       "Beklenen değer değerlerin merkezden uzaklığını ölçerken, varyans dağılımın ağırlık merkezini belirler ve birimi büyüklüğün karesidir"
+      ],
+      [
+       "Her iki ölçü de dağılımın ağırlık merkezini gösterir ancak varyansın birimi büyüklüğün karesi iken beklenen değerin birimi büyüklüktür"
+      ],
+      [
+       "Beklenen değer dağılımın ağırlık merkezidirken, varyans değerlerin bu merkezden ne kadar uzağa yayıldığını ölçer ve birimi büyüklüğün karesidir"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "medium",
+     "topic": "Düzgün dağılım",
+     "prompt": "Bir otobüsü bekleme süresi (dakika) [20, 40] aralığında düzgün dağılıyor. 25 dakikadan uzun bekleme olasılığı kaçtır?",
+     "options": [
+      "0,375",
+      "0,625",
+      "0,25",
+      "0,75"
+     ],
+     "shown": [],
+     "answer": "0,75",
+     "steps": [
+      {
+       "say": "Kalan parçanın oranı",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "40"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "−"
+                 ],
+                 [
+                  "mn",
+                  {},
+                  "25"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "40"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "−"
+                 ],
+                 [
+                  "mn",
+                  {},
+                  "20"
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,75"
+      }
+     ],
+     "notes": {
+      "0,25": "Tümleyeni hesaplamak",
+      "0,375": "Aralığın alt ucunu unutmak",
+      "0,625": "Oranı ters kurmak"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 2,
+      "start": 776,
+      "end": 915,
+      "quote": "Tanım (düzgün dağılım). a ile b arasındaki her eşit uzunluktaki aralığın olasılığı aynıysa X değişkeni [a, b] üzerinde düzgün dağılımlıdır.",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.45162528178082434,
+        "w": 0.7003901297325847,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.46990201342340265,
+        "w": 0.37708707960131727,
+        "h": 0.014260788506372746
+       }
+      ]
+     },
+     "position": 8,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "Bir otobüsü bekleme süresi (dakika) [20, 40] aralığında düzgün dağılıyor. 25 dakikadan uzun bekleme olasılığı kaçtır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "0,375"
+      ],
+      [
+       "0,625"
+      ],
+      [
+       "0,25"
+      ],
+      [
+       "0,75"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "medium",
+     "topic": "Olasılık yoğunluk fonksiyonu",
+     "prompt": "X sürekli rastgele değişkeninin yoğunluk fonksiyonu 0 ≤ x ≤ 4 için f(x) = C·x, diğer yerlerde 0'dır. C sabiti kaçtır?",
+     "options": [
+      "0,25",
+      "0,125",
+      "8",
+      "0,0625"
+     ],
+     "shown": [],
+     "answer": "0,125",
+     "steps": [
+      {
+       "say": "Toplam alan",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "msubsup",
+              {},
+              [
+               [
+                "mo",
+                {},
+                "∫"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0"
+                 ]
+                ]
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "4"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mi",
+              {},
+              "x"
+             ],
+             [
+              "mi",
+              {},
+              "d"
+             ],
+             [
+              "mi",
+              {},
+              "x"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "8"
+      },
+      {
+       "say": "Alan 1 olmalı",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "1"
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "8"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,125"
+      }
+     ],
+     "notes": {
+      "8": "Tersini almayı unutmak",
+      "0,25": "Dağılımı düzgün sanmak",
+      "0,0625": "İntegralde katsayıyı kaçırmak"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 1,
+      "start": 1016,
+      "end": 1240,
+      "quote": "Yoğunluk fonksiyonunun iki koşulu. Bir f fonksiyonunun yoğunluk olabilmesi için hiçbir yerde negatif olmaması ve altındaki toplam alanın 1 olması gerekir. P(a < X < b) olasılığı, f grafiğinin a ile b arasında kalan alanıdır:",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.5175567385907675,
+        "w": 0.6626022312034663,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.5358334702333457,
+        "w": 0.5803033551633371,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.56121328258294,
+        "w": 0.50492078273456,
+        "h": 0.014260788506372801
+       }
+      ]
+     },
+     "position": 9,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "X sürekli rastgele değişkeninin yoğunluk fonksiyonu 0 ≤ x ≤ 4 için f(x) = C·x, diğer yerlerde 0'dır. C sabiti kaçtır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "0,25"
+      ],
+      [
+       "0,125"
+      ],
+      [
+       "8"
+      ],
+      [
+       "0,0625"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "level": "hard",
+   "seconds": 155.1,
+   "rejected": {
+    "unchecked_sum": 4,
+    "bad_options": 2
+   },
+   "questions": [
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "hard",
+     "topic": "Üstel dağılım",
+     "prompt": "Bir cihazın ömrü ortalaması 12 ay olan üstel dağılıma uyuyor. Üretici, cihazların %25 kadarının hâlâ çalıştığı süreyi garanti süresi olarak açıklayacak. Bu süre kaç aydır?",
+     "options": [
+      "16,6355",
+      "3,4522",
+      "9",
+      "3"
+     ],
+     "shown": [],
+     "answer": "16,6355",
+     "steps": [
+      {
+       "say": "e^(−t/12) = 0,25 denkleminde iki tarafın doğal logaritması −t/12 eder",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "ln"
+             ],
+             [
+              "mo",
+              {},
+              "("
+             ],
+             [
+              "mn",
+              {},
+              "0,25"
+             ],
+             [
+              "mo",
+              {},
+              ")"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "−1,3863"
+      },
+      {
+       "say": "t için çöz",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mn",
+              {},
+              "0"
+             ],
+             [
+              "mo",
+              {},
+              "−"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "12"
+               ],
+               [
+                "mo",
+                {},
+                "⋅"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mo",
+                  {},
+                  "("
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mo",
+                    {},
+                    "−"
+                   ],
+                   [
+                    "mn",
+                    {},
+                    "1,3863"
+                   ]
+                  ]
+                 ],
+                 [
+                  "mo",
+                  {},
+                  ")"
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "16,6355"
+      }
+     ],
+     "notes": {
+      "3,4522": "Tümleyeni kullanmak",
+      "3": "Ortalamayı oranla çarpmak",
+      "9": "Ortalamayı kalanla çarpmak"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 2,
+      "start": 1397,
+      "end": 1680,
+      "quote": "Üstel dağılım, sıradaki olayı ne kadar bekleyeceğimizi anlatmak için kullanılır: bir danışma masasına gelecek sonraki telefon ya da bir sensörün vereceği sonraki uyarı gibi. Parametresi λ, birim zamanda ortalama kaç olay olduğunu söyler; iki olay arasındaki ortalama süre 1 / λ olur.",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7350287700269735,
+        "w": 0.644287827660247,
+        "h": 0.014424687907845457
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7534694554443745,
+        "w": 0.6999841990835892,
+        "h": 0.01426077038192275
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7717462233358529,
+        "w": 0.6683012042691758,
+        "h": 0.01426077038192275
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7900229187295311,
+        "w": 0.18836001100777247,
+        "h": 0.01426077038192275
+       }
+      ]
+     },
+     "position": 0,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "Bir cihazın ömrü ortalaması 12 ay olan üstel dağılıma uyuyor. Üretici, cihazların %25 kadarının hâlâ çalıştığı süreyi garanti süresi olarak açıklayacak. Bu süre kaç aydır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "16,6355"
+      ],
+      [
+       "3,4522"
+      ],
+      [
+       "9"
+      ],
+      [
+       "3"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "hard",
+     "topic": "Düzgün dağılım",
+     "prompt": "Bir otobüsü bekleme süresi (dakika) [1, 31] aralığında düzgün dağılıyor. Yolcuların %20 kadarı kaç dakikadan uzun bekler?",
+     "options": [
+      "16",
+      "6,2",
+      "7",
+      "25"
+     ],
+     "shown": [],
+     "answer": "25",
+     "steps": [
+      {
+       "say": "Aralığın uzunluğu",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mn",
+              {},
+              "31"
+             ],
+             [
+              "mo",
+              {},
+              "−"
+             ],
+             [
+              "mn",
+              {},
+              "1"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "30"
+      },
+      {
+       "say": "P(X > t) = (b − t) / L denkleminden t",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mn",
+              {},
+              "31"
+             ],
+             [
+              "mo",
+              {},
+              "−"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "0,2"
+               ],
+               [
+                "mo",
+                {},
+                "⋅"
+               ],
+               [
+                "mn",
+                {},
+                "30"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "25",
+       "say_parts": [
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "X"
+            ],
+            [
+             "mo",
+             {},
+             ">"
+            ],
+            [
+             "mi",
+             {},
+             "t"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ],
+        " = (b − t) / L denkleminden t"
+       ]
+      }
+     ],
+     "notes": {
+      "7": "Alttan saymak (P(X < t))",
+      "6,2": "Üst sınırı oranla çarpmak",
+      "16": "Ortalamayı vermek"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 2,
+      "start": 776,
+      "end": 915,
+      "quote": "Tanım (düzgün dağılım). a ile b arasındaki her eşit uzunluktaki aralığın olasılığı aynıysa X değişkeni [a, b] üzerinde düzgün dağılımlıdır.",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.45162528178082434,
+        "w": 0.7003901297325847,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.46990201342340265,
+        "w": 0.37708707960131727,
+        "h": 0.014260788506372746
+       }
+      ]
+     },
+     "position": 1,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "Bir otobüsü bekleme süresi (dakika) [1, 31] aralığında düzgün dağılıyor. Yolcuların %20 kadarı kaç dakikadan uzun bekler?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "16"
+      ],
+      [
+       "6,2"
+      ],
+      [
+       "7"
+      ],
+      [
+       "25"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "hard",
+     "topic": "Olasılık yoğunluk fonksiyonu",
+     "prompt": "X sürekli rastgele değişkeninin yoğunluk fonksiyonu 0 ≤ x ≤ 2 için f(x) = C·x, diğer yerlerde 0'dır. Var(X) kaçtır?",
+     "options": [
+      "0,2222",
+      "0,4714",
+      "0,6667",
+      "2"
+     ],
+     "shown": [],
+     "answer": "0,2222",
+     "steps": [
+      {
+       "say": "Toplam alan",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "msubsup",
+              {},
+              [
+               [
+                "mo",
+                {},
+                "∫"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0"
+                 ]
+                ]
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "2"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mi",
+              {},
+              "x"
+             ],
+             [
+              "mi",
+              {},
+              "d"
+             ],
+             [
+              "mi",
+              {},
+              "x"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "2"
+      },
+      {
+       "say": "Alan 1 olmalı",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "1"
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "2"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,5"
+      },
+      {
+       "say": "Beklenen değer E[X]",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "msubsup",
+              {},
+              [
+               [
+                "mo",
+                {},
+                "∫"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0"
+                 ]
+                ]
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "2"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0,5"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "⋅"
+                 ],
+                 [
+                  "mi",
+                  {},
+                  "x"
+                 ]
+                ]
+               ],
+               [
+                "mo",
+                {},
+                "⋅"
+               ],
+               [
+                "mi",
+                {},
+                "x"
+               ]
+              ]
+             ],
+             [
+              "mi",
+              {},
+              "d"
+             ],
+             [
+              "mi",
+              {},
+              "x"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "1,3333"
+      },
+      {
+       "say": "E[X²]",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "msubsup",
+              {},
+              [
+               [
+                "mo",
+                {},
+                "∫"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0"
+                 ]
+                ]
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "2"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0,5"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "⋅"
+                 ],
+                 [
+                  "msup",
+                  {},
+                  [
+                   [
+                    "mi",
+                    {},
+                    "x"
+                   ],
+                   [
+                    "mrow",
+                    {},
+                    [
+                     [
+                      "mn",
+                      {},
+                      "2"
+                     ]
+                    ]
+                   ]
+                  ]
+                 ]
+                ]
+               ],
+               [
+                "mo",
+                {},
+                "⋅"
+               ],
+               [
+                "mi",
+                {},
+                "x"
+               ]
+              ]
+             ],
+             [
+              "mi",
+              {},
+              "d"
+             ],
+             [
+              "mi",
+              {},
+              "x"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "2"
+      },
+      {
+       "say": "Varyans",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mn",
+              {},
+              "2"
+             ],
+             [
+              "mo",
+              {},
+              "−"
+             ],
+             [
+              "msup",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "1,3333"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "2"
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,2222"
+      }
+     ],
+     "notes": {
+      "2": "(E[X])² çıkarmayı unutmak",
+      "0,6667": "Ortalamanın karesini almamak",
+      "0,4714": "Standart sapmayı vermek"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 1,
+      "start": 1016,
+      "end": 1240,
+      "quote": "Yoğunluk fonksiyonunun iki koşulu. Bir f fonksiyonunun yoğunluk olabilmesi için hiçbir yerde negatif olmaması ve altındaki toplam alanın 1 olması gerekir. P(a < X < b) olasılığı, f grafiğinin a ile b arasında kalan alanıdır:",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.5175567385907675,
+        "w": 0.6626022312034663,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.5358334702333457,
+        "w": 0.5803033551633371,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.56121328258294,
+        "w": 0.50492078273456,
+        "h": 0.014260788506372801
+       }
+      ]
+     },
+     "position": 2,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "X sürekli rastgele değişkeninin yoğunluk fonksiyonu 0 ≤ x ≤ 2 için f(x) = C·x, diğer yerlerde 0'dır. ",
+       [
+        "math",
+        {
+         "display": "inline"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mi",
+              {
+               "mathvariant": "normal"
+              },
+              "V"
+             ],
+             [
+              "mi",
+              {
+               "mathvariant": "normal"
+              },
+              "a"
+             ],
+             [
+              "mi",
+              {
+               "mathvariant": "normal"
+              },
+              "r"
+             ]
+            ]
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "("
+           ],
+           [
+            "mi",
+            {},
+            "X"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            ")"
+           ]
+          ]
+         ]
+        ]
+       ],
+       " kaçtır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "0,2222"
+      ],
+      [
+       "0,4714"
+      ],
+      [
+       "0,6667"
+      ],
+      [
+       "2"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "hard",
+     "topic": "Üstel dağılım",
+     "prompt": "Bir pompanın ömrü ortalaması 5 ay olan üstel dağılıma uyuyor. 4 aydan uzun çalıştığı biliniyor. 10. aydan önce bozulma olasılığı kaçtır?",
+     "options": [
+      "0,314",
+      "0,6988",
+      "0,8647",
+      "0,5507"
+     ],
+     "shown": [],
+     "answer": "0,6988",
+     "steps": [
+      {
+       "say": "P(X > 4)",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "msup",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "e"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mfrac",
+                {},
+                [
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mrow",
+                    {},
+                    [
+                     [
+                      "mo",
+                      {},
+                      "−"
+                     ],
+                     [
+                      "mn",
+                      {},
+                      "4"
+                     ]
+                    ]
+                   ]
+                  ]
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "5"
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,4493",
+       "say_parts": [
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "X"
+            ],
+            [
+             "mo",
+             {},
+             ">"
+            ],
+            [
+             "mn",
+             {},
+             "4"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "say": "P(X > 10)",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "msup",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "e"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mfrac",
+                {},
+                [
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mrow",
+                    {},
+                    [
+                     [
+                      "mo",
+                      {},
+                      "−"
+                     ],
+                     [
+                      "mn",
+                      {},
+                      "10"
+                     ]
+                    ]
+                   ]
+                  ]
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "5"
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,1353",
+       "say_parts": [
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "X"
+            ],
+            [
+             "mo",
+             {},
+             ">"
+            ],
+            [
+             "mn",
+             {},
+             "10"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "say": "Koşullu olasılık",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0,4493"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "−"
+                 ],
+                 [
+                  "mn",
+                  {},
+                  "0,1353"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "0,4493"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,6988"
+      }
+     ],
+     "notes": {
+      "0,314": "Koşula bölmemek",
+      "0,8647": "Koşulu hesaba katmamak",
+      "0,5507": "Yanlış olayı hesaplamak"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 2,
+      "start": 1397,
+      "end": 1680,
+      "quote": "Üstel dağılım, sıradaki olayı ne kadar bekleyeceğimizi anlatmak için kullanılır: bir danışma masasına gelecek sonraki telefon ya da bir sensörün vereceği sonraki uyarı gibi. Parametresi λ, birim zamanda ortalama kaç olay olduğunu söyler; iki olay arasındaki ortalama süre 1 / λ olur.",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7350287700269735,
+        "w": 0.644287827660247,
+        "h": 0.014424687907845457
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7534694554443745,
+        "w": 0.6999841990835892,
+        "h": 0.01426077038192275
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7717462233358529,
+        "w": 0.6683012042691758,
+        "h": 0.01426077038192275
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7900229187295311,
+        "w": 0.18836001100777247,
+        "h": 0.01426077038192275
+       }
+      ]
+     },
+     "position": 3,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "Bir pompanın ömrü ortalaması 5 ay olan üstel dağılıma uyuyor. 4 aydan uzun çalıştığı biliniyor. 10. aydan önce bozulma olasılığı kaçtır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "0,314"
+      ],
+      [
+       "0,6988"
+      ],
+      [
+       "0,8647"
+      ],
+      [
+       "0,5507"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "hard",
+     "topic": "Düzgün dağılım",
+     "prompt": "Bir otobüsü bekleme süresi (dakika) [0, 30] aralığında düzgün dağılıyor. Bekleme süresinin ortalamadan en çok 13 dakika uzakta olma olasılığı kaçtır?",
+     "options": [
+      "0,4333",
+      "0,9",
+      "0,1333",
+      "0,8667"
+     ],
+     "shown": [],
+     "answer": "0,8667",
+     "steps": [
+      {
+       "say": "Ortalama",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "+"
+                 ],
+                 [
+                  "mn",
+                  {},
+                  "30"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "2"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "15"
+      },
+      {
+       "say": "İstenen aralık [m − d, m + d]",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "15"
+               ],
+               [
+                "mo",
+                {},
+                "+"
+               ],
+               [
+                "mn",
+                {},
+                "13"
+               ]
+              ]
+             ],
+             [
+              "mo",
+              {},
+              "−"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mo",
+                {},
+                "("
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "15"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "−"
+                 ],
+                 [
+                  "mn",
+                  {},
+                  "13"
+                 ]
+                ]
+               ],
+               [
+                "mo",
+                {},
+                ")"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "26"
+      },
+      {
+       "say": "Toplam uzunluğa böl",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "26"
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "30"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "−"
+                 ],
+                 [
+                  "mn",
+                  {},
+                  "0"
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,8667"
+      }
+     ],
+     "notes": {
+      "0,4333": "Tek yanı saymak",
+      "0,1333": "Tümleyeni vermek",
+      "0,9": "Uçları fazladan saymak"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 2,
+      "start": 776,
+      "end": 915,
+      "quote": "Tanım (düzgün dağılım). a ile b arasındaki her eşit uzunluktaki aralığın olasılığı aynıysa X değişkeni [a, b] üzerinde düzgün dağılımlıdır.",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.45162528178082434,
+        "w": 0.7003901297325847,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.46990201342340265,
+        "w": 0.37708707960131727,
+        "h": 0.014260788506372746
+       }
+      ]
+     },
+     "position": 4,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "Bir otobüsü bekleme süresi (dakika) [0, 30] aralığında düzgün dağılıyor. Bekleme süresinin ortalamadan en çok 13 dakika uzakta olma olasılığı kaçtır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "0,4333"
+      ],
+      [
+       "0,9"
+      ],
+      [
+       "0,1333"
+      ],
+      [
+       "0,8667"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "hard",
+     "topic": "Olasılık yoğunluk fonksiyonu",
+     "prompt": "X sürekli rastgele değişkeninin yoğunluk fonksiyonu 0 ≤ x ≤ 1 için f(x) = C·x²(1 − x), diğer yerlerde 0'dır. X > 0,4 olduğu biliniyorsa P(X > 0,9) kaçtır?",
+     "options": [
+      "0,0637",
+      "0,0523",
+      "0,9363",
+      "0,0429"
+     ],
+     "shown": [],
+     "answer": "0,0637",
+     "steps": [
+      {
+       "say": "Toplam alan",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "msubsup",
+              {},
+              [
+               [
+                "mo",
+                {},
+                "∫"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0"
+                 ]
+                ]
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "1"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "msup",
+                {},
+                [
+                 [
+                  "mi",
+                  {},
+                  "x"
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "2"
+                   ]
+                  ]
+                 ]
+                ]
+               ],
+               [
+                "mo",
+                {},
+                "⋅"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mo",
+                  {},
+                  "("
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "1"
+                   ],
+                   [
+                    "mo",
+                    {},
+                    "−"
+                   ],
+                   [
+                    "mi",
+                    {},
+                    "x"
+                   ]
+                  ]
+                 ],
+                 [
+                  "mo",
+                  {},
+                  ")"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mi",
+              {},
+              "d"
+             ],
+             [
+              "mi",
+              {},
+              "x"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,0833"
+      },
+      {
+       "say": "Alan 1 olmalı",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "1"
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "0,0833"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "12"
+      },
+      {
+       "say": "P(X > 0,9)",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "msubsup",
+              {},
+              [
+               [
+                "mo",
+                {},
+                "∫"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0,9"
+                 ]
+                ]
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "1"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "12"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "⋅"
+                 ],
+                 [
+                  "msup",
+                  {},
+                  [
+                   [
+                    "mi",
+                    {},
+                    "x"
+                   ],
+                   [
+                    "mrow",
+                    {},
+                    [
+                     [
+                      "mn",
+                      {},
+                      "2"
+                     ]
+                    ]
+                   ]
+                  ]
+                 ]
+                ]
+               ],
+               [
+                "mo",
+                {},
+                "⋅"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mo",
+                  {},
+                  "("
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "1"
+                   ],
+                   [
+                    "mo",
+                    {},
+                    "−"
+                   ],
+                   [
+                    "mi",
+                    {},
+                    "x"
+                   ]
+                  ]
+                 ],
+                 [
+                  "mo",
+                  {},
+                  ")"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mi",
+              {},
+              "d"
+             ],
+             [
+              "mi",
+              {},
+              "x"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,0523",
+       "say_parts": [
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "X"
+            ],
+            [
+             "mo",
+             {},
+             ">"
+            ],
+            [
+             "mn",
+             {},
+             "0,9"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "say": "P(X > 0,4)",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "msubsup",
+              {},
+              [
+               [
+                "mo",
+                {},
+                "∫"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0,4"
+                 ]
+                ]
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "1"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "12"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "⋅"
+                 ],
+                 [
+                  "msup",
+                  {},
+                  [
+                   [
+                    "mi",
+                    {},
+                    "x"
+                   ],
+                   [
+                    "mrow",
+                    {},
+                    [
+                     [
+                      "mn",
+                      {},
+                      "2"
+                     ]
+                    ]
+                   ]
+                  ]
+                 ]
+                ]
+               ],
+               [
+                "mo",
+                {},
+                "⋅"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mo",
+                  {},
+                  "("
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "1"
+                   ],
+                   [
+                    "mo",
+                    {},
+                    "−"
+                   ],
+                   [
+                    "mi",
+                    {},
+                    "x"
+                   ]
+                  ]
+                 ],
+                 [
+                  "mo",
+                  {},
+                  ")"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mi",
+              {},
+              "d"
+             ],
+             [
+              "mi",
+              {},
+              "x"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,8208",
+       "say_parts": [
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "X"
+            ],
+            [
+             "mo",
+             {},
+             ">"
+            ],
+            [
+             "mn",
+             {},
+             "0,4"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "say": "Koşullu olasılık",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "0,0523"
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "0,8208"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,0637"
+      }
+     ],
+     "notes": {
+      "0,0523": "Koşulu hesaba katmamak",
+      "0,9363": "Yanlış tarafın alanını almak",
+      "0,0429": "Bölmek yerine çarpmak"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 1,
+      "start": 1016,
+      "end": 1240,
+      "quote": "Yoğunluk fonksiyonunun iki koşulu. Bir f fonksiyonunun yoğunluk olabilmesi için hiçbir yerde negatif olmaması ve altındaki toplam alanın 1 olması gerekir. P(a < X < b) olasılığı, f grafiğinin a ile b arasında kalan alanıdır:",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.5175567385907675,
+        "w": 0.6626022312034663,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.5358334702333457,
+        "w": 0.5803033551633371,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.56121328258294,
+        "w": 0.50492078273456,
+        "h": 0.014260788506372801
+       }
+      ]
+     },
+     "position": 5,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "X sürekli rastgele değişkeninin yoğunluk fonksiyonu 0 ≤ x ≤ 1 için f(x) = C·x²(1 − x), diğer yerlerde 0'dır. X > 0,4 olduğu biliniyorsa ",
+       [
+        "math",
+        {
+         "display": "inline"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mi",
+            {},
+            "P"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "("
+           ],
+           [
+            "mi",
+            {},
+            "X"
+           ],
+           [
+            "mo",
+            {},
+            ">"
+           ],
+           [
+            "mn",
+            {},
+            "0,9"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            ")"
+           ]
+          ]
+         ]
+        ]
+       ],
+       " kaçtır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "0,0637"
+      ],
+      [
+       "0,0523"
+      ],
+      [
+       "0,9363"
+      ],
+      [
+       "0,0429"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "hard",
+     "topic": "Üstel dağılım",
+     "prompt": "İki bağımsız parçanın ömürleri üstel dağılıma uyuyor; ortalamaları 5 ve 8 ay. Sistem, ikisinden en az biri sağlamsa çalışıyor. Sistemin 5 aydan uzun çalışma olasılığı kaçtır?",
+     "options": [
+      "0,4516",
+      "0,7062",
+      "0,1969",
+      "0,8031"
+     ],
+     "shown": [],
+     "answer": "0,7062",
+     "steps": [
+      {
+       "say": "Birinci parça",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "msup",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "e"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mfrac",
+                {},
+                [
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mrow",
+                    {},
+                    [
+                     [
+                      "mo",
+                      {},
+                      "−"
+                     ],
+                     [
+                      "mn",
+                      {},
+                      "5"
+                     ]
+                    ]
+                   ]
+                  ]
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "5"
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,3679"
+      },
+      {
+       "say": "İkinci parça",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "msup",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "e"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mfrac",
+                {},
+                [
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mrow",
+                    {},
+                    [
+                     [
+                      "mo",
+                      {},
+                      "−"
+                     ],
+                     [
+                      "mn",
+                      {},
+                      "5"
+                     ]
+                    ]
+                   ]
+                  ]
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "8"
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,5353"
+      },
+      {
+       "say": "İkisini birleştir",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mn",
+              {},
+              "1"
+             ],
+             [
+              "mo",
+              {},
+              "−"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mo",
+                  {},
+                  "("
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "1"
+                   ],
+                   [
+                    "mo",
+                    {},
+                    "−"
+                   ],
+                   [
+                    "mn",
+                    {},
+                    "0,3679"
+                   ]
+                  ]
+                 ],
+                 [
+                  "mo",
+                  {},
+                  ")"
+                 ]
+                ]
+               ],
+               [
+                "mo",
+                {},
+                "⋅"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mo",
+                  {},
+                  "("
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "1"
+                   ],
+                   [
+                    "mo",
+                    {},
+                    "−"
+                   ],
+                   [
+                    "mn",
+                    {},
+                    "0,5353"
+                   ]
+                  ]
+                 ],
+                 [
+                  "mo",
+                  {},
+                  ")"
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,7062"
+      }
+     ],
+     "notes": {
+      "0,1969": "“İkisi de” ile “en az biri”ni karıştırmak",
+      "0,4516": "Olasılıkların ortalamasını almak",
+      "0,8031": "Tümleyeni yanlış yerde almak"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 2,
+      "start": 1397,
+      "end": 1680,
+      "quote": "Üstel dağılım, sıradaki olayı ne kadar bekleyeceğimizi anlatmak için kullanılır: bir danışma masasına gelecek sonraki telefon ya da bir sensörün vereceği sonraki uyarı gibi. Parametresi λ, birim zamanda ortalama kaç olay olduğunu söyler; iki olay arasındaki ortalama süre 1 / λ olur.",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7350287700269735,
+        "w": 0.644287827660247,
+        "h": 0.014424687907845457
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7534694554443745,
+        "w": 0.6999841990835892,
+        "h": 0.01426077038192275
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7717462233358529,
+        "w": 0.6683012042691758,
+        "h": 0.01426077038192275
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7900229187295311,
+        "w": 0.18836001100777247,
+        "h": 0.01426077038192275
+       }
+      ]
+     },
+     "position": 6,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "İki bağımsız parçanın ömürleri üstel dağılıma uyuyor; ortalamaları 5 ve 8 ay. Sistem, ikisinden en az biri sağlamsa çalışıyor. Sistemin 5 aydan uzun çalışma olasılığı kaçtır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "0,4516"
+      ],
+      [
+       "0,7062"
+      ],
+      [
+       "0,1969"
+      ],
+      [
+       "0,8031"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "hard",
+     "topic": "Düzgün dağılım",
+     "prompt": "Bir otobüsü bekleme süresi (dakika) [3, 13] aralığında düzgün dağılıyor. 4 dakikadır bekleyen birinin otobüsünün 11. dakikadan önce gelme olasılığı kaçtır?",
+     "options": [
+      "0,7778",
+      "0,2222",
+      "0,8",
+      "0,7"
+     ],
+     "shown": [],
+     "answer": "0,7778",
+     "steps": [
+      {
+       "say": "P(4 < X < 11)",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "11"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "−"
+                 ],
+                 [
+                  "mn",
+                  {},
+                  "4"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "13"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "−"
+                 ],
+                 [
+                  "mn",
+                  {},
+                  "3"
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,7",
+       "say_parts": [
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mn",
+             {},
+             "4"
+            ],
+            [
+             "mo",
+             {},
+             "<"
+            ],
+            [
+             "mi",
+             {},
+             "X"
+            ],
+            [
+             "mo",
+             {},
+             "<"
+            ],
+            [
+             "mn",
+             {},
+             "11"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "say": "P(X > 4)",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "13"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "−"
+                 ],
+                 [
+                  "mn",
+                  {},
+                  "4"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "13"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "−"
+                 ],
+                 [
+                  "mn",
+                  {},
+                  "3"
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,9",
+       "say_parts": [
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "X"
+            ],
+            [
+             "mo",
+             {},
+             ">"
+            ],
+            [
+             "mn",
+             {},
+             "4"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "say": "Koşullu olasılık",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "0,7"
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "0,9"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,7778"
+      }
+     ],
+     "notes": {
+      "0,7": "Koşulu hesaba katmamak",
+      "0,8": "P(X < d) almak",
+      "0,2222": "Tümleyeni hesaplamak"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 2,
+      "start": 776,
+      "end": 915,
+      "quote": "Tanım (düzgün dağılım). a ile b arasındaki her eşit uzunluktaki aralığın olasılığı aynıysa X değişkeni [a, b] üzerinde düzgün dağılımlıdır.",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.45162528178082434,
+        "w": 0.7003901297325847,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.46990201342340265,
+        "w": 0.37708707960131727,
+        "h": 0.014260788506372746
+       }
+      ]
+     },
+     "position": 7,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "Bir otobüsü bekleme süresi (dakika) [3, 13] aralığında düzgün dağılıyor. 4 dakikadır bekleyen birinin otobüsünün 11. dakikadan önce gelme olasılığı kaçtır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "0,7778"
+      ],
+      [
+       "0,2222"
+      ],
+      [
+       "0,8"
+      ],
+      [
+       "0,7"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "hard",
+     "topic": "Olasılık yoğunluk fonksiyonu",
+     "prompt": "X sürekli rastgele değişkeninin yoğunluk fonksiyonu 0 ≤ x ≤ 3 için f(x) = C·x³, diğer yerlerde 0'dır. P(X > E[X]) kaçtır?",
+     "options": [
+      "0,5",
+      "0,2",
+      "0,5904",
+      "0,4096"
+     ],
+     "shown": [],
+     "answer": "0,5904",
+     "steps": [
+      {
+       "say": "Toplam alan",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "msubsup",
+              {},
+              [
+               [
+                "mo",
+                {},
+                "∫"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0"
+                 ]
+                ]
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "3"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "msup",
+              {},
+              [
+               [
+                "mi",
+                {},
+                "x"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "3"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mi",
+              {},
+              "d"
+             ],
+             [
+              "mi",
+              {},
+              "x"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "20,25"
+      },
+      {
+       "say": "Alan 1 olmalı",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "1"
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "20,25"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,0494"
+      },
+      {
+       "say": "Beklenen değer E[X]",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "msubsup",
+              {},
+              [
+               [
+                "mo",
+                {},
+                "∫"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0"
+                 ]
+                ]
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "3"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "0,0494"
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "⋅"
+                 ],
+                 [
+                  "mi",
+                  {},
+                  "x"
+                 ]
+                ]
+               ],
+               [
+                "mo",
+                {},
+                "⋅"
+               ],
+               [
+                "msup",
+                {},
+                [
+                 [
+                  "mi",
+                  {},
+                  "x"
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "3"
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mi",
+              {},
+              "d"
+             ],
+             [
+              "mi",
+              {},
+              "x"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "2,4"
+      },
+      {
+       "say": "P(X > E[X])",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "msubsup",
+              {},
+              [
+               [
+                "mo",
+                {},
+                "∫"
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "2,4"
+                 ]
+                ]
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "3"
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "0,0494"
+               ],
+               [
+                "mo",
+                {},
+                "⋅"
+               ],
+               [
+                "msup",
+                {},
+                [
+                 [
+                  "mi",
+                  {},
+                  "x"
+                 ],
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mn",
+                    {},
+                    "3"
+                   ]
+                  ]
+                 ]
+                ]
+               ]
+              ]
+             ],
+             [
+              "mi",
+              {},
+              "d"
+             ],
+             [
+              "mi",
+              {},
+              "x"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,5904",
+       "say_parts": [
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "X"
+            ],
+            [
+             "mo",
+             {},
+             ">"
+            ],
+            [
+             "mi",
+             {},
+             "E"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "["
+            ],
+            [
+             "mi",
+             {},
+             "X"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "]"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "notes": {
+      "0,5": "Ortalamayı ortanca sanmak",
+      "0,4096": "Yanlış tarafın alanını almak",
+      "0,2": "Dağılımı düzgün sanmak"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 1,
+      "start": 1016,
+      "end": 1240,
+      "quote": "Yoğunluk fonksiyonunun iki koşulu. Bir f fonksiyonunun yoğunluk olabilmesi için hiçbir yerde negatif olmaması ve altındaki toplam alanın 1 olması gerekir. P(a < X < b) olasılığı, f grafiğinin a ile b arasında kalan alanıdır:",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.5175567385907675,
+        "w": 0.6626022312034663,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.5358334702333457,
+        "w": 0.5803033551633371,
+        "h": 0.014260788506372801
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.56121328258294,
+        "w": 0.50492078273456,
+        "h": 0.014260788506372801
+       }
+      ]
+     },
+     "position": 8,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "X sürekli rastgele değişkeninin yoğunluk fonksiyonu 0 ≤ x ≤ 3 için f(x) = C·x³, diğer yerlerde 0'dır. ",
+       [
+        "math",
+        {
+         "display": "inline"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mi",
+            {},
+            "P"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "("
+           ],
+           [
+            "mi",
+            {},
+            "X"
+           ],
+           [
+            "mo",
+            {},
+            ">"
+           ],
+           [
+            "mi",
+            {},
+            "E"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "["
+           ],
+           [
+            "mi",
+            {},
+            "X"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            "]"
+           ],
+           [
+            "mo",
+            {
+             "stretchy": "false"
+            },
+            ")"
+           ]
+          ]
+         ]
+        ]
+       ],
+       " kaçtır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "0,5"
+      ],
+      [
+       "0,2"
+      ],
+      [
+       "0,5904"
+      ],
+      [
+       "0,4096"
+      ]
+     ]
+    },
+    {
+     "kind": "choice",
+     "sort": "family",
+     "level": "hard",
+     "topic": "Üstel dağılım",
+     "prompt": "Bir parçanın ömrü üstel dağılıma uyuyor ve 6 aydan uzun çalışma olasılığı 0,5488. 10 aydan uzun çalışma olasılığı kaçtır?",
+     "options": [
+      "0,3679",
+      "0,6321",
+      "0,3293",
+      "0,0907"
+     ],
+     "shown": [],
+     "answer": "0,3679",
+     "steps": [
+      {
+       "say": "Verilenden oranı bul",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mrow",
+            {},
+            [
+             [
+              "mn",
+              {},
+              "0"
+             ],
+             [
+              "mo",
+              {},
+              "−"
+             ],
+             [
+              "mfrac",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mi",
+                    {},
+                    "ln"
+                   ],
+                   [
+                    "mo",
+                    {},
+                    "("
+                   ],
+                   [
+                    "mn",
+                    {},
+                    "0,5488"
+                   ],
+                   [
+                    "mo",
+                    {},
+                    ")"
+                   ]
+                  ]
+                 ]
+                ]
+               ],
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mn",
+                  {},
+                  "6"
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,1"
+      },
+      {
+       "say": "Ortalama ömür",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "mfrac",
+            {},
+            [
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "1"
+               ]
+              ]
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mn",
+                {},
+                "0,1"
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "9,9996"
+      },
+      {
+       "say": "P(X > 10)",
+       "tree": [
+        "math",
+        {
+         "display": "block"
+        },
+        [
+         [
+          "mrow",
+          {},
+          [
+           [
+            "msup",
+            {},
+            [
+             [
+              "mi",
+              {},
+              "e"
+             ],
+             [
+              "mrow",
+              {},
+              [
+               [
+                "mrow",
+                {},
+                [
+                 [
+                  "mrow",
+                  {},
+                  [
+                   [
+                    "mo",
+                    {},
+                    "("
+                   ],
+                   [
+                    "mrow",
+                    {},
+                    [
+                     [
+                      "mo",
+                      {},
+                      "−"
+                     ],
+                     [
+                      "mn",
+                      {},
+                      "0,1"
+                     ]
+                    ]
+                   ],
+                   [
+                    "mo",
+                    {},
+                    ")"
+                   ]
+                  ]
+                 ],
+                 [
+                  "mo",
+                  {},
+                  "⋅"
+                 ],
+                 [
+                  "mn",
+                  {},
+                  "10"
+                 ]
+                ]
+               ]
+              ]
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ],
+       "value": "0,3679",
+       "say_parts": [
+        [
+         "math",
+         {
+          "display": "inline"
+         },
+         [
+          [
+           "mrow",
+           {},
+           [
+            [
+             "mi",
+             {},
+             "P"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             "("
+            ],
+            [
+             "mi",
+             {},
+             "X"
+            ],
+            [
+             "mo",
+             {},
+             ">"
+            ],
+            [
+             "mn",
+             {},
+             "10"
+            ],
+            [
+             "mo",
+             {
+              "stretchy": "false"
+             },
+             ")"
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      }
+     ],
+     "notes": {
+      "0,3293": "Olasılığı süreyle doğru orantılı sanmak",
+      "0,6321": "Tümleyeni hesaplamak",
+      "0,0907": "Kuvveti yanlış almak"
+     },
+     "explanation": "",
+     "evidence": {
+      "page": 2,
+      "start": 1397,
+      "end": 1680,
+      "quote": "Üstel dağılım, sıradaki olayı ne kadar bekleyeceğimizi anlatmak için kullanılır: bir danışma masasına gelecek sonraki telefon ya da bir sensörün vereceği sonraki uyarı gibi. Parametresi λ, birim zamanda ortalama kaç olay olduğunu söyler; iki olay arasındaki ortalama süre 1 / λ olur.",
+      "rects": [
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7350287700269735,
+        "w": 0.644287827660247,
+        "h": 0.014424687907845457
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7534694554443745,
+        "w": 0.6999841990835892,
+        "h": 0.01426077038192275
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7717462233358529,
+        "w": 0.6683012042691758,
+        "h": 0.01426077038192275
+       },
+       {
+        "x": 0.1476205280817585,
+        "y": 0.7900229187295311,
+        "w": 0.18836001100777247,
+        "h": 0.01426077038192275
+       }
+      ]
+     },
+     "position": 9,
+     "given": "",
+     "grade": {
+      "correct": false,
+      "method": "blank",
+      "note": ""
+     },
+     "prompt_parts": [
+      [
+       "Bir parçanın ömrü üstel dağılıma uyuyor ve 6 aydan uzun çalışma olasılığı 0,5488. 10 aydan uzun çalışma olasılığı kaçtır?"
+      ]
+     ],
+     "options_parts": [
+      [
+       "0,3679"
+      ],
+      [
+       "0,6321"
+      ],
+      [
+       "0,3293"
+      ],
+      [
+       "0,0907"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
