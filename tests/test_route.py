@@ -52,3 +52,21 @@ def test_part_of_the_open_topics_title_keeps_the_question_there():
     assert (found.topics, found.named) == ((1,), True)
     # A question about something else still searches, with the open topic first among equals.
     assert route("arıza kaç kez olur", topics, 1, hits).topics == (1, 0)
+
+
+def test_an_example_written_inside_a_section_is_found_by_its_number():
+    pages = {
+        2: "Örnek 1'deki süre için devam.\r\nÖrnek 4'ü aşağıda göreceğiz.\r\n",
+        3: "Düzgün dağılım\r\nÖrnek 4 (tramvay bekleme). Tramvay 12 dakikada bir gelir.\r\n",
+        4: "Normal dağılım\r\nÖrnek 6 (reçel). Ortalama 370.\r\n",
+    }
+    topics = [
+        Topic(n, title, "concept", (Segment(page, 0, len(pages[page])),))
+        for n, (title, page) in enumerate(
+            [("Beklenen değer", 2), ("Düzgün dağılım", 3), ("Normal dağılım", 4)]
+        )
+    ]
+    for question in ("örnek 4 ü anlamadım açıkla", "4. örneği değil, 4. örnek nasıl"):
+        assert route(question, topics, 2, HIT, pages).topics == (1,), question
+    assert route("örnek 6 anlamadım", topics, 0, HIT, pages).topics == (2,)
+    assert not route("örnek 9 anlamadım", topics, None, [], pages).topics

@@ -536,7 +536,8 @@ def _routes(
         if previous_topic is not None and not 0 <= previous_topic < len(topics):
             previous_topic = None
         hits = _search(library, llm, doc_id, body.question)
-        found = route(body.question, topics, previous_topic, hits)
+        texts = {page.number: page.text for page in library.pages(doc_id)}
+        found = route(body.question, topics, previous_topic, hits, texts)
         reply = {"status": "not_in_document", "sentences": [], "formulas": [], "solution": None}
         topic = found.topics[0] if found.topics else None
         if found.topics:

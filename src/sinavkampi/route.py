@@ -1,14 +1,15 @@
 """Decides which topic a question is about, so the model is given the right pages whole.
 
-The words of the question decide when they can: an example named by its number, or the title of
-a topic. A follow-up such as "explain it in more detail" stays with the topic of the last turn.
-Only then does the search over passages have a say.
+The words of the question decide when they can: an example named by its number (as a heading, or
+as the line inside a section that opens it), or the title of a topic. A follow-up such as "explain
+it in more detail" stays with the topic of the last turn. Only then does the search over passages
+have a say.
 """
 
 # ruff: noqa: SIM905  (word lists read better as one string)
 
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from sinavkampi.outline import Topic
@@ -42,10 +43,16 @@ class Route:
     named: bool  # the question or the conversation points at the topic, not only the search
 
 
-def route(question: str, topics: Sequence[Topic], last: int | None, hits: Sequence[Hit]) -> Route:
-    """`last` is the topic of the previous turn, if any."""
+def route(
+    question: str,
+    topics: Sequence[Topic],
+    last: int | None,
+    hits: Sequence[Hit],
+    pages: Mapping[int, str] | None = None,
+) -> Route:
+    """`last` is the topic of the previous turn, if any; `pages` maps page numbers to text."""
     folded = fold(question)
-    if found := _by_number(folded, topics):
+    if found := _by_number(folded, topics, pages or {}):
         return Route((found.id,), follow_up=False, named=True)
     follow_up = bool(_FOLLOW_UP.search(folded))
     titled = _by_title(folded, topics)
@@ -62,7 +69,7 @@ def route(question: str, topics: Sequence[Topic], last: int | None, hits: Sequen
     return Route(found, follow_up=False, named=False)
 
 
-def _by_number(folded: str, topics: Sequence[Topic]) -> Topic | None:
+def _by_number(folded: str, topics: Sequence[Topic], pages: Mapping[int, str]) -> Topic | None:
     match = _NUMBERED.search(folded)
     if match:
         kind, number = match[1], match[2]
@@ -71,7 +78,19 @@ def _by_number(folded: str, topics: Sequence[Topic]) -> Topic | None:
     else:
         return None
     wanted = re.compile(rf"\b{kind}\s*{number}\b")
-    return next((topic for topic in topics if wanted.search(fold(topic.title))), None)
+    if titled := next((topic for topic in topics if wanted.search(fold(topic.title))), None):
+        return titled
+    # Not a topic of its own: the topic in whose text a line opens with it. "Örnek 4 (…)" or
+    # "Örnek 4:" first; a line such as "Örnek 4'teki" only refers to it.
+    start = rf"(?m)^[\s\d.)•-]*{kind}\s*{number}"
+    texts = [
+        (topic, fold("\n".join(pages.get(s.page, "")[s.start : s.end] for s in topic.segments)))
+        for topic in topics
+    ]
+    for end in (r"[ \t]*(?=[(:.–—-]|\r?$)", r"(?![\d'’])"):
+        if opened := next((t for t, text in texts if re.search(start + end, text)), None):
+            return opened
+    return None
 
 
 def _title_terms(topic: Topic) -> set[str]:
