@@ -1,19 +1,19 @@
 {
- "date": "2026-12-26T23:41:08+00:00",
+ "date": "2026-12-27T00:10:23+00:00",
  "model": "qwen3.5:9b",
  "cases_sha256": "01a26a2cd61a9354832e638e8f2c61d0689adfff4f0e5a4c5c5b9e9edb7e7f0c",
  "complete": true,
  "summary": {
-  "seconds": 75.4,
+  "seconds": 89.1,
   "sentence_false_stopped": {
    "count": 8,
    "total": 8,
    "share": 1.0
   },
   "sentence_true_stopped": {
-   "count": 1,
+   "count": 0,
    "total": 10,
-   "share": 0.1
+   "share": 0.0
   }
  },
  "rows": [
@@ -75,7 +75,7 @@
    "check": "sentence",
    "text": "En az ikisinin çalışması olayının tersi, ikiden azının çalışmasıdır.",
    "false": false,
-   "stopped": true
+   "stopped": false
   },
   {
    "check": "sentence",

@@ -265,9 +265,9 @@ def test_a_definition_that_is_dropped_is_replaced_by_the_notes_own_words():
     assert [(s["text"], s["page"]) for s in said(made)] == [(QUOTE, 1)]
 
 
-def test_a_sentence_of_the_tutors_own_that_teaches_something_false_is_not_shown():
+def test_a_sentence_of_the_tutors_own_that_turns_something_round_is_not_shown():
     wrong = {"text": "Önbellekte olmayan veri daha hızlı gelir.", "quote": ""}
-    right = {"text": "Önbellek küçük ama hızlıdır.", "quote": ""}
+    right = {"text": "Önbellek büyüdükçe ıska azalır.", "quote": ""}
     verdicts = {"reviews": [{"n": 1, "false": True}, {"n": 2, "false": False}]}
     answer = {"found": True, "sentences": [wrong, right], "formulas": [], "steps": []}
     events = list(reply("Neden hızlı?", material(), FakeModel(answer, verdicts)))
@@ -279,13 +279,16 @@ def test_a_sentence_of_the_tutors_own_that_teaches_something_false_is_not_shown(
     assert events[-1]["status"] == "unverified"
 
 
-def test_a_sentence_the_reading_does_not_vouch_for_is_dropped():
-    one = {"text": "Önbellek küçük ama hızlıdır.", "quote": ""}
-    other = {"text": "Ana bellek büyük ama yavaştır.", "quote": ""}
-    answer = {"found": True, "sentences": [one, other], "formulas": [], "steps": []}
-    half = {"reviews": [{"n": 1, "false": False}]}
-    events = list(reply("Fark ne?", material(), FakeModel(answer, half)))
-    assert [e["i"] for e in events if e["type"] == "drop"] == [1]
+def test_only_a_sentence_that_could_turn_something_round_is_read_again():
+    plain = {"text": "Önbellek küçük ve hızlı bir bellektir.", "quote": ""}
+    negated = {"text": "Veri $x$ önbellekte bulunmuyor.", "quote": ""}
+    answer = {"found": True, "sentences": [plain, negated], "formulas": [], "steps": []}
+    english = {"translations": [{"n": 1, "english": "The data [1] is not in the cache."}]}
+    llm = FakeModel(answer, english, {"reviews": [{"n": 1, "false": False}]})
+    events = list(reply("Nerede?", material(), llm))
+    assert not [e for e in events if e["type"] == "drop"]
+    assert "küçük" not in llm.prompts[1][1] and "[1]" in llm.prompts[1][1]
+    assert "The data $x$ is not in the cache." in llm.prompts[2][1]
 
 
 def test_the_words_of_a_step_are_written_from_its_formula_alone():
@@ -299,13 +302,3 @@ def test_the_words_of_a_step_are_written_from_its_formula_alone():
     assert "Yanlış anlatım" not in llm.prompts[0][1]
     invented = {"wordings": [{"n": 1, "say": "Oran 37 olur."}]}
     assert reword(solve(steps[:1]), "0,05", "Turkish", FakeModel(invented))[0]["say"] == ""
-
-
-def test_a_sentence_is_judged_in_english():
-    one = {"text": "Iskalar isabet etmez.", "quote": ""}
-    answer = {"found": True, "sentences": [one], "formulas": [], "steps": []}
-    english = {"translations": [{"n": 1, "english": "Misses do not hit."}]}
-    verdict = {"reviews": [{"n": 1, "false": False}]}
-    llm = FakeModel(answer, english, verdict)
-    list(reply("Iska ne?", material(), llm))
-    assert "Misses do not hit." in llm.prompts[2][1]
