@@ -377,6 +377,19 @@ export class StudyView {
         ...prose(section.how, this.pointing),
         solutionBlock(section.solution),
       ]),
+      lesson.examples?.length &&
+        h(
+          "section",
+          {},
+          h("h2", {}, t("workedElsewhere")),
+          h(
+            "ul",
+            {},
+            ...lesson.examples.map((found) =>
+              h("li", {}, h("a", { href: `#/d/${this.docId}/t/${found.id}` }, found.title), ` (${t("fromPage", found.page)})`),
+            ),
+          ),
+        ),
       lesson.mistake && h("section", {}, h("h2", {}, t("mistake")), h("p", {}, rich(lesson, "mistake"))),
       checking && h("section", { class: "check" }, h("h2", {}, t("checkSelf")), h("p", { class: "tag" }, t("checking"))),
       !checking && lesson.check && this.checkView(lesson.check),

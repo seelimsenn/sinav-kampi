@@ -654,3 +654,18 @@ def test_a_lesson_being_written_shows_what_it_has_so_far(client, doc_id, monkeyp
     release.set()
     found = wait_for(lambda: client.get(url).json(), lambda r: r["state"] == "ready")
     assert "draft" not in found
+
+
+def test_a_lesson_without_an_example_points_to_the_ones_after_it():
+    from sinavkampi.outline import Segment, Topic
+    from sinavkampi.server import solved_elsewhere
+
+    topics = [
+        Topic(0, "Bayes", "concept", (Segment(1, 0, 5),)),
+        Topic(1, "Örnek 2", "example", (Segment(3, 0, 5),)),
+        Topic(2, "Entropi", "concept", (Segment(5, 0, 5),)),
+    ]
+    lesson = {"sections": [{"solution": None, "formulas": [{"latex": "a = b"}]}]}
+    assert solved_elsewhere(topics, 0, lesson) == [{"id": 1, "title": "Örnek 2", "page": 3}]
+    lesson["sections"][0]["solution"] = {"steps": []}
+    assert solved_elsewhere(topics, 0, lesson) == []

@@ -347,3 +347,17 @@ def test_a_figure_worked_out_from_the_quoted_line_is_not_shown():
     )
     made = lesson(material(), FakeModel(PLAN, summed, YES))
     assert [s["text"] for s in said(made)] == ["Blok boyutu 64 bayttır."]
+
+
+def test_a_common_mistake_the_second_reading_does_not_accept_is_left_out():
+    plan = {"ideas": [{"title": "Arama"}], "mistake": "Önbellek hiç aranmaz sanmak."}
+    made = lesson(material(), FakeModel(plan, part(), YES, {"sound": False}))
+    assert made["mistake"] == ""
+    made = lesson(material(), FakeModel(plan, part(), YES))
+    assert made["mistake"] == plan["mistake"]
+
+
+def test_a_run_of_the_slide_s_own_words_is_tied_to_its_page():
+    line = " ".join(PAGES[0].text.split()[:8])
+    copied = only({"text": f"Yani {line}", "quote": ""})
+    assert said(lesson(material(), FakeModel(PLAN, copied, YES)))[0]["page"] == 1

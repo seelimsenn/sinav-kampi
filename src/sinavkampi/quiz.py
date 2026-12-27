@@ -598,6 +598,15 @@ def _option(text: str) -> str:
     return re.sub(r"^[A-D](\)\s*|\.\s+)", "", text).rstrip(". ").strip()
 
 
+_ENDS = re.compile(r"\b([1nm])\s*[-:–]\s*([1nm])\b", re.IGNORECASE)
+
+
+def _mirrored(first: str, second: str) -> bool:
+    """ "1-n" and "n-1" are one relationship seen from its two ends: both could be right."""
+    a, b = _ENDS.search(first), _ENDS.search(second)
+    return bool(a and b) and a.group(1) != a.group(2) and a.groups() == b.groups()[::-1]
+
+
 def _check_options(options: list[str]) -> None:
     pairs = [(a, b) for i, a in enumerate(options) for b in options[:i]]
     if (
@@ -605,6 +614,7 @@ def _check_options(options: list[str]) -> None:
         or not all(options)
         or any(nearly_same(a, b) or (_share(a, b) >= 1 and _share(b, a) >= 1) for a, b in pairs)
         or any(_ALL_OR_NONE.search(fold(option)) for option in options)
+        or any(_mirrored(a, b) for a, b in pairs)
     ):
         raise _Rejected("bad_options")
 

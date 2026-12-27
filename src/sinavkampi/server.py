@@ -95,6 +95,22 @@ class ModelChoice(BaseModel):
     chat_model: str = Field(min_length=1, max_length=200)
 
 
+def solved_elsewhere(topics: list, topic: int, lesson: dict) -> list[dict]:
+    """A lesson that states formulas and works none of them: the worked examples the note puts
+    right after it."""
+    sections = lesson["sections"]
+    if topics[topic].kind != "concept" or any(s["solution"] for s in sections):
+        return []
+    if not any(s["formulas"] for s in sections):
+        return []
+    found = []
+    for later in topics[topic + 1 : topic + 4]:
+        if later.kind != "example":
+            break
+        found.append({"id": later.id, "title": later.title, "page": later.pages[0]})
+    return found
+
+
 def create_app(settings: Settings, llm: Ollama | None = None, *, prepare: bool = True) -> FastAPI:
     """`prepare` turns the background writing of lessons and questions on."""
     store = Store(settings.data_dir / "sinav-kampi.db")
@@ -375,7 +391,9 @@ def _routes(
             draft = [inline(text) or [text] for text in studio.draft(doc_id, topic)]
             return {"state": state, "error": studio.failure(doc_id, topic), "draft": draft}
         checking = studio.checking(doc_id, topic)
-        return {"state": "ready", "lesson": shown_lesson(doc_id, lesson), "checking": checking}
+        examples = solved_elsewhere(studio.topics(doc_id), topic, lesson)
+        lesson = {**shown_lesson(doc_id, lesson), "examples": examples}
+        return {"state": "ready", "lesson": lesson, "checking": checking}
 
     @api.get("/docs/{doc_id}/topics/{topic}")
     def read_lesson(doc_id: str, topic: int, peek: bool = False) -> dict:

@@ -45,6 +45,10 @@ class FakeModel:
     def _nothing_wrong(self, schema: dict) -> str | None:
         """The second readings find nothing unless a test prepares their reply. A translation
         comes back empty, so the sentences are judged as they are."""
+        if "sound" in schema.get("properties", {}):
+            if self.replies and isinstance(self.replies[0], dict) and "sound" in self.replies[0]:
+                return None
+            return json.dumps({"sound": True})
         for key, verdict in (("translations", {}), ("reviews", {"false": False}), ("wordings", {})):
             if key not in schema.get("properties", {}):
                 continue

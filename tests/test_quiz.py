@@ -210,3 +210,9 @@ def test_a_probability_is_never_offered_beside_zero_or_one(expression):
     stated = [("0", "a"), ("1", "b")]
     others = [value for value, _ in quiz._other_values(quiz.Calculation("Soru?", steps, stated))]
     assert len(others) == 3 and not {"0", "1"} & set(others)
+
+
+def test_one_relationship_written_from_both_ends_is_not_a_choice():
+    with pytest.raises(quiz._Rejected):
+        quiz._check_options(["Birden-çoğa (1-n)", "Bir-bir (1-1)", "Çoklu (n-n)", "Ters (n-1)"])
+    quiz._check_options(["Birden-çoğa (1-n)", "Bir-bir (1-1)", "Çoktan-çoğa (n-m)", "Yok"])
