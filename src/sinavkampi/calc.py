@@ -14,11 +14,15 @@ MAX_LENGTH = 300
 MAX_NODES = 120
 MAX_EXPONENT = 1000
 MAX_FACTORIAL = 170  # the largest one that is still a float
+INTEGRAL = "integral"  # integral(expression in x, lower, upper)
+_PANELS = 2000  # of Simpson's rule
 
-CONSTANTS = {"e": math.e, "pi": math.pi, "π": math.pi}
+CONSTANTS = {"e": math.e, "pi": math.pi, "π": math.pi, "inf": math.inf}
 # "lambda" is a word of Python itself, so it is written as the letter before parsing.
 _GREEK = {"lambda": "λ", "mu": "μ", "sigma": "σ", "theta": "θ", "alpha": "α", "beta": "β"}
-_SPELLING = str.maketrans({"×": "*", "·": "*", "⋅": "*", "÷": "/", "−": "-", "–": "-", "^": "**"})
+_SPELLING = str.maketrans(
+    {"×": "*", "·": "*", "⋅": "*", "÷": "/", "−": "-", "–": "-", "^": "**", "∞": "inf"}
+)
 
 
 class CalcError(ValueError):
@@ -101,11 +105,48 @@ def _check(node: ast.expr) -> None:
             _check(operand)
         case ast.Call(func=ast.Name(id=name), args=args, keywords=[]) if (
             name in _FUNCTIONS and len(args) == _FUNCTIONS[name][1]
-        ):
+        ) or (name == INTEGRAL and len(args) == 3 and not _integrates(args)):
             for argument in args:
                 _check(argument)
         case _:
             raise CalcError("only numbers, names, + - * / ^ and a few functions are allowed")
+
+
+def _integrates(args: list[ast.expr]) -> bool:
+    """An integral inside an integral would take millions of evaluations."""
+    return any(
+        isinstance(node, ast.Call) and getattr(node.func, "id", "") == INTEGRAL
+        for argument in args
+        for node in ast.walk(argument)
+    )
+
+
+def _simpson(f, low: float, high: float, panels: int) -> float:
+    step = (high - low) / panels
+    inner = sum((4 if i % 2 else 2) * f(low + i * step) for i in range(1, panels))
+    return (f(low) + inner + f(high)) * step / 3
+
+
+def _integral(f, low: float, high: float) -> float:
+    """The definite integral by Simpson's rule, or CalcError if it does not settle."""
+    if low == high:
+        return 0.0
+    if low > high:
+        return -_integral(f, high, low)
+    if math.isinf(low) and math.isinf(high):
+        return _integral(f, low, 0.0) + _integral(f, 0.0, high)
+    if math.isinf(low):
+        return _integral(lambda x: f(-x), -high, math.inf)
+    if math.isinf(high):
+        # x = low + u / (1 - u) brings the whole half line into 0..1.
+        def mapped(u: float) -> float:
+            return 0.0 if u >= 1 else f(low + u / (1 - u)) / (1 - u) ** 2
+
+        return _integral(mapped, 0.0, 1.0)
+    rough, fine = _simpson(f, low, high, _PANELS // 2), _simpson(f, low, high, _PANELS)
+    if not math.isclose(rough, fine, rel_tol=1e-6, abs_tol=1e-9):
+        raise CalcError("the integral does not settle")
+    return fine
 
 
 def _value(node: ast.expr, variables: Mapping[str, float]) -> float:
@@ -123,6 +164,13 @@ def _value(node: ast.expr, variables: Mapping[str, float]) -> float:
         case ast.UnaryOp(op=op, operand=operand):
             value = _value(operand, variables)
             return -value if isinstance(op, ast.USub) else value
+        case ast.Call(func=ast.Name(id=name), args=args) if name == INTEGRAL:
+            body, low, high = args
+            return _integral(
+                lambda x: _value(body, {**variables, "x": x}),
+                _value(low, variables),
+                _value(high, variables),
+            )
         case ast.Call(func=ast.Name(id=name), args=args):
             return float(_FUNCTIONS[name][0](*(_value(a, variables) for a in args)))
     raise CalcError("not an arithmetic expression")  # unreachable after _check
@@ -233,7 +281,12 @@ class _Filled(ast.NodeTransformer):
         return ast.UnaryOp(ast.USub(), number) if value < 0 else number
 
     def visit_Call(self, node: ast.Call) -> ast.expr:
-        node.args = [self.visit(a) for a in node.args]  # the function's name is not a value
+        # The function's name is not a value, and neither is the x an integral runs over.
+        if node.func.id == INTEGRAL:
+            inside = _Filled({k: v for k, v in self.values.items() if k != "x"})
+            node.args = [inside.visit(node.args[0]), *(self.visit(a) for a in node.args[1:])]
+        else:
+            node.args = [self.visit(a) for a in node.args]
         return node
 
 
@@ -248,7 +301,7 @@ def _shape(node: ast.expr) -> list:
         case ast.Constant(value=value):
             return _element("mn", show(float(value)))
         case ast.Name(id=name):
-            return _name(name)
+            return _element("mi", "∞") if name == "inf" else _name(name)
         case ast.BinOp(left=left, op=ast.Div(), right=right):
             return _element("mfrac", [_row(_draw(left)), _row(_draw(right))])
         case ast.BinOp(left=left, op=ast.Pow(), right=right):
@@ -281,6 +334,9 @@ def _call(name: str, args: list[ast.expr]) -> list:
         return _row(_op("("), stacked, _op(")"))
     if name == "factorial":
         return _row(_draw(args[0], 5), _op("!"))
+    if name == INTEGRAL:
+        sign = _element("msubsup", [_op("∫"), _row(_draw(args[1])), _row(_draw(args[2]))])
+        return _row(sign, _draw(args[0], 2), _element("mi", "d"), _element("mi", "x"))
     if name == "abs":
         return _row(_op("|"), _draw(args[0]), _op("|"))
     inner = [_draw(args[0])]

@@ -118,3 +118,39 @@ def test_a_fraction_raised_to_a_power_keeps_its_brackets():
     assert power[0] == "msup"
     base = power[2][0]
     assert [child[2] for child in base[2] if child[0] == "mo"] == ["(", ")"]
+
+
+@pytest.mark.parametrize(
+    ("expression", "value"),
+    [
+        ("integral(4*x - 2*x^2, 0, 2)", 8 / 3),
+        ("3/8 * integral(4*x - 2*x^2, 1, 2)", 0.5),
+        ("integral(0.2 * e^(-0.2*x), 8, inf)", math.exp(-1.6)),
+        ("integral(x * exp(-x), 0, ∞)", 1.0),
+        ("integral(x, 2, 0)", -2.0),
+    ],
+)
+def test_definite_integrals(expression, value):
+    assert evaluate(expression) == pytest.approx(value, rel=1e-6)
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        "integral(1, 0, inf)",  # has no value
+        "integral(1/x, 0, 1)",
+        "integral(integral(x, 0, 1), 0, 1)",
+        "integral(x, 0)",
+    ],
+)
+def test_integrals_that_are_refused(expression):
+    with pytest.raises(CalcError):
+        evaluate(expression)
+
+
+def test_the_variable_of_an_integral_is_not_filled_in():
+    assert run_steps(
+        [{"name": "x", "expression": "5"}, {"name": "a", "expression": "integral(x, 0, x)"}]
+    ) == [5, pytest.approx(12.5)]
+    drawn = str(to_tree("integral(c*x, 0, 2)", {"c": 7, "x": 9}))
+    assert "'7'" in drawn and "'9'" not in drawn and "∫" in drawn
